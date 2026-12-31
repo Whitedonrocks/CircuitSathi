@@ -374,9 +374,16 @@ async function getAuditLogs(limit = 100) {
     .lean();
 }
 
-async function resetDemoState(adminId) {
+async function resetDemoState(adminId = null) {
   if (env.isProd && !env.allowDemoReset) {
-    throw new ApiError(403, 'Demo reset is disabled in production unless ALLOW_DEMO_RESET=true is set.');
+    throw new ApiError(403, 'Demo reset is disabled in production.');
+  }
+
+  let preservedAdminId = adminId;
+  if (!preservedAdminId) {
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@circuitsathi.edu.np';
+    const existingAdmin = await User.findOne({ email: adminEmail }).select('_id');
+    preservedAdminId = existingAdmin?._id || null;
   }
 
   await Promise.all([
@@ -395,17 +402,21 @@ async function resetDemoState(adminId) {
     Component.deleteMany({}),
   ]);
 
-  // Preserve the requesting admin account so their active JWT session stays valid
-  await User.deleteMany({ _id: { $ne: adminId } });
-  await User.findByIdAndUpdate(adminId, {
-    $set: {
-      isSuspended: false,
-      suspensionReason: null,
-      failedLoginAttempts: 0,
-      lockUntil: null,
-      sellerStats: { avgRating: 0, reviewCount: 0, completedOrders: 0 },
-    },
-  });
+  // Preserve the default admin account (if present) so active admin sessions stay valid
+  if (preservedAdminId) {
+    await User.deleteMany({ _id: { $ne: preservedAdminId } });
+    await User.findByIdAndUpdate(preservedAdminId, {
+      $set: {
+        isSuspended: false,
+        suspensionReason: null,
+        failedLoginAttempts: 0,
+        lockUntil: null,
+        sellerStats: { avgRating: 0, reviewCount: 0, completedOrders: 0 },
+      },
+    });
+  } else {
+    await User.deleteMany({});
+  }
 
   // Clean up stray uploaded test files (preserve .gitkeep)
   try {
@@ -423,7 +434,7 @@ async function resetDemoState(adminId) {
   const admin = await seedAdmin();
   const { aarav, sita, kiran } = await seedDemoData();
 
-  await logAdminAction(adminId, 'demo_reset', 'System', 'circuitsathi', 'Reset database to original demo state');
+  await logAdminAction(admin._id, 'demo_reset', 'System', 'circuitsathi', 'Reset database to original demo state');
 
   const [users, components, listings, approvedListings, pendingListings, kits] = await Promise.all([
     User.countDocuments({ deletedAt: null }),

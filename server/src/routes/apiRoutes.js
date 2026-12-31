@@ -114,7 +114,6 @@ admin.get('/settings', ctrl.adminGetSettings);
 admin.patch('/settings', validate(v.updateSettingsSchema), ctrl.adminUpdateSettings);
 admin.get('/reports/summary', ctrl.adminReportsSummary);
 admin.get('/audit-logs', ctrl.adminAuditLogs);
-admin.post('/reset-demo', ctrl.adminResetDemo);
 router.use('/admin', admin);
 
 module.exports = router;

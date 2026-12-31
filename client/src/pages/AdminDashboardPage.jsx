@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Check, X, Ban, RefreshCw, RotateCcw, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, Check, X, Ban, RefreshCw } from 'lucide-react';
 import { adminApi, componentsApi } from '../api';
 import { getErrorMessage } from '../api/client';
-import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import AnimatedTabs from '../components/common/AnimatedTabs';
@@ -22,13 +21,10 @@ const TABS = [
 
 export default function AdminDashboardPage() {
   usePageTitle('Admin Console');
-  const { refreshCart } = useCart();
   const { showToast } = useToast();
 
   const [tab, setTab] = useState('overview');
   const [loading, setLoading] = useState(true);
-  const [resetting, setResetting] = useState(false);
-  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [reports, setReports] = useState(null);
   const [pendingListings, setPendingListings] = useState([]);
   const [disputes, setDisputes] = useState([]);
@@ -536,120 +532,49 @@ export default function AdminDashboardPage() {
           )}
 
           {tab === 'settings' && settings && (
-            <div className="space-y-6">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  act(
-                    () =>
-                      adminApi.updateSettings({
-                        commissionRatePercent: Number(settings.commissionRatePercent),
-                        lateFeeMultiplier: Number(settings.lateFeeMultiplier),
-                        maxLateFeePercentOfDeposit: Number(settings.maxLateFeePercentOfDeposit),
-                        disputeWindowDays: Number(settings.disputeWindowDays),
-                        reservationTimeoutMinutes: Number(settings.reservationTimeoutMinutes),
-                        sellerAcceptTimeoutHours: Number(settings.sellerAcceptTimeoutHours),
-                        lostItemGraceDays: Number(settings.lostItemGraceDays),
-                      }),
-                    'Platform settings updated!'
-                  );
-                }}
-                className="card bg-base-100 border border-base-300 p-6 max-w-2xl grid sm:grid-cols-2 gap-4"
-              >
-                {[
-                  ['commissionRatePercent', 'Commission Rate (0–20%)'],
-                  ['lateFeeMultiplier', 'Late Fee Multiplier (× dailyRate)'],
-                  ['maxLateFeePercentOfDeposit', 'Max Late Fee (% of Deposit)'],
-                  ['disputeWindowDays', 'Dispute / Auto-Confirm Window (Days)'],
-                  ['reservationTimeoutMinutes', 'Reservation Timeout (Minutes)'],
-                  ['sellerAcceptTimeoutHours', 'Seller Accept SLA (Hours)'],
-                  ['lostItemGraceDays', 'Lost Item Escalation (Overdue Days)'],
-                ].map(([key, label]) => (
-                  <label key={key} className="block space-y-1">
-                    <span className="text-xs font-semibold">{label}</span>
-                    <input
-                      type="number"
-                      step="0.1"
-                      className="input input-sm input-bordered w-full"
-                      value={settings[key] ?? ''}
-                      onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
-                    />
-                  </label>
-                ))}
-                <div className="sm:col-span-2">
-                  <button type="submit" className="btn btn-primary btn-sm">Save Platform Settings</button>
-                </div>
-              </form>
-
-              <div className="surface-soft p-6 max-w-2xl space-y-4">
-                <div className="flex items-start gap-3">
-                  <span className="size-9 rounded-full bg-warning/15 text-warning flex items-center justify-center shrink-0">
-                    <AlertTriangle className="size-4" />
-                  </span>
-                  <div className="space-y-1">
-                    <h2 className="font-display font-bold text-base">Viva / Demo State Reset</h2>
-                    <p className="text-xs text-base-content/75 leading-relaxed">
-                      Restores the database to its original seeded state: <strong>26 components</strong>,{' '}
-                      <strong>25 demo listings</strong> (23 approved + 2 pending), <strong>2 saved kits</strong>,{' '}
-                      default platform settings, and the 3 demo student accounts (<code>aarav</code>, <code>sita</code>, and{' '}
-                      <code>kiran</code> with 0 listings). Test orders, carts, rentals, disputes, reviews, and stray uploads are cleared while keeping your current Admin login active.
-                    </p>
-                    <p className="text-[11px] text-base-content/60">
-                      API endpoint: <code className="font-mono">POST /api/v1/admin/reset-demo</code>
-                    </p>
-                  </div>
-                </div>
-
-                {!confirmResetOpen ? (
-                  <button
-                    type="button"
-                    className="btn-arch"
-                    onClick={() => setConfirmResetOpen(true)}
-                  >
-                    <RotateCcw className="size-3.5" />
-                    Reset to Original Demo State
-                  </button>
-                ) : (
-                  <div className="rounded-2xl bg-warning/15 p-4 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs font-medium text-base-content">
-                      Confirm resetting all app data back to the original demo seed?
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-warning rounded-full gap-1.5"
-                        disabled={resetting}
-                        onClick={async () => {
-                          setResetting(true);
-                          try {
-                            await adminApi.resetDemo();
-                            await refreshCart();
-                            await loadAll();
-                            setConfirmResetOpen(false);
-                            showToast('Application reset to original demo state!', 'success');
-                          } catch (err) {
-                            showToast(getErrorMessage(err), 'error');
-                          } finally {
-                            setResetting(false);
-                          }
-                        }}
-                      >
-                        <RotateCcw className="size-3.5" />
-                        {resetting ? 'Resetting...' : 'Confirm Reset'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-ghost rounded-full"
-                        disabled={resetting}
-                        onClick={() => setConfirmResetOpen(false)}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                )}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                act(
+                  () =>
+                    adminApi.updateSettings({
+                      commissionRatePercent: Number(settings.commissionRatePercent),
+                      lateFeeMultiplier: Number(settings.lateFeeMultiplier),
+                      maxLateFeePercentOfDeposit: Number(settings.maxLateFeePercentOfDeposit),
+                      disputeWindowDays: Number(settings.disputeWindowDays),
+                      reservationTimeoutMinutes: Number(settings.reservationTimeoutMinutes),
+                      sellerAcceptTimeoutHours: Number(settings.sellerAcceptTimeoutHours),
+                      lostItemGraceDays: Number(settings.lostItemGraceDays),
+                    }),
+                  'Platform settings updated!'
+                );
+              }}
+              className="card bg-base-100 border border-base-300 p-6 max-w-2xl grid sm:grid-cols-2 gap-4"
+            >
+              {[
+                ['commissionRatePercent', 'Commission Rate (0–20%)'],
+                ['lateFeeMultiplier', 'Late Fee Multiplier (× dailyRate)'],
+                ['maxLateFeePercentOfDeposit', 'Max Late Fee (% of Deposit)'],
+                ['disputeWindowDays', 'Dispute / Auto-Confirm Window (Days)'],
+                ['reservationTimeoutMinutes', 'Reservation Timeout (Minutes)'],
+                ['sellerAcceptTimeoutHours', 'Seller Accept SLA (Hours)'],
+                ['lostItemGraceDays', 'Lost Item Escalation (Overdue Days)'],
+              ].map(([key, label]) => (
+                <label key={key} className="block space-y-1">
+                  <span className="text-xs font-semibold">{label}</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    className="input input-sm input-bordered w-full"
+                    value={settings[key] ?? ''}
+                    onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
+                  />
+                </label>
+              ))}
+              <div className="sm:col-span-2">
+                <button type="submit" className="btn btn-primary btn-sm">Save Platform Settings</button>
               </div>
-            </div>
+            </form>
           )}
 
           {tab === 'logs' && (

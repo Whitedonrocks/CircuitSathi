@@ -12,6 +12,8 @@ const { apiLimiter } = require('./middlewares/rateLimit');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 const apiRoutes = require('./routes/apiRoutes');
 const sitemapRoutes = require('./routes/sitemapRoutes');
+const adminService = require('./services/adminService');
+const asyncHandler = require('./utils/asyncHandler');
 
 const app = express();
 
@@ -64,6 +66,20 @@ app.use('/images', express.static(path.resolve(__dirname, '../../client/public/i
 
 // SEO sitemap
 app.use('/', sitemapRoutes);
+
+// Dev/demo-only reset endpoint (not mounted in production unless ALLOW_DEMO_RESET=true)
+if (!env.isProd || env.allowDemoReset) {
+  const handleDemoReset = asyncHandler(async (_req, res) => {
+    const data = await adminService.resetDemoState();
+    res.json({
+      success: true,
+      message: 'Application state reset to original demo version.',
+      data,
+    });
+  });
+  app.get('/api/reset', handleDemoReset);
+  app.post('/api/reset', handleDemoReset);
+}
 
 // Versioned REST API
 app.use('/api/v1', apiLimiter, apiRoutes);

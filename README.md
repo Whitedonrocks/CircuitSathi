@@ -81,9 +81,10 @@ npm run build
 | Student (New / 0 Listings) | `kiran@student.edu.np` | `Student@123` |
 
 ### Reset State for Viva / Demo
-After testing, restore the database cleanly to its original seeded state (26 components, 25 demo listings, 2 saved kits, default settings, and demo student accounts — while keeping your active Admin session logged in) using either:
-- **Admin Console:** `/admin` → **Settings** → **Reset to Original Demo State**
-- **API:** `POST /api/v1/admin/reset-demo` (requires Admin Bearer token; disabled in production unless `ALLOW_DEMO_RESET=true` is set)
+After testing, restore the database cleanly to its original seeded state (26 components, 25 demo listings, 2 saved kits, default settings, and demo student accounts) by visiting or sending a request to:
+- `GET` or `POST` `http://localhost:5173/api/reset` *(or `http://localhost:5000/api/reset`)*
+
+> This endpoint is mounted only in development/test (automatically disabled when `NODE_ENV=production` unless `ALLOW_DEMO_RESET=true`).
 
 ## Payment Sandbox Credentials
 ### eSewa ePay v2 (Primary — Public Sandbox)

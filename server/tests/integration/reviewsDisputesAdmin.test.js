@@ -195,13 +195,7 @@ describe('Reviews, Disputes & Admin Integration (REQ-40 to REQ-49)', () => {
     expect(sitemap.text).toContain(`/listings/${listing._id}`);
   });
 
-  test('Admin reset-demo restores original seeded state while keeping active admin session valid', async () => {
-    // Non-admin is forbidden
-    const forbidden = await request(app)
-      .post('/api/v1/admin/reset-demo')
-      .set('Authorization', `Bearer ${buyerToken}`);
-    expect(forbidden.status).toBe(403);
-
+  test('Dev/demo /api/reset (GET & POST) restores original seeded state cleanly', async () => {
     // Seed some disposable transactional data
     await Order.create({
       orderNumber: 'CS-RESET-TEST-1',
@@ -225,12 +219,10 @@ describe('Reviews, Disputes & Admin Integration (REQ-40 to REQ-49)', () => {
       settlementStatus: 'released',
     });
 
-    const resetRes = await request(app)
-      .post('/api/v1/admin/reset-demo')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(resetRes.status).toBe(200);
-    expect(resetRes.body.success).toBe(true);
-    expect(resetRes.body.data.counts).toMatchObject({
+    const getReset = await request(app).get('/api/reset');
+    expect(getReset.status).toBe(200);
+    expect(getReset.body.success).toBe(true);
+    expect(getReset.body.data.counts).toMatchObject({
       components: 26,
       listings: 25,
       approvedListings: 23,
@@ -246,14 +238,19 @@ describe('Reviews, Disputes & Admin Integration (REQ-40 to REQ-49)', () => {
     expect(await Dispute.countDocuments({})).toBe(0);
     expect(await Review.countDocuments({})).toBe(0);
 
-    // Active admin token stays valid
-    const me = await request(app)
-      .get('/api/v1/auth/me')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(me.status).toBe(200);
-
     // Audit log contains demo_reset entry
     const logs = await AdminAuditLog.find({ action: 'demo_reset' }).lean();
     expect(logs.length).toBe(1);
+
+    // POST /api/reset also works idempotently
+    const postReset = await request(app).post('/api/reset');
+    expect(postReset.status).toBe(200);
+    expect(postReset.body.data.counts).toMatchObject({
+      components: 26,
+      listings: 25,
+      approvedListings: 23,
+      pendingListings: 2,
+      kits: 2,
+    });
   });
 });
