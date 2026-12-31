@@ -61,7 +61,7 @@ async function releaseExpiredReservations(now = new Date()) {
  * Splits cart items into homogeneous orders grouped by (sellerId, orderType, rentalWindowKey)
  * linked by a single checkoutGroupId.
  */
-async function checkout(buyerId) {
+async function checkout(buyerId, { deliveryAddress } = {}) {
   await releaseExpiredReservations();
 
   const cart = await Cart.findOne({ userId: buyerId });
@@ -283,6 +283,7 @@ async function checkout(buyerId) {
               commissionAmount: comm.commissionAmount,
               sellerPayable: comm.sellerPayable,
               grandTotal: subtotal + depositTotal,
+              ...(deliveryAddress ? { deliveryAddress } : {}),
               status: 'pending_payment',
               settlementStatus: 'none',
               reservationExpiresAt,

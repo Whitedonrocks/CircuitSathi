@@ -40,6 +40,15 @@ const orderSchema = new mongoose.Schema(
     commissionAmount: { type: Number, default: 0, min: 0 },
     sellerPayable: { type: Number, default: 0, min: 0 },
     grandTotal: { type: Number, required: true, min: 0 },
+    paymentMethod: { type: String, enum: ['esewa', 'khalti', 'cod', null], default: null },
+    deliveryAddress: {
+      recipientName: { type: String, default: '' },
+      phone: { type: String, default: '' },
+      addressLine: { type: String, default: '' },
+      city: { type: String, default: '' },
+      landmark: { type: String, default: '' },
+      notes: { type: String, default: '' },
+    },
     status: {
       type: String,
       enum: [

@@ -70,10 +70,20 @@ export default function OrdersPage() {
                     <span className="font-display font-bold text-sm">{order.orderNumber}</span>
                     <span className={`badge ${meta.cls} badge-sm rounded-full`}>{meta.label}</span>
                     <span className="rounded-full bg-base-200/80 px-2.5 py-0.5 font-mono text-[10px] uppercase">{order.orderType}</span>
+                    {order.paymentMethod && (
+                      <span className="rounded-full bg-primary/10 text-primary px-2.5 py-0.5 font-mono text-[10px] uppercase">
+                        {order.paymentMethod === 'cod'
+                          ? 'COD'
+                          : order.paymentMethod === 'esewa'
+                            ? 'eSewa'
+                            : 'Khalti'}
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs text-base-content/70">
                     {tab === 'buying' ? `Seller: ${order.sellerId?.name}` : `Buyer: ${order.buyerId?.name}`} ·{' '}
                     {order.items.length} item(s) · {formatDate(order.createdAt)}
+                    {order.deliveryAddress?.city ? ` · Deliver to ${order.deliveryAddress.city}` : ''}
                   </div>
                 </div>
                 <div className="text-right">

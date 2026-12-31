@@ -144,7 +144,9 @@ module.exports = {
 
   // Orders
   checkout: asyncHandler(async (req, res) => {
-    const result = await orderService.checkout(req.user._id);
+    const result = await orderService.checkout(req.user._id, {
+      deliveryAddress: req.body?.deliveryAddress,
+    });
     res.status(201).json({ success: true, data: result });
   }),
   listOrders: asyncHandler(async (req, res) => {

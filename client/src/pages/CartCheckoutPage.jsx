@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, ShoppingBag, ShieldCheck, Clock } from 'lucide-react';
+import { Trash2, ShoppingBag, ShieldCheck, Clock, Banknote, MapPin } from 'lucide-react';
 import { cartApi, ordersApi, paymentsApi } from '../api';
 import { getErrorMessage } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import EmptyState from '../components/common/EmptyState';
@@ -26,14 +27,32 @@ function submitHiddenEsewaForm(formUrl, fields) {
 
 export default function CartCheckoutPage() {
   usePageTitle('Cart & Checkout');
+  const { user } = useAuth();
   const { cart, refreshCart } = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [gateway, setGateway] = useState('esewa');
+  const [deliveryAddress, setDeliveryAddress] = useState({
+    recipientName: user?.name || '',
+    phone: user?.phone || '',
+    addressLine: '',
+    city: 'Kathmandu',
+    landmark: '',
+    notes: '',
+  });
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutGroup, setCheckoutGroup] = useState(null);
   const [paying, setPaying] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setDeliveryAddress((prev) => ({
+      ...prev,
+      recipientName: prev.recipientName || user.name || '',
+      phone: prev.phone || user.phone || '',
+    }));
+  }, [user]);
 
   const handleRemove = async (itemId) => {
     try {
@@ -71,13 +90,38 @@ export default function CartCheckoutPage() {
 
   const handlePay = async () => {
     if (!checkoutGroup) return;
+    const addr = {
+      recipientName: deliveryAddress.recipientName.trim(),
+      phone: deliveryAddress.phone.trim(),
+      addressLine: deliveryAddress.addressLine.trim(),
+      city: deliveryAddress.city.trim(),
+      landmark: deliveryAddress.landmark.trim(),
+      notes: deliveryAddress.notes.trim(),
+    };
+    if (
+      addr.recipientName.length < 2 ||
+      addr.phone.length < 7 ||
+      addr.addressLine.length < 4 ||
+      addr.city.length < 2
+    ) {
+      showToast('Please fill in the parcel delivery location details.', 'warning');
+      return;
+    }
+
     setPaying(true);
     try {
       const res = await paymentsApi.initiate({
         checkoutGroupId: checkoutGroup.checkoutGroupId,
         gateway,
+        deliveryAddress: addr,
       });
       const payload = res.data.data.gatewayPayload;
+      if (payload.gateway === 'cod' && payload.confirmed) {
+        showToast('Order confirmed with Cash on Delivery!', 'success');
+        const createdOrders = res.data.data.orders || [];
+        navigate(createdOrders.length === 1 ? `/orders/${createdOrders[0]._id}` : '/orders');
+        return;
+      }
       if (payload.gateway === 'esewa') {
         submitHiddenEsewaForm(payload.formUrl, payload.fields);
       } else if (payload.gateway === 'khalti' && payload.paymentUrl) {
@@ -133,6 +177,79 @@ export default function CartCheckoutPage() {
         </div>
 
         <div className="surface-soft p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <MapPin className="size-4 text-primary shrink-0" />
+            <h3 className="font-display font-bold text-base">Parcel Delivery Location</h3>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold">Recipient Name *</span>
+              <input
+                type="text"
+                required
+                className="input input-sm input-bordered w-full bg-base-100 rounded-xl"
+                placeholder="Full name"
+                value={deliveryAddress.recipientName}
+                onChange={(e) => setDeliveryAddress({ ...deliveryAddress, recipientName: e.target.value })}
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold">Contact Phone *</span>
+              <input
+                type="tel"
+                required
+                className="input input-sm input-bordered w-full bg-base-100 rounded-xl"
+                placeholder="98XXXXXXXX"
+                value={deliveryAddress.phone}
+                onChange={(e) => setDeliveryAddress({ ...deliveryAddress, phone: e.target.value })}
+              />
+            </label>
+            <label className="block space-y-1 sm:col-span-2">
+              <span className="text-xs font-semibold">Delivery Place / Street Address *</span>
+              <input
+                type="text"
+                required
+                className="input input-sm input-bordered w-full bg-base-100 rounded-xl"
+                placeholder="e.g. Pulchowk Campus Main Gate, Room 204, or Street Name"
+                value={deliveryAddress.addressLine}
+                onChange={(e) => setDeliveryAddress({ ...deliveryAddress, addressLine: e.target.value })}
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold">City *</span>
+              <input
+                type="text"
+                required
+                className="input input-sm input-bordered w-full bg-base-100 rounded-xl"
+                placeholder="e.g. Kathmandu, Lalitpur, Bhaktapur, Pokhara"
+                value={deliveryAddress.city}
+                onChange={(e) => setDeliveryAddress({ ...deliveryAddress, city: e.target.value })}
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold">Nearby Landmark</span>
+              <input
+                type="text"
+                className="input input-sm input-bordered w-full bg-base-100 rounded-xl"
+                placeholder="e.g. Opposite Central Library"
+                value={deliveryAddress.landmark}
+                onChange={(e) => setDeliveryAddress({ ...deliveryAddress, landmark: e.target.value })}
+              />
+            </label>
+            <label className="block space-y-1 sm:col-span-2">
+              <span className="text-xs font-semibold">Delivery Note</span>
+              <input
+                type="text"
+                className="input input-sm input-bordered w-full bg-base-100 rounded-xl"
+                placeholder="e.g. Call 10 mins before arrival"
+                value={deliveryAddress.notes}
+                onChange={(e) => setDeliveryAddress({ ...deliveryAddress, notes: e.target.value })}
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="surface-soft p-6 space-y-4">
           <h3 className="font-display font-bold text-base">Select Payment Method</h3>
           <div className="space-y-3">
             <label
@@ -176,11 +293,38 @@ export default function CartCheckoutPage() {
                 <div className="text-xs text-base-content/65">Digital wallet payment</div>
               </div>
             </label>
+
+            <label
+              className={`flex items-center gap-3.5 bg-base-100 rounded-2xl p-4 cursor-pointer transition-all ${
+                gateway === 'cod' ? 'ring-2 ring-primary shadow-md' : 'shadow-sm hover:shadow-md'
+              }`}
+            >
+              <input
+                type="radio"
+                name="gateway"
+                className="radio radio-primary radio-sm shrink-0"
+                checked={gateway === 'cod'}
+                onChange={() => setGateway('cod')}
+              />
+              <div className="bg-success/15 text-success rounded-xl px-2.5 py-2 shrink-0 flex items-center justify-center">
+                <Banknote className="size-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-semibold text-sm">Cash on Delivery</div>
+                <div className="text-xs text-base-content/65">Pay in cash when your parcel arrives</div>
+              </div>
+            </label>
           </div>
 
           <div className="flex flex-wrap gap-3 pt-1">
             <button type="button" className="btn-arch-solid flex-1 justify-center !py-3" onClick={handlePay} disabled={paying}>
-              {paying ? 'Redirecting to gateway...' : `Pay ${formatNpr(checkoutGroup.grandTotal)} with ${gateway === 'esewa' ? 'eSewa' : 'Khalti'}`}
+              {paying
+                ? gateway === 'cod'
+                  ? 'Confirming order...'
+                  : 'Redirecting to gateway...'
+                : gateway === 'cod'
+                  ? `Confirm Cash on Delivery (${formatNpr(checkoutGroup.grandTotal)})`
+                  : `Pay ${formatNpr(checkoutGroup.grandTotal)} with ${gateway === 'esewa' ? 'eSewa' : 'Khalti'}`}
             </button>
             <button type="button" className="btn-arch !py-3" onClick={() => navigate('/orders')}>
               Pay Later (Orders)

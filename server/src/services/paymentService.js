@@ -45,7 +45,7 @@ async function markOrdersPaidHeld(payment, gatewayRef, rawPayload) {
   return { alreadyVerified: false, payment: updatedPayment.toObject(), orders };
 }
 
-async function initiatePayment(buyerId, { checkoutGroupId, gateway = 'esewa' }) {
+async function initiatePayment(buyerId, { checkoutGroupId, gateway = 'esewa', deliveryAddress }) {
   await releaseExpiredReservations();
 
   const orders = await Order.find({
@@ -61,6 +61,56 @@ async function initiatePayment(buyerId, { checkoutGroupId, gateway = 'esewa' }) 
 
   const totalAmount = orders.reduce((sum, o) => sum + Number(o.grandTotal), 0);
   const transactionUuid = `CS-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+
+  const orderMetaUpdate = {
+    paymentMethod: gateway,
+    ...(deliveryAddress ? { deliveryAddress } : {}),
+  };
+
+  if (gateway === 'cod') {
+    const hasAddress =
+      Boolean(deliveryAddress?.addressLine) ||
+      orders.every((o) => Boolean(o.deliveryAddress?.addressLine));
+    if (!hasAddress) {
+      throw new ApiError(400, 'Delivery address is required for Cash on Delivery.');
+    }
+
+    await Order.updateMany(
+      { _id: { $in: orders.map((o) => o._id) }, status: 'pending_payment' },
+      { $set: orderMetaUpdate }
+    );
+
+    const payment = await Payment.create({
+      checkoutGroupId,
+      orderIds: orders.map((o) => o._id),
+      buyerId,
+      gateway: 'cod',
+      transactionUuid,
+      gatewayRef: 'COD-CONFIRMED',
+      amount: totalAmount,
+      status: 'initiated',
+    });
+
+    const verified = await markOrdersPaidHeld(payment, 'COD-CONFIRMED', {
+      method: 'cod',
+      deliveryAddress: deliveryAddress || orders[0].deliveryAddress,
+    });
+
+    return {
+      payment: verified.payment,
+      orders: verified.orders,
+      gatewayPayload: {
+        gateway: 'cod',
+        confirmed: true,
+        checkoutGroupId,
+      },
+    };
+  }
+
+  await Order.updateMany(
+    { _id: { $in: orders.map((o) => o._id) }, status: 'pending_payment' },
+    { $set: orderMetaUpdate }
+  );
 
   const gw = getGateway(gateway);
   const successUrl = `${env.clientUrl}/payment/callback?gateway=${gateway}`;

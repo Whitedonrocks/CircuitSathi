@@ -233,9 +233,26 @@ const rentalInspectSchema = z.object({
   damageDescription: z.string().max(2000).optional(),
 });
 
+const deliveryAddressSchema = z.object({
+  recipientName: z.string().trim().min(2, 'Recipient name is required').max(120),
+  phone: z.string().trim().min(7, 'Contact phone is required').max(25),
+  addressLine: z.string().trim().min(4, 'Delivery place / street address is required').max(250),
+  city: z.string().trim().min(2, 'City is required').max(80),
+  landmark: z.string().trim().max(160).optional().default(''),
+  notes: z.string().trim().max(300).optional().default(''),
+});
+
+const checkoutSchema = z
+  .object({
+    deliveryAddress: deliveryAddressSchema.optional(),
+  })
+  .optional()
+  .default({});
+
 const initiatePaymentSchema = z.object({
   checkoutGroupId: z.string().min(4).max(120),
-  gateway: z.enum(['esewa', 'khalti']).default('esewa'),
+  gateway: z.enum(['esewa', 'khalti', 'cod']).default('esewa'),
+  deliveryAddress: deliveryAddressSchema.optional(),
 });
 
 const verifyEsewaSchema = z.object({
@@ -318,6 +335,8 @@ module.exports = {
   handoverSchema,
   rentalReturnSchema,
   rentalInspectSchema,
+  deliveryAddressSchema,
+  checkoutSchema,
   initiatePaymentSchema,
   verifyEsewaSchema,
   verifyKhaltiSchema,

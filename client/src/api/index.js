@@ -51,7 +51,7 @@ export const cartApi = {
 };
 
 export const ordersApi = {
-  checkout: () => api.post('/orders/checkout'),
+  checkout: (payload = {}) => api.post('/orders/checkout', payload),
   list: (params) => api.get('/orders', { params }),
   get: (id) => api.get(`/orders/${id}`),
   cancel: (id) => api.patch(`/orders/${id}/cancel`),

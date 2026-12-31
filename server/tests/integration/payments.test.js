@@ -126,4 +126,64 @@ describe('Payments, Escrow Lifecycle & Idempotency (REQ-27, REQ-35 to REQ-39, RE
     expect(rej.body.data.refundAmount).toBe(1000);
     expect((await Listing.findById(listing._id)).availableQuantity).toBe(2);
   });
+
+  test('Cash on Delivery requires delivery address, confirms paid_held, and completes order lifecycle', async () => {
+    await request(app)
+      .post('/api/v1/cart/items')
+      .set('Authorization', `Bearer ${buyerToken}`)
+      .send({ listingId: String(listing._id), mode: 'sale', quantity: 1 });
+    const chk = await request(app)
+      .post('/api/v1/orders/checkout')
+      .set('Authorization', `Bearer ${buyerToken}`);
+    expect(chk.status).toBe(201);
+    const { checkoutGroupId, orders } = chk.body.data;
+    const orderId = orders[0]._id;
+
+    // COD without delivery address should fail with 400
+    const missingAddr = await request(app)
+      .post('/api/v1/payments/initiate')
+      .set('Authorization', `Bearer ${buyerToken}`)
+      .send({ checkoutGroupId, gateway: 'cod' });
+    expect(missingAddr.status).toBe(400);
+
+    // COD with valid delivery address succeeds and confirms paid_held
+    const deliveryAddress = {
+      recipientName: 'Buyer Test',
+      phone: '9841234567',
+      addressLine: 'Pulchowk Campus Main Gate, Block A',
+      city: 'Lalitpur',
+      landmark: 'Opposite Central Library',
+      notes: 'Call 10 mins before arrival',
+    };
+    const codRes = await request(app)
+      .post('/api/v1/payments/initiate')
+      .set('Authorization', `Bearer ${buyerToken}`)
+      .send({ checkoutGroupId, gateway: 'cod', deliveryAddress });
+    expect(codRes.status).toBe(201);
+    expect(codRes.body.data.gatewayPayload.gateway).toBe('cod');
+    expect(codRes.body.data.gatewayPayload.confirmed).toBe(true);
+
+    const saved = await Order.findById(orderId);
+    expect(saved.status).toBe('paid_held');
+    expect(saved.paymentMethod).toBe('cod');
+    expect(saved.deliveryAddress.addressLine).toBe(deliveryAddress.addressLine);
+    expect(saved.deliveryAddress.city).toBe(deliveryAddress.city);
+    expect(saved.deliveryAddress.landmark).toBe(deliveryAddress.landmark);
+
+    // Seller accept -> handover -> buyer confirm receipt -> completed
+    const acc = await request(app)
+      .patch(`/api/v1/orders/${orderId}/accept`)
+      .set('Authorization', `Bearer ${sellerToken}`);
+    expect(acc.status).toBe(200);
+    const ho = await request(app)
+      .patch(`/api/v1/orders/${orderId}/handover`)
+      .set('Authorization', `Bearer ${sellerToken}`)
+      .send({ notes: 'Delivered at gate' });
+    expect(ho.status).toBe(200);
+    const rec = await request(app)
+      .patch(`/api/v1/orders/${orderId}/confirm-receipt`)
+      .set('Authorization', `Bearer ${buyerToken}`);
+    expect(rec.status).toBe(200);
+    expect(rec.body.data.status).toBe('completed');
+  });
 });

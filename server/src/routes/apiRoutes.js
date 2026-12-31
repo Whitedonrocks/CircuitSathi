@@ -62,7 +62,7 @@ router.delete('/cart/items/:itemId', authenticate, ctrl.removeCartItem);
 router.delete('/cart', authenticate, ctrl.clearCart);
 
 // Orders
-router.post('/orders/checkout', authenticate, ctrl.checkout);
+router.post('/orders/checkout', authenticate, validate(v.checkoutSchema), ctrl.checkout);
 router.get('/orders', authenticate, ctrl.listOrders);
 router.get('/orders/:id', authenticate, ctrl.getOrder);
 router.patch('/orders/:id/cancel', authenticate, ctrl.cancelOrder);

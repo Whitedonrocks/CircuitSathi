@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, AlertTriangle, CheckCircle2, Star } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, CheckCircle2, Star, MapPin, Banknote } from 'lucide-react';
 import { disputesApi, ordersApi, paymentsApi, rentalsApi, reviewsApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -39,6 +39,15 @@ export default function OrderDetailPage() {
   const [disputeForm, setDisputeForm] = useState({ reason: 'faulty', description: '', photos: [] });
   const [showDispute, setShowDispute] = useState(false);
   const [reviewForm, setReviewForm] = useState({ itemId: null, rating: 5, comment: '' });
+  const [showCodForm, setShowCodForm] = useState(false);
+  const [codAddress, setCodAddress] = useState({
+    recipientName: '',
+    phone: '',
+    addressLine: '',
+    city: 'Kathmandu',
+    landmark: '',
+    notes: '',
+  });
 
   usePageTitle(data?.order?.orderNumber ? `Order ${data.order.orderNumber}` : 'Order Detail');
 
@@ -94,6 +103,36 @@ export default function OrderDetailPage() {
     }
   };
 
+  const handleConfirmCod = async (addressPayload) => {
+    const addr = {
+      recipientName: (addressPayload.recipientName || '').trim(),
+      phone: (addressPayload.phone || '').trim(),
+      addressLine: (addressPayload.addressLine || '').trim(),
+      city: (addressPayload.city || '').trim(),
+      landmark: (addressPayload.landmark || '').trim(),
+      notes: (addressPayload.notes || '').trim(),
+    };
+    if (
+      addr.recipientName.length < 2 ||
+      addr.phone.length < 7 ||
+      addr.addressLine.length < 4 ||
+      addr.city.length < 2
+    ) {
+      showToast('Please fill in the parcel delivery location details.', 'warning');
+      return;
+    }
+    await runAction(
+      () =>
+        paymentsApi.initiate({
+          checkoutGroupId: order.checkoutGroupId,
+          gateway: 'cod',
+          deliveryAddress: addr,
+        }),
+      'Order confirmed with Cash on Delivery!'
+    );
+    setShowCodForm(false);
+  };
+
   const handleSubmitDispute = async (e) => {
     e.preventDefault();
     await runAction(
@@ -137,6 +176,15 @@ export default function OrderDetailPage() {
               <h1 className="text-xl font-bold">{order.orderNumber}</h1>
               <span className={`badge ${meta.cls}`}>{meta.label}</span>
               <span className="badge badge-outline uppercase text-xs">{order.orderType}</span>
+              {order.paymentMethod && (
+                <span className="badge badge-ghost text-xs">
+                  {order.paymentMethod === 'cod'
+                    ? 'Cash on Delivery'
+                    : order.paymentMethod === 'esewa'
+                      ? 'eSewa'
+                      : 'Khalti'}
+                </span>
+              )}
             </div>
             <p className="text-xs text-base-content/65 mt-1">
               Group: <code className="font-mono">{order.checkoutGroupId}</code> · Placed {formatDate(order.createdAt)}
@@ -144,7 +192,11 @@ export default function OrderDetailPage() {
           </div>
           <div className="text-right">
             <div className="text-xl font-bold text-primary">{formatNpr(order.grandTotal)}</div>
-            <div className="text-xs text-base-content/65 capitalize">Escrow: {order.settlementStatus}</div>
+            <div className="text-xs text-base-content/65 capitalize">
+              {order.paymentMethod === 'cod' && order.status === 'paid_held'
+                ? 'Payment: Cash on Delivery (Pay on handover)'
+                : `Escrow: ${order.settlementStatus}`}
+            </div>
           </div>
         </div>
 
@@ -158,6 +210,32 @@ export default function OrderDetailPage() {
             <strong>{order.sellerId?.name}</strong> ({order.sellerId?.phone})
           </div>
         </div>
+
+        {order.deliveryAddress?.addressLine && (
+          <div className="rounded-2xl bg-base-200/70 p-4 space-y-1 text-sm">
+            <div className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider text-primary">
+              <MapPin className="size-3.5" /> Parcel Delivery Location
+            </div>
+            <div className="font-medium">
+              {order.deliveryAddress.recipientName}
+              {order.deliveryAddress.phone ? ` · ${order.deliveryAddress.phone}` : ''}
+            </div>
+            <div className="text-base-content/80">
+              {order.deliveryAddress.addressLine}
+              {order.deliveryAddress.city ? `, ${order.deliveryAddress.city}` : ''}
+            </div>
+            {order.deliveryAddress.landmark && (
+              <div className="text-xs text-base-content/65">
+                Landmark: {order.deliveryAddress.landmark}
+              </div>
+            )}
+            {order.deliveryAddress.notes && (
+              <div className="text-xs text-base-content/65">
+                Note: {order.deliveryAddress.notes}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Items */}
         <div className="overflow-x-auto">
@@ -246,17 +324,108 @@ export default function OrderDetailPage() {
 
       {/* Action Panels */}
       {order.status === 'pending_payment' && isBuyer && (
-        <div className="card bg-base-100 border border-base-300 p-5 flex flex-wrap gap-3">
-          <button type="button" className="btn btn-primary btn-sm" onClick={handlePayAgain}>
-            Pay with eSewa
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline btn-error btn-sm"
-            onClick={() => runAction(() => ordersApi.cancel(order._id), 'Order cancelled & stock released.')}
-          >
-            Cancel Reservation
-          </button>
+        <div className="surface-soft p-5 space-y-4">
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="btn-arch-solid !py-2" onClick={handlePayAgain}>
+              Pay with eSewa
+            </button>
+            <button
+              type="button"
+              className="btn-arch !py-2"
+              onClick={() => {
+                if (order.deliveryAddress?.addressLine) {
+                  handleConfirmCod(order.deliveryAddress);
+                } else {
+                  setCodAddress((prev) => ({
+                    ...prev,
+                    recipientName: prev.recipientName || user?.name || '',
+                    phone: prev.phone || user?.phone || '',
+                  }));
+                  setShowCodForm((v) => !v);
+                }
+              }}
+            >
+              <Banknote className="size-4 text-success" />
+              Cash on Delivery
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline btn-error btn-sm rounded-full"
+              onClick={() => runAction(() => ordersApi.cancel(order._id), 'Order cancelled & stock released.')}
+            >
+              Cancel Reservation
+            </button>
+          </div>
+
+          {showCodForm && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleConfirmCod(codAddress);
+              }}
+              className="rounded-2xl bg-base-100 p-4 shadow-sm space-y-3"
+            >
+              <div className="flex items-center gap-1.5 text-sm font-semibold">
+                <MapPin className="size-4 text-primary" /> Parcel Delivery Location
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  className="input input-sm input-bordered w-full rounded-xl"
+                  placeholder="Recipient name *"
+                  value={codAddress.recipientName}
+                  onChange={(e) => setCodAddress({ ...codAddress, recipientName: e.target.value })}
+                />
+                <input
+                  type="tel"
+                  required
+                  className="input input-sm input-bordered w-full rounded-xl"
+                  placeholder="Contact phone *"
+                  value={codAddress.phone}
+                  onChange={(e) => setCodAddress({ ...codAddress, phone: e.target.value })}
+                />
+                <input
+                  type="text"
+                  required
+                  className="input input-sm input-bordered w-full rounded-xl sm:col-span-2"
+                  placeholder="Delivery place / street address *"
+                  value={codAddress.addressLine}
+                  onChange={(e) => setCodAddress({ ...codAddress, addressLine: e.target.value })}
+                />
+                <input
+                  type="text"
+                  required
+                  className="input input-sm input-bordered w-full rounded-xl"
+                  placeholder="City *"
+                  value={codAddress.city}
+                  onChange={(e) => setCodAddress({ ...codAddress, city: e.target.value })}
+                />
+                <input
+                  type="text"
+                  className="input input-sm input-bordered w-full rounded-xl"
+                  placeholder="Nearby landmark (optional)"
+                  value={codAddress.landmark}
+                  onChange={(e) => setCodAddress({ ...codAddress, landmark: e.target.value })}
+                />
+                <input
+                  type="text"
+                  className="input input-sm input-bordered w-full rounded-xl sm:col-span-2"
+                  placeholder="Delivery note (optional)"
+                  value={codAddress.notes}
+                  onChange={(e) => setCodAddress({ ...codAddress, notes: e.target.value })}
+                />
+              </div>
+              <div className="flex gap-2">
+                <button type="submit" className="btn-arch-solid !py-2">
+                  Confirm Cash on Delivery
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm rounded-full" onClick={() => setShowCodForm(false)}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       )}
 

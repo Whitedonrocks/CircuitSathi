@@ -5,7 +5,7 @@ const paymentSchema = new mongoose.Schema(
     checkoutGroupId: { type: String, required: true, index: true },
     orderIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Order', required: true }],
     buyerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    gateway: { type: String, enum: ['esewa', 'khalti'], required: true },
+    gateway: { type: String, enum: ['esewa', 'khalti', 'cod'], required: true },
     transactionUuid: { type: String, required: true, unique: true },
     gatewayRef: { type: String, default: null },
     amount: { type: Number, required: true, min: 0 },
