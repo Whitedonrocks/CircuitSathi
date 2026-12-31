@@ -1,22 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Save, ShoppingCart, FolderOpen, Cpu } from 'lucide-react';
+import { Plus, Trash2, Save, ShoppingCart, FolderOpen, Cpu, Check } from 'lucide-react';
 import { componentsApi, kitsApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { usePreferences } from '../context/PreferencesContext';
 import CompatibilityReport from '../components/kitBuilder/CompatibilityReport';
 import CompatibilityBadge from '../components/common/CompatibilityBadge';
 import KitToCartModal from '../components/kitBuilder/KitToCartModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { usePageTitle } from '../hooks/usePageTitle';
 
+const PART_CATEGORIES = ['All', 'Sensor', 'Display', 'Actuator', 'Communication', 'Accessory'];
+
 export default function KitBuilderPage() {
   usePageTitle('Project Kit Builder & Compatibility Checker', 'Pick a microcontroller board, add sensors and modules, and automatically verify voltage, pins, I2C addresses, and current.');
   const { user } = useAuth();
   const { refreshCart } = useCart();
   const { showToast } = useToast();
+  const { prefs } = usePreferences();
   const navigate = useNavigate();
 
   const [boards, setBoards] = useState([]);
@@ -26,8 +30,9 @@ export default function KitBuilderPage() {
   const [kitId, setKitId] = useState(null);
   const [kitTitle, setKitTitle] = useState('');
   const [boardId, setBoardId] = useState('');
-  const [selectedParts, setSelectedParts] = useState([]); // [{ componentId, quantity }]
+  const [selectedParts, setSelectedParts] = useState([]);
   const [partSearch, setPartSearch] = useState('');
+  const [partCategory, setPartCategory] = useState('All');
   const [report, setReport] = useState(null);
   const [checking, setChecking] = useState(false);
 
@@ -42,9 +47,12 @@ export default function KitBuilderPage() {
         const bList = bRes.data.data || [];
         setBoards(bList);
         setParts(pRes.data.data || []);
-        if (bList[0]) setBoardId(bList[0]._id);
+        const preferred = bList.find((b) => b.slug === prefs.defaultBoardSlug);
+        if (preferred) setBoardId(preferred._id);
+        else if (bList[0]) setBoardId(bList[0]._id);
       })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadSavedKits = async () => {
@@ -62,7 +70,6 @@ export default function KitBuilderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  // Live compatibility check whenever board or parts change
   useEffect(() => {
     if (!boardId) return;
     let active = true;
@@ -194,18 +201,20 @@ export default function KitBuilderPage() {
   if (loading) return <LoadingSpinner label="Loading datasheet-verified components..." />;
 
   const partMap = new Map(parts.map((p) => [p._id, p]));
-  const filteredParts = parts.filter(
-    (p) =>
+  const filteredParts = parts.filter((p) => {
+    const matchCat = partCategory === 'All' || p.category === partCategory;
+    const matchQuery =
       p.name.toLowerCase().includes(partSearch.toLowerCase()) ||
-      p.category.toLowerCase().includes(partSearch.toLowerCase())
-  );
+      p.category.toLowerCase().includes(partSearch.toLowerCase());
+    return matchCat && matchQuery;
+  });
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Cpu className="w-6 h-6 text-primary" /> Project Kit Builder
+            <Cpu className="size-6 text-primary" /> Project Kit Builder
           </h1>
           <p className="text-sm text-base-content/70">
             Step-by-step automated voltage, interface, pin budget, I2C address &amp; current checker.
@@ -222,9 +231,9 @@ export default function KitBuilderPage() {
 
       {/* Saved Kits bar */}
       {user && savedKits.length > 0 && (
-        <div className="bg-base-200 rounded-box p-3 space-y-2">
+        <div className="bg-base-200 border border-base-300 rounded-box p-3 space-y-2">
           <div className="text-xs font-semibold flex items-center gap-1.5">
-            <FolderOpen className="w-4 h-4" /> Your Saved Kits
+            <FolderOpen className="size-4" /> Your Saved Kits
           </div>
           <div className="flex flex-wrap gap-2">
             {savedKits.map((k) => (
@@ -232,7 +241,7 @@ export default function KitBuilderPage() {
                 <button
                   type="button"
                   onClick={() => loadKit(k)}
-                  className={`btn btn-xs join-item ${kitId === k._id ? 'btn-primary' : 'btn-outline'}`}
+                  className={`btn btn-xs join-item ${kitId === k._id ? 'btn-primary' : 'btn-outline border-base-300'}`}
                 >
                   {k.title}
                 </button>
@@ -242,7 +251,7 @@ export default function KitBuilderPage() {
                   className="btn btn-xs join-item btn-ghost text-error"
                   aria-label={`Delete ${k.title}`}
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="size-3" />
                 </button>
               </div>
             ))}
@@ -250,10 +259,48 @@ export default function KitBuilderPage() {
         </div>
       )}
 
+      {/* Step 1: Visual Board Cards */}
+      <div className="space-y-2.5">
+        <h2 className="text-sm font-bold">Step 1: Choose Main Microcontroller Board</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {boards.map((b) => {
+            const active = boardId === b._id;
+            return (
+              <button
+                key={b._id}
+                type="button"
+                onClick={() => setBoardId(b._id)}
+                className={`text-left rounded-box border p-3 transition-colors space-y-1.5 ${
+                  active
+                    ? 'border-primary bg-primary/10 shadow-sm'
+                    : 'border-base-300 bg-base-100 hover:border-primary/60'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-1">
+                  <span className="font-bold text-xs leading-snug">{b.name}</span>
+                  {active && <Check className="size-4 text-primary shrink-0" />}
+                </div>
+                <div className="flex flex-wrap gap-1 tabular-nums">
+                  <span className={`badge badge-xs ${b.specs?.logicVoltage === 5 ? 'badge-warning' : 'badge-info'}`}>
+                    {b.specs?.logicVoltage}V logic
+                  </span>
+                  <span className="badge badge-ghost badge-xs">
+                    {b.boardSpecs?.digitalPins}D / {b.boardSpecs?.analogPins}A
+                  </span>
+                </div>
+                <div className="text-[11px] text-base-content/65 tabular-nums">
+                  5V: {b.boardSpecs?.maxCurrent5vMa}mA · 3.3V: {b.boardSpecs?.maxCurrent3v3Ma}mA
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Board & Parts Picker */}
+        {/* Left: Parts Picker & Selected Kit */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="card bg-base-100 border border-base-300 p-4 space-y-3">
+          <div className="card bg-base-100 border border-base-300 shadow-sm p-4 space-y-3">
             <label className="block space-y-1">
               <span className="text-sm font-semibold">Kit Name</span>
               <input
@@ -265,24 +312,8 @@ export default function KitBuilderPage() {
               />
             </label>
 
-            <label className="block space-y-1">
-              <span className="text-sm font-semibold">Step 1: Select Main Board</span>
-              <select
-                className="select select-sm select-bordered w-full"
-                value={boardId}
-                onChange={(e) => setBoardId(e.target.value)}
-              >
-                {boards.map((b) => (
-                  <option key={b._id} value={b._id}>
-                    {b.name} ({b.specs?.logicVoltage}V · {b.boardSpecs?.digitalPins}D / {b.boardSpecs?.analogPins}A)
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {/* Current Kit Parts */}
             <div className="space-y-2 pt-2 border-t border-base-200">
-              <div className="text-sm font-semibold">Selected Parts ({selectedParts.length})</div>
+              <div className="text-sm font-semibold tabular-nums">Selected Parts ({selectedParts.length})</div>
               {selectedParts.length === 0 ? (
                 <p className="text-xs text-base-content/60">Click &quot;Add&quot; on components below to assemble your kit.</p>
               ) : (
@@ -290,16 +321,17 @@ export default function KitBuilderPage() {
                   {selectedParts.map((item) => {
                     const comp = partMap.get(item.componentId);
                     return (
-                      <li key={item.componentId} className="flex items-center justify-between gap-2 bg-base-200 rounded px-2.5 py-1.5 text-xs">
+                      <li key={item.componentId} className="flex items-center justify-between gap-2 bg-base-200 rounded-lg px-2.5 py-1.5 text-xs">
                         <span className="truncate font-medium">{comp?.name || 'Component'}</span>
                         <div className="flex items-center gap-1 shrink-0">
                           <input
                             type="number"
                             min={1}
                             max={20}
-                            className="input input-xs input-bordered w-14 text-center"
+                            className="input input-xs input-bordered w-14 text-center tabular-nums"
                             value={item.quantity}
                             onChange={(e) => updateQty(item.componentId, Number(e.target.value))}
+                            aria-label={`Quantity for ${comp?.name || 'component'}`}
                           />
                           <button
                             type="button"
@@ -307,7 +339,7 @@ export default function KitBuilderPage() {
                             onClick={() => updateQty(item.componentId, 0)}
                             aria-label="Remove part"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="size-3.5" />
                           </button>
                         </div>
                       </li>
@@ -319,7 +351,7 @@ export default function KitBuilderPage() {
 
             <div className="flex flex-wrap gap-2 pt-2">
               <button type="button" className="btn btn-sm btn-outline flex-1 gap-1.5" onClick={saveKit} disabled={saving}>
-                <Save className="w-4 h-4" /> {saving ? 'Saving...' : kitId ? 'Update Kit' : 'Save Kit'}
+                <Save className="size-4" /> {saving ? 'Saving...' : kitId ? 'Update Kit' : 'Save Kit'}
               </button>
               <button
                 type="button"
@@ -327,13 +359,12 @@ export default function KitBuilderPage() {
                 onClick={handleResolveToCart}
                 disabled={saving}
               >
-                <ShoppingCart className="w-4 h-4" /> Add Kit to Cart
+                <ShoppingCart className="size-4" /> Add Kit to Cart
               </button>
             </div>
           </div>
 
-          {/* Part catalog list */}
-          <div className="card bg-base-100 border border-base-300 p-4 space-y-3">
+          <div className="card bg-base-100 border border-base-300 shadow-sm p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">Step 2: Add Components</h2>
               <input
@@ -342,14 +373,31 @@ export default function KitBuilderPage() {
                 placeholder="Search parts..."
                 value={partSearch}
                 onChange={(e) => setPartSearch(e.target.value)}
+                aria-label="Search parts"
               />
             </div>
+
+            <div className="flex flex-wrap gap-1">
+              {PART_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setPartCategory(cat)}
+                  className={`btn btn-xs rounded-full ${
+                    partCategory === cat ? 'btn-primary' : 'btn-ghost'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
             <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
               {filteredParts.map((p) => (
-                <div key={p._id} className="flex items-center justify-between gap-2 border border-base-200 rounded-lg p-2">
+                <div key={p._id} className="flex items-center justify-between gap-2 border border-base-200 hover:border-base-300 rounded-lg p-2">
                   <div className="min-w-0">
                     <div className="text-xs font-semibold truncate">{p.name}</div>
-                    <div className="text-[11px] text-base-content/65">
+                    <div className="text-[11px] text-base-content/65 font-mono">
                       {p.category}
                       {p.specs?.logicVoltage != null ? ` · ${p.specs.logicVoltage}V` : ''}
                       {p.specs?.interfaces?.length ? ` · ${p.specs.interfaces.join('/').toUpperCase()}` : ''}
@@ -361,7 +409,7 @@ export default function KitBuilderPage() {
                     className="btn btn-xs btn-outline btn-primary shrink-0 gap-1"
                     onClick={() => addPart(p)}
                   >
-                    <Plus className="w-3 h-3" /> Add
+                    <Plus className="size-3" /> Add
                   </button>
                 </div>
               ))}

@@ -7,9 +7,10 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import RatingStars from '../components/common/RatingStars';
+import ComponentVisual from '../components/common/ComponentVisual';
 import ListingCard from '../components/catalog/ListingCard';
 import LoadingSpinner from '../components/common/LoadingSpinner';
-import { conditionLabel, formatDate, formatNpr, listingPlaceholderImg } from '../utils/format';
+import { conditionLabel, formatDate, formatNpr } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function ListingDetailPage() {
@@ -63,9 +64,7 @@ export default function ListingDetailPage() {
 
   const comp = listing.componentId || {};
   const specs = comp.specs || {};
-  const photos = listing.photos?.length
-    ? listing.photos
-    : [{ url: listingPlaceholderImg(comp.category || 'Component') }];
+  const photos = listing.photos || [];
   const isOwner = user && String(user._id) === String(listing.sellerId?._id || listing.sellerId);
 
   let rentalDays = 0;
@@ -110,14 +109,22 @@ export default function ListingDetailPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
       <Link to="/catalog" className="btn btn-ghost btn-sm gap-1.5 -ml-2">
-        <ArrowLeft className="w-4 h-4" /> Back to Catalog
+        <ArrowLeft className="size-4" /> Back to Catalog
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Photos */}
+        {/* Photos or Schematic Visual */}
         <div className="lg:col-span-6 space-y-3">
           <div className="rounded-box overflow-hidden border border-base-300 bg-base-200 aspect-[4/3]">
-            <img src={photos[activePhoto]?.url} alt={listing.title} className="w-full h-full object-cover" />
+            {photos.length > 0 ? (
+              <img src={photos[activePhoto]?.url} alt={listing.title} className="w-full h-full object-cover" />
+            ) : (
+              <ComponentVisual
+                category={comp.category || 'Component'}
+                logicVoltage={specs.logicVoltage}
+                interfaces={specs.interfaces || []}
+              />
+            )}
           </div>
           {photos.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
@@ -126,7 +133,7 @@ export default function ListingDetailPage() {
                   key={p.url}
                   type="button"
                   onClick={() => setActivePhoto(idx)}
-                  className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 ${
+                  className={`size-16 rounded-lg overflow-hidden border-2 shrink-0 ${
                     idx === activePhoto ? 'border-primary' : 'border-base-300'
                   }`}
                 >
@@ -148,33 +155,36 @@ export default function ListingDetailPage() {
               )}
               <RatingStars rating={listing.avgRating} count={listing.reviewCount} size="md" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold">{listing.title}</h1>
-            <p className="text-sm text-base-content/75 whitespace-pre-line">{listing.description}</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-balance">{listing.title}</h1>
+            <p className="text-sm text-base-content/75 whitespace-pre-line text-pretty">{listing.description}</p>
           </div>
 
           {/* Seller */}
-          <div className="flex items-center justify-between bg-base-200 rounded-box p-3 text-sm">
+          <div className="flex items-center justify-between bg-base-200 rounded-box p-3 text-sm border border-base-300">
             <div className="flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-primary" />
+              <UserCheck className="size-4 text-primary" />
               <div>
                 <div className="font-medium">{listing.sellerId?.name}</div>
-                <div className="text-xs text-base-content/65">
+                <div className="text-xs text-base-content/65 tabular-nums">
                   Seller Rating: {listing.sellerId?.sellerStats?.avgRating?.toFixed(1) || 'New'} ·{' '}
                   {listing.sellerId?.sellerStats?.completedOrders || 0} completed order(s)
                 </div>
               </div>
             </div>
-            <span className="text-xs font-medium">{listing.availableQuantity} in stock</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums">
+              <span className="size-2 rounded-full bg-success" aria-hidden="true" />
+              {listing.availableQuantity} in stock
+            </span>
           </div>
 
           {/* Buy / Rent Selector */}
-          <div className="card bg-base-100 border border-base-300 p-4 space-y-4">
+          <div className="card bg-base-100 border border-base-300 shadow-sm p-4 space-y-4">
             {listing.listingType === 'both' && (
               <div role="tablist" className="tabs tabs-boxed">
                 <button
                   type="button"
                   role="tab"
-                  className={`tab ${mode === 'sale' ? 'tab-active' : ''}`}
+                  className={`tab tabular-nums ${mode === 'sale' ? 'tab-active' : ''}`}
                   onClick={() => setMode('sale')}
                 >
                   Buy ({formatNpr(listing.salePrice)})
@@ -182,7 +192,7 @@ export default function ListingDetailPage() {
                 <button
                   type="button"
                   role="tab"
-                  className={`tab ${mode === 'rent' ? 'tab-active' : ''}`}
+                  className={`tab tabular-nums ${mode === 'rent' ? 'tab-active' : ''}`}
                   onClick={() => setMode('rent')}
                 >
                   Rent ({formatNpr(listing.dailyRate)}/day)
@@ -191,10 +201,10 @@ export default function ListingDetailPage() {
             )}
 
             {mode === 'sale' ? (
-              <div className="text-2xl font-bold text-primary">{formatNpr(listing.salePrice)}</div>
+              <div className="text-2xl font-bold text-primary tabular-nums">{formatNpr(listing.salePrice)}</div>
             ) : (
               <div className="space-y-3">
-                <div className="flex items-baseline gap-3">
+                <div className="flex flex-wrap items-baseline gap-3 tabular-nums">
                   <span className="text-2xl font-bold text-secondary">{formatNpr(listing.dailyRate)}/day</span>
                   <span className="text-xs text-base-content/70">
                     + {formatNpr(listing.deposit)} refundable deposit (max {listing.maxRentalDays} days)
@@ -202,7 +212,7 @@ export default function ListingDetailPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="text-xs space-y-1">
-                    <span className="flex items-center gap-1 font-medium"><Calendar className="w-3.5 h-3.5" /> Start Date</span>
+                    <span className="flex items-center gap-1 font-medium"><Calendar className="size-3.5" /> Start Date</span>
                     <input
                       type="date"
                       className="input input-sm input-bordered w-full"
@@ -212,7 +222,7 @@ export default function ListingDetailPage() {
                     />
                   </label>
                   <label className="text-xs space-y-1">
-                    <span className="flex items-center gap-1 font-medium"><Calendar className="w-3.5 h-3.5" /> Return Date</span>
+                    <span className="flex items-center gap-1 font-medium"><Calendar className="size-3.5" /> Return Date</span>
                     <input
                       type="date"
                       className="input input-sm input-bordered w-full"
@@ -223,7 +233,7 @@ export default function ListingDetailPage() {
                   </label>
                 </div>
                 {rentalDays > 0 && (
-                  <div className="bg-base-200 rounded-lg p-3 text-xs space-y-1">
+                  <div className="bg-base-200 rounded-lg p-3 text-xs space-y-1 tabular-nums">
                     <div className="flex justify-between">
                       <span>Rental Fee ({rentalDays} day(s) × {quantity})</span>
                       <span>{formatNpr(rentalFee)}</span>
@@ -248,7 +258,7 @@ export default function ListingDetailPage() {
                   type="number"
                   min={1}
                   max={Math.max(1, listing.availableQuantity)}
-                  className="input input-sm input-bordered w-20"
+                  className="input input-sm input-bordered w-20 tabular-nums"
                   value={quantity}
                   onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
                 />
@@ -263,7 +273,7 @@ export default function ListingDetailPage() {
                   disabled={adding || listing.availableQuantity === 0 || listing.status !== 'approved'}
                   onClick={handleAddToCart}
                 >
-                  <ShoppingCart className="w-4 h-4" />
+                  <ShoppingCart className="size-4" />
                   {adding ? 'Adding...' : mode === 'rent' ? 'Add Rental to Cart' : 'Add to Cart'}
                 </button>
               )}
@@ -271,7 +281,7 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Datasheet Specs */}
-          <div className="card bg-base-100 border border-base-300 p-4 space-y-2">
+          <div className="card bg-base-100 border border-base-300 p-4 space-y-2.5">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-sm">Verified Datasheet Specs ({comp.name})</h2>
               {comp.datasheetUrl && (
@@ -281,38 +291,38 @@ export default function ListingDetailPage() {
                   rel="noreferrer"
                   className="link link-primary text-xs inline-flex items-center gap-1"
                 >
-                  Datasheet <ExternalLink className="w-3 h-3" />
+                  Datasheet <ExternalLink className="size-3" />
                 </a>
               )}
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              <div className="bg-base-200 rounded p-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs tabular-nums">
+              <div className="bg-base-200 rounded-lg p-2.5">
                 <div className="text-base-content/60">Logic Voltage</div>
                 <div className="font-semibold">{specs.logicVoltage != null ? `${specs.logicVoltage} V` : 'Passive / N/A'}</div>
               </div>
-              <div className="bg-base-200 rounded p-2">
+              <div className="bg-base-200 rounded-lg p-2.5">
                 <div className="text-base-content/60">Interfaces</div>
                 <div className="font-semibold uppercase">{(specs.interfaces || []).join(', ') || '—'}</div>
               </div>
-              <div className="bg-base-200 rounded p-2">
+              <div className="bg-base-200 rounded-lg p-2.5">
                 <div className="text-base-content/60">Est. Current</div>
                 <div className="font-semibold">{specs.currentDrawMa != null ? `${specs.currentDrawMa} mA` : '—'}</div>
               </div>
               {specs.defaultI2cAddress && (
-                <div className="bg-base-200 rounded p-2">
+                <div className="bg-base-200 rounded-lg p-2.5">
                   <div className="text-base-content/60">I2C Addresses</div>
                   <div className="font-mono font-semibold">{(specs.i2cAddresses || [specs.defaultI2cAddress]).join(', ')}</div>
                 </div>
               )}
               {comp.boardSpecs && (
                 <>
-                  <div className="bg-base-200 rounded p-2">
+                  <div className="bg-base-200 rounded-lg p-2.5">
                     <div className="text-base-content/60">Digital / Analog / PWM</div>
                     <div className="font-semibold">
                       {comp.boardSpecs.digitalPins} / {comp.boardSpecs.analogPins} / {comp.boardSpecs.pwmPins}
                     </div>
                   </div>
-                  <div className="bg-base-200 rounded p-2">
+                  <div className="bg-base-200 rounded-lg p-2.5">
                     <div className="text-base-content/60">5V / 3.3V Limits</div>
                     <div className="font-semibold">
                       {comp.boardSpecs.maxCurrent5vMa} mA / {comp.boardSpecs.maxCurrent3v3Ma} mA

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, PackageSearch } from 'lucide-react';
+import { Search, SlidersHorizontal, PackageSearch, LayoutGrid, List, X } from 'lucide-react';
 import { listingsApi } from '../api';
 import ListingCard from '../components/catalog/ListingCard';
 import FilterPanel from '../components/catalog/FilterPanel';
-import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
+import { usePreferences } from '../context/PreferencesContext';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const EMPTY_FILTERS = {
@@ -21,8 +21,20 @@ const EMPTY_FILTERS = {
   page: 1,
 };
 
+const FILTER_LABELS = {
+  q: 'Search',
+  category: 'Category',
+  type: 'Type',
+  condition: 'Condition',
+  logicVoltage: 'Voltage',
+  interface: 'Interface',
+  minPrice: 'Min NPR',
+  maxPrice: 'Max NPR',
+};
+
 export default function CatalogPage() {
   usePageTitle('Marketplace Catalog', 'Search and filter Arduino, ESP32, sensors, displays, and electronics rentals in Nepal.');
+  const { prefs, updatePref } = usePreferences();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState({
     ...EMPTY_FILTERS,
@@ -35,10 +47,18 @@ export default function CatalogPage() {
   const [loading, setLoading] = useState(true);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
+  const view = prefs.catalogView || 'grid';
+
   useEffect(() => {
     const qParam = searchParams.get('q') || '';
-    if (qParam !== filters.q) {
-      setFilters((prev) => ({ ...prev, q: qParam, page: 1 }));
+    const catParam = searchParams.get('category') || '';
+    if (qParam !== filters.q || (catParam && catParam !== filters.category)) {
+      setFilters((prev) => ({
+        ...prev,
+        q: qParam,
+        ...(catParam ? { category: catParam } : {}),
+        page: 1,
+      }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -72,29 +92,36 @@ export default function CatalogPage() {
     setSearchParams({});
   };
 
+  const activeChips = Object.entries(FILTER_LABELS)
+    .filter(([key]) => Boolean(filters[key]))
+    .map(([key, label]) => ({
+      key,
+      label,
+      value: key === 'logicVoltage' ? `${filters[key]}V` : key === 'interface' ? filters[key].toUpperCase() : filters[key],
+    }));
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Marketplace Catalog</h1>
-          <p className="text-sm text-base-content/70">
+          <p className="text-sm text-base-content/70 tabular-nums">
             {pagination.total} approved, in-stock listing(s)
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <div className="join flex-1 sm:w-64">
+          <label className="input input-sm input-bordered flex items-center gap-2 flex-1 sm:w-64">
+            <Search className="size-4 text-base-content/50 shrink-0" aria-hidden="true" />
             <input
               type="search"
-              className="input input-sm input-bordered join-item w-full"
+              className="grow bg-transparent outline-none"
               placeholder="Filter by keyword..."
               value={filters.q}
               onChange={(e) => setFilters({ ...filters, q: e.target.value, page: 1 })}
+              aria-label="Filter by keyword"
             />
-            <span className="btn btn-sm join-item btn-square border-base-300 pointer-events-none">
-              <Search className="w-4 h-4" />
-            </span>
-          </div>
+          </label>
 
           <select
             className="select select-sm select-bordered"
@@ -108,15 +135,57 @@ export default function CatalogPage() {
             <option value="rating">Highest Rated</option>
           </select>
 
+          <div className="join border border-base-300 rounded-field overflow-hidden">
+            <button
+              type="button"
+              className={`btn btn-sm join-item btn-square ${view === 'grid' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => updatePref('catalogView', 'grid')}
+              aria-label="Grid view"
+              title="Grid view"
+            >
+              <LayoutGrid className="size-4" />
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm join-item btn-square ${view === 'list' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => updatePref('catalogView', 'list')}
+              aria-label="List view"
+              title="List view"
+            >
+              <List className="size-4" />
+            </button>
+          </div>
+
           <button
             type="button"
             className="btn btn-sm btn-outline lg:hidden gap-1"
             onClick={() => setShowMobileFilters((v) => !v)}
           >
-            <SlidersHorizontal className="w-4 h-4" /> Filters
+            <SlidersHorizontal className="size-4" /> Filters
           </button>
         </div>
       </div>
+
+      {/* Active filter chips */}
+      {activeChips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => setFilters({ ...filters, [chip.key]: '', page: 1 })}
+              className="badge badge-primary badge-outline gap-1.5 py-2.5 px-2.5 text-xs hover:badge-error"
+              aria-label={`Remove filter ${chip.label}`}
+            >
+              <span>{chip.label}: <strong>{chip.value}</strong></span>
+              <X className="size-3" />
+            </button>
+          ))}
+          <button type="button" onClick={handleReset} className="btn btn-ghost btn-xs">
+            Clear all
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         <aside className={`${showMobileFilters ? 'block' : 'hidden'} lg:block lg:col-span-1`}>
@@ -125,7 +194,11 @@ export default function CatalogPage() {
 
         <section className="lg:col-span-3 space-y-6">
           {loading ? (
-            <LoadingSpinner label="Searching listings..." />
+            <div className={view === 'list' ? 'space-y-3' : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'}>
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div key={n} className={`skeleton rounded-box w-full ${view === 'list' ? 'h-32' : 'h-72'}`} />
+              ))}
+            </div>
           ) : items.length === 0 ? (
             <EmptyState
               icon={PackageSearch}
@@ -139,9 +212,9 @@ export default function CatalogPage() {
             />
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div className={view === 'list' ? 'space-y-3' : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'}>
                 {items.map((listing) => (
-                  <ListingCard key={listing._id} listing={listing} />
+                  <ListingCard key={listing._id} listing={listing} view={view} />
                 ))}
               </div>
 
@@ -156,7 +229,7 @@ export default function CatalogPage() {
                     >
                       Prev
                     </button>
-                    <button type="button" className="join-item btn btn-sm btn-disabled">
+                    <button type="button" className="join-item btn btn-sm btn-disabled tabular-nums">
                       Page {pagination.page} / {pagination.totalPages}
                     </button>
                     <button

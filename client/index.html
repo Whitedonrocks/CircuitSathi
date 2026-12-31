@@ -8,6 +8,25 @@
       name="description"
       content="Buy, sell, and rent electronic components in Nepal. Build Arduino, ESP32, and Raspberry Pi Pico project kits with automated voltage, pin, I2C, and current compatibility checks."
     />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('cs_prefs');
+          var prefs = raw ? JSON.parse(raw) : {};
+          var theme = prefs.theme || 'system';
+          var resolved =
+            theme === 'system'
+              ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'circuitsathi-dark'
+                : 'circuitsathi'
+              : theme;
+          document.documentElement.setAttribute('data-theme', resolved);
+          if (prefs.density) document.documentElement.setAttribute('data-density', prefs.density);
+          if (prefs.fontScale) document.documentElement.setAttribute('data-font-scale', prefs.fontScale);
+          if (prefs.reducedMotion) document.documentElement.setAttribute('data-reduced-motion', 'true');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

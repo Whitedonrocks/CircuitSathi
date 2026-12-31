@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { User, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
@@ -30,9 +31,14 @@ export default function LoginPage() {
     }
   };
 
+  const fillDemo = (demoEmail, demoPassword) => {
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+  };
+
   return (
     <div className="max-w-md mx-auto px-4 py-12">
-      <div className="card bg-base-100 border border-base-300 p-6 space-y-5">
+      <div className="card bg-base-100 border border-base-300 shadow-sm p-6 space-y-5">
         <div className="text-center">
           <h1 className="text-2xl font-bold">Sign in to CircuitSathi</h1>
           <p className="text-xs text-base-content/70 mt-1">Buy, sell, rent &amp; build compatible kits</p>
@@ -73,10 +79,27 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="bg-base-200 rounded-lg p-3 text-[11px] text-base-content/75 space-y-0.5">
-          <div className="font-semibold">Demo Credentials (after seed):</div>
-          <div>Student: <code>aarav@student.edu.np</code> / <code>Student@123</code></div>
-          <div>Admin: <code>admin@circuitsathi.edu.np</code> / <code>Admin@1234</code></div>
+        <div className="bg-base-200 border border-base-300 rounded-box p-3 space-y-2">
+          <div className="text-[11px] font-semibold text-base-content/75">Quick Demo Fill (after seed):</div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => fillDemo('aarav@student.edu.np', 'Student@123')}
+              className="btn btn-xs btn-outline border-base-300 gap-1"
+            >
+              <User className="size-3" /> Student Demo
+            </button>
+            <button
+              type="button"
+              onClick={() => fillDemo('admin@circuitsathi.edu.np', 'Admin@1234')}
+              className="btn btn-xs btn-outline border-base-300 gap-1"
+            >
+              <ShieldCheck className="size-3" /> Admin Demo
+            </button>
+          </div>
+          <div className="text-[11px] text-base-content/60">
+            Student: <code>aarav@student.edu.np</code> · Admin: <code>admin@circuitsathi.edu.np</code>
+          </div>
         </div>
       </div>
     </div>
