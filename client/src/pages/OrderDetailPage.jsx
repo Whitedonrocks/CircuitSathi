@@ -248,7 +248,7 @@ export default function OrderDetailPage() {
       {order.status === 'pending_payment' && isBuyer && (
         <div className="card bg-base-100 border border-base-300 p-5 flex flex-wrap gap-3">
           <button type="button" className="btn btn-primary btn-sm" onClick={handlePayAgain}>
-            Pay with eSewa ePay v2 Sandbox
+            Pay with eSewa
           </button>
           <button
             type="button"

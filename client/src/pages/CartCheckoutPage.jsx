@@ -133,45 +133,47 @@ export default function CartCheckoutPage() {
         </div>
 
         <div className="surface-soft p-6 space-y-4">
-          <h3 className="font-display font-bold text-base">Select Sandbox Payment Gateway</h3>
+          <h3 className="font-display font-bold text-base">Select Payment Method</h3>
           <div className="space-y-3">
             <label
-              className={`flex items-start gap-3 bg-base-100 rounded-2xl p-4 cursor-pointer transition-all ${
+              className={`flex items-center gap-3.5 bg-base-100 rounded-2xl p-4 cursor-pointer transition-all ${
                 gateway === 'esewa' ? 'ring-2 ring-primary shadow-md' : 'shadow-sm hover:shadow-md'
               }`}
             >
               <input
                 type="radio"
                 name="gateway"
-                className="radio radio-primary radio-sm mt-1"
+                className="radio radio-primary radio-sm shrink-0"
                 checked={gateway === 'esewa'}
                 onChange={() => setGateway('esewa')}
               />
-              <div>
-                <div className="font-semibold text-sm">eSewa ePay v2 Sandbox (Recommended)</div>
-                <div className="text-xs text-base-content/70">
-                  Merchant: <code>EPAYTEST</code> · Test ID: <code>9806800001</code> · Password: <code>Nepal@123</code> · MPIN: <code>1122</code> · OTP: <code>123456</code>
-                </div>
+              <div className="bg-white rounded-xl px-2.5 py-1.5 shadow-sm shrink-0 flex items-center justify-center">
+                <img src="/images/logos/esewa.webp" alt="eSewa" className="h-6 w-auto object-contain" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-semibold text-sm">eSewa</div>
+                <div className="text-xs text-base-content/65">Digital wallet payment</div>
               </div>
             </label>
 
             <label
-              className={`flex items-start gap-3 bg-base-100 rounded-2xl p-4 cursor-pointer transition-all ${
+              className={`flex items-center gap-3.5 bg-base-100 rounded-2xl p-4 cursor-pointer transition-all ${
                 gateway === 'khalti' ? 'ring-2 ring-primary shadow-md' : 'shadow-sm hover:shadow-md'
               }`}
             >
               <input
                 type="radio"
                 name="gateway"
-                className="radio radio-primary radio-sm mt-1"
+                className="radio radio-primary radio-sm shrink-0"
                 checked={gateway === 'khalti'}
                 onChange={() => setGateway('khalti')}
               />
-              <div>
-                <div className="font-semibold text-sm">Khalti ePayment v2 Sandbox (Optional Adapter)</div>
-                <div className="text-xs text-base-content/70">
-                  Requires <code>KHALTI_SECRET_KEY</code> in server environment.
-                </div>
+              <div className="bg-white rounded-xl px-2.5 py-1.5 shadow-sm shrink-0 flex items-center justify-center">
+                <img src="/images/logos/khalti.jpg" alt="Khalti" className="h-6 w-auto object-contain" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-semibold text-sm">Khalti</div>
+                <div className="text-xs text-base-content/65">Digital wallet payment</div>
               </div>
             </label>
           </div>
