@@ -28,19 +28,19 @@ export default function RegisterPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
-      <div className="card bg-base-100 border border-base-300 p-6 space-y-5">
+      <div className="rounded-3xl bg-base-100 shadow-lg p-7 sm:p-8 space-y-5">
         <div className="text-center">
-          <h1 className="text-2xl font-bold">Create Student Account</h1>
+          <h1 className="font-display text-2xl font-bold">Create Student Account</h1>
           <p className="text-xs text-base-content/70 mt-1">One verified account can buy, rent &amp; sell components</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <label className="block space-y-1">
             <span className="text-xs font-semibold">Full Name</span>
             <input
               required
               minLength={2}
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full rounded-xl bg-base-200/40"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
@@ -50,7 +50,7 @@ export default function RegisterPage() {
             <input
               type="email"
               required
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full rounded-xl bg-base-200/40"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
@@ -60,7 +60,7 @@ export default function RegisterPage() {
             <input
               required
               minLength={7}
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full rounded-xl bg-base-200/40"
               placeholder="98XXXXXXXX"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -72,12 +72,12 @@ export default function RegisterPage() {
               type="password"
               required
               minLength={8}
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full rounded-xl bg-base-200/40"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
           </label>
-          <button type="submit" className="btn btn-primary btn-sm w-full" disabled={loading}>
+          <button type="submit" className="btn-arch-solid w-full justify-center !py-2.5" disabled={loading}>
             {loading ? 'Registering...' : 'Register & Send OTP'}
           </button>
         </form>

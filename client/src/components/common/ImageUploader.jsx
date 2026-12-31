@@ -72,21 +72,21 @@ export default function ImageUploader({
         }}
         onDragLeave={() => setDragActive(false)}
         onDrop={handleDrop}
-        className={`flex flex-col items-center justify-center gap-2 border border-dashed px-4 py-7 text-center transition-colors ${
+        className={`flex flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed px-5 py-8 text-center transition-all duration-200 ${
           disabled
-            ? 'border-base-300 bg-base-200/60 opacity-60 cursor-not-allowed'
+            ? 'border-base-300/60 bg-base-200/40 opacity-60 cursor-not-allowed'
             : dragActive
-              ? 'border-primary bg-primary/10 cursor-copy'
+              ? 'border-primary bg-primary/10 scale-[1.01] cursor-copy'
               : error
-                ? 'border-error bg-error/5 hover:border-error cursor-pointer'
-                : 'border-base-300 bg-base-200/40 hover:border-primary cursor-pointer'
+                ? 'border-error/70 bg-error/5 hover:border-error cursor-pointer'
+                : 'border-base-300/80 bg-base-100/70 hover:bg-base-100 hover:border-primary/70 hover:shadow-sm cursor-pointer'
         }`}
       >
-        <div className="size-10 border border-base-300 bg-base-100 flex items-center justify-center">
+        <div className="size-12 rounded-full bg-base-200/80 shadow-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
           {uploading ? (
             <span className="loading loading-spinner loading-sm text-primary" />
           ) : (
-            <Upload className="size-4 text-base-content/70" aria-hidden="true" />
+            <Upload className="size-5 text-base-content/75" aria-hidden="true" />
           )}
         </div>
         <div className="space-y-0.5">
@@ -114,11 +114,11 @@ export default function ImageUploader({
       {error && <p className="text-xs text-error font-medium">{error}</p>}
 
       {photos.length > 0 ? (
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
           {photos.map((p, idx) => (
             <div
               key={p.publicId || p.url || idx}
-              className="relative aspect-square border border-base-300 bg-base-200 overflow-hidden group"
+              className="relative aspect-square rounded-xl bg-base-200 shadow-sm overflow-hidden group transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <img
                 src={p.url}
@@ -126,14 +126,14 @@ export default function ImageUploader({
                 className="w-full h-full object-cover"
               />
               {idx === 0 && (
-                <span className="absolute bottom-0 left-0 right-0 bg-neutral/85 text-neutral-content font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 text-center">
+                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-neutral/85 text-neutral-content font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 shadow-sm">
                   Cover
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => removeAt(idx)}
-                className="btn btn-xs btn-square btn-error absolute top-1 right-1 opacity-95"
+                className="btn btn-xs btn-circle btn-error absolute top-1.5 right-1.5 shadow-sm opacity-95 hover:scale-110 transition-transform"
                 aria-label={`Remove image ${idx + 1}`}
               >
                 <X className="size-3" />

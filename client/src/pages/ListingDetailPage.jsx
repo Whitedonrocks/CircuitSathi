@@ -124,7 +124,7 @@ export default function ListingDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Photos or Schematic Visual */}
         <div className="lg:col-span-6 space-y-3">
-          <div className="rounded-box overflow-hidden border border-base-300 bg-base-200 aspect-[4/3]">
+          <div className="rounded-3xl overflow-hidden shadow-md bg-base-200 aspect-[4/3]">
             {photos.length > 0 ? (
               <img src={photos[activePhoto]?.url} alt={listing.title} className="w-full h-full object-cover" />
             ) : (
@@ -136,14 +136,14 @@ export default function ListingDetailPage() {
             )}
           </div>
           {photos.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto">
+            <div className="flex gap-2.5 overflow-x-auto pb-1">
               {photos.map((p, idx) => (
                 <button
                   key={p.url}
                   type="button"
                   onClick={() => setActivePhoto(idx)}
-                  className={`size-16 rounded-lg overflow-hidden border-2 shrink-0 ${
-                    idx === activePhoto ? 'border-primary' : 'border-base-300'
+                  className={`size-16 rounded-xl overflow-hidden shrink-0 transition-all cursor-pointer ${
+                    idx === activePhoto ? 'ring-2 ring-primary shadow-md scale-[1.03]' : 'opacity-75 hover:opacity-100 shadow-sm'
                   }`}
                 >
                   <img src={p.url} alt="" className="w-full h-full object-cover" />
@@ -169,9 +169,11 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Seller */}
-          <div className="flex items-center justify-between bg-base-200 rounded-box p-3 text-sm border border-base-300">
-            <div className="flex items-center gap-2">
-              <UserCheck className="size-4 text-primary" />
+          <div className="flex items-center justify-between bg-base-200/65 rounded-2xl p-3.5 text-sm">
+            <div className="flex items-center gap-3">
+              <span className="size-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                <UserCheck className="size-4 text-primary" />
+              </span>
               <div>
                 <div className="font-medium">{listing.sellerId?.name}</div>
                 <div className="text-xs text-base-content/65 tabular-nums">
@@ -180,7 +182,7 @@ export default function ListingDetailPage() {
                 </div>
               </div>
             </div>
-            <span className="inline-flex items-center gap-2 text-xs font-medium tabular-nums">
+            <span className="inline-flex items-center gap-2 rounded-full bg-base-100 px-3 py-1 shadow-sm text-xs font-medium tabular-nums">
               <span className="relative flex size-2" aria-hidden="true">
                 <span className="animate-led-ring absolute inline-flex h-full w-full rounded-full bg-success" />
                 <span className="relative inline-flex rounded-full size-2 bg-success" />
@@ -190,12 +192,12 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Buy / Rent Sliding Circular Pill Switcher */}
-          <div className="bg-base-100 border border-base-300 p-5 space-y-5">
+          <div className="bg-base-100 rounded-3xl shadow-md p-6 space-y-5">
             {listing.listingType === 'both' ? (
               <div
                 role="tablist"
                 aria-label="Purchase or rental mode"
-                className="relative grid grid-cols-2 rounded-full bg-base-200 border border-base-300 p-1.5"
+                className="relative grid grid-cols-2 rounded-full bg-base-200/80 p-1.5"
               >
                 <span
                   aria-hidden="true"
@@ -347,48 +349,48 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Datasheet Specs */}
-          <div className="card bg-base-100 border border-base-300 p-4 space-y-2.5">
+          <div className="surface-soft p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-sm">Verified Datasheet Specs ({comp.name})</h2>
+              <h2 className="font-display font-semibold text-sm">Verified Datasheet Specs ({comp.name})</h2>
               {comp.datasheetUrl && (
                 <a
                   href={comp.datasheetUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="link link-primary text-xs inline-flex items-center gap-1"
+                  className="rounded-full bg-base-100 shadow-sm hover:bg-primary hover:text-primary-content px-3 py-1 text-xs inline-flex items-center gap-1 transition-colors"
                 >
                   Datasheet <ExternalLink className="size-3" />
                 </a>
               )}
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs tabular-nums">
-              <div className="bg-base-200 rounded-lg p-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs tabular-nums">
+              <div className="bg-base-100 shadow-sm rounded-2xl p-3">
                 <div className="text-base-content/60">Logic Voltage</div>
                 <div className="font-semibold">{specs.logicVoltage != null ? `${specs.logicVoltage} V` : 'Passive / N/A'}</div>
               </div>
-              <div className="bg-base-200 rounded-lg p-2.5">
+              <div className="bg-base-100 shadow-sm rounded-2xl p-3">
                 <div className="text-base-content/60">Interfaces</div>
                 <div className="font-semibold uppercase">{(specs.interfaces || []).join(', ') || '—'}</div>
               </div>
-              <div className="bg-base-200 rounded-lg p-2.5">
+              <div className="bg-base-100 shadow-sm rounded-2xl p-3">
                 <div className="text-base-content/60">Est. Current</div>
                 <div className="font-semibold">{specs.currentDrawMa != null ? `${specs.currentDrawMa} mA` : '—'}</div>
               </div>
               {specs.defaultI2cAddress && (
-                <div className="bg-base-200 rounded-lg p-2.5">
+                <div className="bg-base-100 shadow-sm rounded-2xl p-3">
                   <div className="text-base-content/60">I2C Addresses</div>
                   <div className="font-mono font-semibold">{(specs.i2cAddresses || [specs.defaultI2cAddress]).join(', ')}</div>
                 </div>
               )}
               {comp.boardSpecs && (
                 <>
-                  <div className="bg-base-200 rounded-lg p-2.5">
+                  <div className="bg-base-100 shadow-sm rounded-2xl p-3">
                     <div className="text-base-content/60">Digital / Analog / PWM</div>
                     <div className="font-semibold">
                       {comp.boardSpecs.digitalPins} / {comp.boardSpecs.analogPins} / {comp.boardSpecs.pwmPins}
                     </div>
                   </div>
-                  <div className="bg-base-200 rounded-lg p-2.5">
+                  <div className="bg-base-100 shadow-sm rounded-2xl p-3">
                     <div className="text-base-content/60">5V / 3.3V Limits</div>
                     <div className="font-semibold">
                       {comp.boardSpecs.maxCurrent5vMa} mA / {comp.boardSpecs.maxCurrent3v3Ma} mA
@@ -409,7 +411,7 @@ export default function ListingDetailPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {reviews.map((rev) => (
-              <div key={rev._id} className="card bg-base-100 border border-base-300 p-4 space-y-1.5">
+              <div key={rev._id} className="rounded-2xl bg-base-200/50 hover:bg-base-100 hover:shadow-md transition-all p-5 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-sm">{rev.buyerId?.name || 'Verified Buyer'}</span>
                   <RatingStars rating={rev.rating} />

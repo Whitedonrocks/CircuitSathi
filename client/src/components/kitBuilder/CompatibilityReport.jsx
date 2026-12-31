@@ -91,7 +91,7 @@ export default function CompatibilityReport({
   return (
     <div className="space-y-8">
       {/* Verdict Header + Actions */}
-      <div className="space-y-5 pb-6 border-b border-base-300">
+      <div className="space-y-5 pb-6 border-b border-base-300/40">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-base-content/55">
@@ -152,19 +152,19 @@ export default function CompatibilityReport({
           </div>
         </div>
 
-        {/* 3-Metric Telemetry Bar */}
-        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-base-300/70">
-          <div>
+        {/* 3-Metric Telemetry Pills */}
+        <div className="grid grid-cols-3 gap-3 pt-1">
+          <div className="rounded-2xl bg-base-200/65 p-3.5">
             <div className="font-mono text-[10px] uppercase tracking-wider text-base-content/55">Parts</div>
             <div className="font-mono text-sm font-medium tabular-nums mt-0.5">{totalParts}</div>
           </div>
-          <div>
+          <div className="rounded-2xl bg-base-200/65 p-3.5">
             <div className="font-mono text-[10px] uppercase tracking-wider text-base-content/55">Pins (D / A)</div>
             <div className="font-mono text-sm font-medium tabular-nums mt-0.5">
               {pins ? `${pins.used.digital}/${pins.available.digital} · ${pins.used.analog}/${pins.available.analog}` : '—'}
             </div>
           </div>
-          <div>
+          <div className="rounded-2xl bg-base-200/65 p-3.5">
             <div className="font-mono text-[10px] uppercase tracking-wider text-base-content/55">Rail Draw</div>
             <div className="font-mono text-sm font-medium tabular-nums mt-0.5 truncate">{peakCurrentSummary}</div>
           </div>
@@ -173,17 +173,22 @@ export default function CompatibilityReport({
 
       {/* 5-Rule Open Diagnostics List */}
       <div>
-        <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60 mb-1">
+        <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60 mb-2">
           5-Point Diagnostics
         </h3>
-        <ul className="divide-y divide-base-300/70">
+        <ul className="space-y-1">
           {(report.checks || []).map((c) => {
             const meta = RULE_META[c.rule] || { label: c.rule, Icon: Cpu };
             const Icon = meta.Icon;
             return (
-              <li key={c.rule} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <li
+                key={c.rule}
+                className="rounded-2xl px-3 py-3 -mx-3 hover:bg-base-200/50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
                 <div className="flex items-start gap-3 min-w-0">
-                  <Icon className="size-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                  <span className="size-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <Icon className="size-4 text-primary" aria-hidden="true" />
+                  </span>
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-base-content">{meta.label}</div>
                     <p className="text-xs text-base-content/65 mt-0.5 leading-relaxed text-pretty">
@@ -191,7 +196,7 @@ export default function CompatibilityReport({
                     </p>
                   </div>
                 </div>
-                <div className="pl-7 sm:pl-0 shrink-0">
+                <div className="pl-11 sm:pl-0 shrink-0">
                   <CompatibilityBadge status={c.status} size="sm" />
                 </div>
               </li>
@@ -202,9 +207,9 @@ export default function CompatibilityReport({
 
       {/* Relaxed 2-Column Capacity Meters */}
       {(pins || current) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-base-300">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
           {pins && (
-            <div className="space-y-3.5">
+            <div className="rounded-2xl bg-base-200/50 p-4 space-y-3.5">
               <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
                 Pin Budget · Shared I2C/SPI
               </h3>
@@ -221,7 +226,7 @@ export default function CompatibilityReport({
           )}
 
           {current && (
-            <div className="space-y-3.5">
+            <div className="rounded-2xl bg-base-200/50 p-4 space-y-3.5">
               <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
                 Per-Rail Current Draw
               </h3>
@@ -243,7 +248,7 @@ export default function CompatibilityReport({
 
       {/* I2C Address Plan */}
       {i2c?.addressMap?.length > 0 && (
-        <div className="pt-6 border-t border-base-300 space-y-3">
+        <div className="pt-2 space-y-3">
           <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
             I2C Address Plan
           </h3>
@@ -276,7 +281,7 @@ export default function CompatibilityReport({
 
       {/* Detailed Findings */}
       {report.issues?.length > 0 && (
-        <div className="pt-6 border-t border-base-300 space-y-3">
+        <div className="pt-2 space-y-3">
           <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
             Findings ({report.issues.length})
           </h3>
@@ -293,7 +298,7 @@ export default function CompatibilityReport({
 
       {/* Recommended Fixes + 1-Click Level Shifter Action */}
       {report.suggestions?.length > 0 && (
-        <div className="pt-6 border-t border-base-300 space-y-3">
+        <div className="rounded-2xl bg-base-200/50 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-medium text-base-content">
               <Lightbulb className="size-4 text-primary shrink-0" aria-hidden="true" />

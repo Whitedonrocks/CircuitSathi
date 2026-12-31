@@ -92,31 +92,32 @@ export default function CartCheckoutPage() {
   if (checkoutGroup) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-        <div className="alert alert-success text-sm">
-          <Clock className="w-5 h-5 shrink-0" />
+        <div className="rounded-2xl bg-success/15 px-5 py-4 flex items-start gap-3 text-sm text-base-content">
+          <Clock className="size-5 shrink-0 text-success mt-0.5" />
           <div>
             <p className="font-bold">Orders Reserved — Group {checkoutGroup.checkoutGroupId}</p>
-            <p className="text-xs">
+            <p className="text-xs text-base-content/75 mt-0.5">
               Reservation expires at{' '}
               {new Date(checkoutGroup.reservationExpiresAt).toLocaleTimeString()}. Complete sandbox payment to hold funds in simulated escrow.
             </p>
           </div>
         </div>
 
-        <div className="card bg-base-100 border border-base-300 p-5 space-y-3">
-          <h2 className="font-bold text-lg">Homogeneous Orders ({checkoutGroup.orders.length})</h2>
+        <div className="surface-soft p-6 space-y-3">
+          <h2 className="font-display font-bold text-lg">Homogeneous Orders ({checkoutGroup.orders.length})</h2>
           {checkoutGroup.orders.map((o) => (
-            <div key={o._id} className="border border-base-200 rounded-lg p-3 text-sm flex flex-wrap justify-between gap-2">
+            <div key={o._id} className="bg-base-100 shadow-sm rounded-2xl p-4 text-sm flex flex-wrap justify-between gap-2">
               <div>
-                <div className="font-semibold">
-                  {o.orderNumber} <span className="badge badge-outline badge-xs uppercase ml-1">{o.orderType}</span>
+                <div className="font-semibold flex items-center gap-2">
+                  <span>{o.orderNumber}</span>
+                  <span className="rounded-full bg-base-200 px-2 py-0.5 text-[10px] font-mono uppercase">{o.orderType}</span>
                 </div>
-                <div className="text-xs text-base-content/70">
+                <div className="text-xs text-base-content/70 mt-0.5">
                   {o.items.length} item(s)
                   {o.rentalStartDate && ` · ${formatDate(o.rentalStartDate)} → ${formatDate(o.rentalEndDate)}`}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-right font-mono tabular-nums">
                 <div className="font-semibold">{formatNpr(o.grandTotal)}</div>
                 {o.depositTotal > 0 && (
                   <div className="text-xs text-base-content/65">incl. {formatNpr(o.depositTotal)} deposit</div>
@@ -125,16 +126,20 @@ export default function CartCheckoutPage() {
             </div>
           ))}
 
-          <div className="border-t border-base-300 pt-3 flex justify-between font-bold text-base">
+          <div className="border-t border-base-300/50 pt-3 flex justify-between font-bold text-base font-mono tabular-nums">
             <span>Total Payable</span>
             <span className="text-primary">{formatNpr(checkoutGroup.grandTotal)}</span>
           </div>
         </div>
 
-        <div className="card bg-base-100 border border-base-300 p-5 space-y-4">
-          <h3 className="font-bold text-base">Select Sandbox Payment Gateway</h3>
-          <div className="space-y-2">
-            <label className="flex items-start gap-3 border border-base-300 rounded-lg p-3 cursor-pointer">
+        <div className="surface-soft p-6 space-y-4">
+          <h3 className="font-display font-bold text-base">Select Sandbox Payment Gateway</h3>
+          <div className="space-y-3">
+            <label
+              className={`flex items-start gap-3 bg-base-100 rounded-2xl p-4 cursor-pointer transition-all ${
+                gateway === 'esewa' ? 'ring-2 ring-primary shadow-md' : 'shadow-sm hover:shadow-md'
+              }`}
+            >
               <input
                 type="radio"
                 name="gateway"
@@ -150,7 +155,11 @@ export default function CartCheckoutPage() {
               </div>
             </label>
 
-            <label className="flex items-start gap-3 border border-base-300 rounded-lg p-3 cursor-pointer">
+            <label
+              className={`flex items-start gap-3 bg-base-100 rounded-2xl p-4 cursor-pointer transition-all ${
+                gateway === 'khalti' ? 'ring-2 ring-primary shadow-md' : 'shadow-sm hover:shadow-md'
+              }`}
+            >
               <input
                 type="radio"
                 name="gateway"
@@ -167,11 +176,11 @@ export default function CartCheckoutPage() {
             </label>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn btn-primary flex-1" onClick={handlePay} disabled={paying}>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <button type="button" className="btn-arch-solid flex-1 justify-center !py-3" onClick={handlePay} disabled={paying}>
               {paying ? 'Redirecting to gateway...' : `Pay ${formatNpr(checkoutGroup.grandTotal)} with ${gateway === 'esewa' ? 'eSewa' : 'Khalti'}`}
             </button>
-            <button type="button" className="btn btn-outline" onClick={() => navigate('/orders')}>
+            <button type="button" className="btn-arch !py-3" onClick={() => navigate('/orders')}>
               Pay Later (Orders)
             </button>
           </div>
@@ -205,21 +214,24 @@ export default function CartCheckoutPage() {
             {items.map((item) => {
               const listing = item.listingId || {};
               return (
-                <div key={item._id} className="card bg-base-100 border border-base-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div
+                  key={item._id}
+                  className="rounded-2xl bg-base-200/50 hover:bg-base-100 hover:shadow-md transition-all p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
                     {getListingImage(listing) && (
                       <img
                         src={getListingImage(listing)}
                         alt={listing.title || ''}
-                        className="size-16 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                        className="size-16 rounded-xl object-cover shadow-sm bg-base-200 shrink-0"
                       />
                     )}
                     <div className="space-y-1 min-w-0">
-                    <Link to={`/listings/${listing._id}`} className="font-semibold text-sm hover:text-primary">
+                    <Link to={`/listings/${listing._id}`} className="font-semibold text-sm hover:text-primary transition-colors">
                       {listing.title || 'Listing'}
                     </Link>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/70">
-                      <span className="badge badge-outline badge-xs uppercase">{item.mode}</span>
+                      <span className="rounded-full bg-base-100 px-2.5 py-0.5 font-mono text-[10px] uppercase shadow-sm">{item.mode}</span>
                       <span>Seller: {listing.sellerId?.name}</span>
                       {item.mode === 'rent' && (
                         <span>
@@ -238,11 +250,11 @@ export default function CartCheckoutPage() {
                       type="number"
                       min={1}
                       max={20}
-                      className="input input-xs input-bordered w-16 text-center"
+                      className="input input-xs input-bordered rounded-full w-16 text-center bg-base-100"
                       value={item.quantity}
                       onChange={(e) => handleUpdateQty(item._id, Number(e.target.value))}
                     />
-                    <div className="text-right min-w-[100px]">
+                    <div className="text-right min-w-[100px] font-mono tabular-nums">
                       <div className="font-bold text-sm">{formatNpr(item.lineSubtotal)}</div>
                       {item.lineDeposit > 0 && (
                         <div className="text-[11px] text-base-content/65">
@@ -252,11 +264,11 @@ export default function CartCheckoutPage() {
                     </div>
                     <button
                       type="button"
-                      className="btn btn-xs btn-ghost text-error"
+                      className="btn btn-xs btn-circle btn-ghost text-error hover:bg-error/10"
                       onClick={() => handleRemove(item._id)}
                       aria-label="Remove item"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="size-4" />
                     </button>
                   </div>
                 </div>
@@ -264,31 +276,31 @@ export default function CartCheckoutPage() {
             })}
           </div>
 
-          <div className="lg:col-span-4 card bg-base-100 border border-base-300 p-5 space-y-3">
-            <h2 className="font-bold text-base">Order Summary</h2>
-            <div className="text-sm space-y-1.5">
+          <div className="lg:col-span-4 surface-soft p-6 space-y-4">
+            <h2 className="font-display font-bold text-base">Order Summary</h2>
+            <div className="text-sm space-y-2 tabular-nums">
               <div className="flex justify-between">
                 <span className="text-base-content/70">Sales Subtotal</span>
-                <span>{formatNpr(totals.saleSubtotal)}</span>
+                <span className="font-mono">{formatNpr(totals.saleSubtotal)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-base-content/70">Rental Fees</span>
-                <span>{formatNpr(totals.rentalSubtotal)}</span>
+                <span className="font-mono">{formatNpr(totals.rentalSubtotal)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-base-content/70">Refundable Deposits</span>
-                <span>{formatNpr(totals.depositTotal)}</span>
+                <span className="font-mono">{formatNpr(totals.depositTotal)}</span>
               </div>
-              <div className="divider my-1" />
+              <div className="divider my-1 opacity-50" />
               <div className="flex justify-between font-bold text-base">
                 <span>Total</span>
-                <span className="text-primary">{formatNpr(totals.grandTotal)}</span>
+                <span className="text-primary font-mono">{formatNpr(totals.grandTotal)}</span>
               </div>
             </div>
 
             <button
               type="button"
-              className="btn btn-primary w-full"
+              className="btn-arch-solid w-full justify-center !py-3"
               disabled={checkingOut || items.some((i) => i.unavailable)}
               onClick={handleCheckout}
             >
@@ -296,7 +308,7 @@ export default function CartCheckoutPage() {
             </button>
 
             <div className="flex items-start gap-2 text-xs text-base-content/65 pt-1">
-              <ShieldCheck className="w-4 h-4 text-success shrink-0 mt-0.5" />
+              <ShieldCheck className="size-4 text-success shrink-0 mt-0.5" />
               <span>
                 Mixed carts split automatically into separate sale &amp; rental orders per seller. Stock is held for 15 minutes during payment.
               </span>

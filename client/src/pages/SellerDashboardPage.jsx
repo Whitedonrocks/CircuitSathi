@@ -178,17 +178,17 @@ export default function SellerDashboardPage() {
       {tab === 'listings' && (
         <div className="space-y-3">
           {listings.length === 0 ? (
-            <div className="card bg-base-100 border border-dashed border-base-300 p-8 text-center">
-              <p className="text-sm text-base-content/70 mb-3">You haven&apos;t listed any components yet.</p>
-              <button type="button" className="btn btn-primary btn-sm mx-auto gap-1" onClick={() => setTab('create')}>
-                <Plus className="w-4 h-4" /> Create Your First Listing
+            <div className="surface-soft p-10 text-center space-y-3">
+              <p className="text-sm text-base-content/70">You haven&apos;t listed any components yet.</p>
+              <button type="button" className="btn-arch-solid mx-auto" onClick={() => setTab('create')}>
+                <Plus className="size-4" /> Create Your First Listing
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
+            <div className="overflow-x-auto bg-base-100 rounded-2xl shadow-sm p-2">
               <table className="table table-sm">
                 <thead>
-                  <tr>
+                  <tr className="border-base-300/50">
                     <th>Title</th>
                     <th>Type</th>
                     <th>Pricing</th>
@@ -201,18 +201,18 @@ export default function SellerDashboardPage() {
                   {listings.map((l) => {
                     const meta = statusBadgeMeta(l.status);
                     return (
-                      <tr key={l._id}>
+                      <tr key={l._id} className="hover:bg-base-200/50 transition-colors border-base-300/40">
                         <td>
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex items-center gap-3">
                             {getListingImage(l) && (
                               <img
                                 src={getListingImage(l)}
                                 alt=""
-                                className="size-10 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                                className="size-11 rounded-xl object-cover shadow-sm bg-base-200 shrink-0"
                               />
                             )}
                             <div>
-                              <Link to={`/listings/${l._id}`} className="font-semibold hover:text-primary">{l.title}</Link>
+                              <Link to={`/listings/${l._id}`} className="font-semibold hover:text-primary transition-colors">{l.title}</Link>
                               <div className="text-[11px] text-base-content/60">{l.componentId?.name}</div>
                               {l.rejectionReason && (
                                 <div className="text-[11px] text-error">Reason: {l.rejectionReason}</div>
@@ -220,24 +220,28 @@ export default function SellerDashboardPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="uppercase text-xs">{l.listingType}</td>
-                        <td className="text-xs">
+                        <td>
+                          <span className="rounded-full bg-base-200/80 px-2.5 py-0.5 uppercase text-[10px] font-mono">
+                            {l.listingType}
+                          </span>
+                        </td>
+                        <td className="text-xs font-mono tabular-nums">
                           {l.salePrice != null && <div>Sale: {formatNpr(l.salePrice)}</div>}
                           {l.dailyRate != null && <div>Rent: {formatNpr(l.dailyRate)}/d (dep {formatNpr(l.deposit)})</div>}
                         </td>
-                        <td className="text-xs">{l.availableQuantity} / {l.totalQuantity}</td>
-                        <td><span className={`badge ${meta.cls} badge-xs`}>{meta.label}</span></td>
+                        <td className="text-xs font-mono tabular-nums">{l.availableQuantity} / {l.totalQuantity}</td>
+                        <td><span className={`badge ${meta.cls} badge-xs rounded-full`}>{meta.label}</span></td>
                         <td className="text-right space-x-1 whitespace-nowrap">
-                          <button type="button" className="btn btn-xs btn-ghost" onClick={() => startEdit(l)} aria-label="Edit">
-                            <Edit className="w-3.5 h-3.5" />
+                          <button type="button" className="btn btn-xs btn-circle btn-ghost hover:bg-base-200" onClick={() => startEdit(l)} aria-label="Edit">
+                            <Edit className="size-3.5" />
                           </button>
                           {(l.status === 'approved' || l.status === 'paused') && (
-                            <button type="button" className="btn btn-xs btn-ghost" onClick={() => handlePause(l._id)} aria-label="Pause or resume">
-                              {l.status === 'approved' ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                            <button type="button" className="btn btn-xs btn-circle btn-ghost hover:bg-base-200" onClick={() => handlePause(l._id)} aria-label="Pause or resume">
+                              {l.status === 'approved' ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
                             </button>
                           )}
-                          <button type="button" className="btn btn-xs btn-ghost text-error" onClick={() => handleDelete(l._id)} aria-label="Delete">
-                            <Trash2 className="w-3.5 h-3.5" />
+                          <button type="button" className="btn btn-xs btn-circle btn-ghost text-error hover:bg-error/10" onClick={() => handleDelete(l._id)} aria-label="Delete">
+                            <Trash2 className="size-3.5" />
                           </button>
                         </td>
                       </tr>
@@ -251,9 +255,9 @@ export default function SellerDashboardPage() {
       )}
 
       {tab === 'create' && (
-        <form onSubmit={handleSubmitListing} className="card bg-base-100 border border-base-300 p-6 space-y-4 max-w-3xl">
-          <div className="alert alert-warning text-xs">
-            <ShieldAlert className="w-4 h-4 shrink-0" />
+        <form onSubmit={handleSubmitListing} className="surface-soft p-6 sm:p-8 space-y-5 max-w-3xl">
+          <div className="rounded-2xl bg-warning/15 px-4 py-3 flex items-start gap-2.5 text-xs text-base-content">
+            <ShieldAlert className="size-4 shrink-0 text-warning mt-0.5" />
             <span>
               <strong>Safety Policy (REQ-52):</strong> Mains-voltage modules (220V/240V AC), damaged lithium batteries, and &quot;damaged&quot; condition listings are prohibited. Substantive edits to approved listings reset status to <em>Pending</em>.
             </span>
@@ -409,17 +413,22 @@ export default function SellerDashboardPage() {
             const selectedComp = components.find((c) => c._id === form.componentId);
             if (!selectedComp) return null;
             return (
-              <div className="border border-base-300 bg-base-200/60 p-3 flex items-center gap-3 text-xs">
+              <div className="rounded-2xl bg-base-100 shadow-sm hover:shadow-md transition-shadow p-3.5 flex items-center gap-3.5 text-xs">
                 {selectedComp.imageUrl && (
                   <img
                     src={selectedComp.imageUrl}
                     alt={selectedComp.name}
-                    className="size-12 object-cover border border-base-300 bg-base-100 shrink-0"
+                    className="size-14 rounded-xl object-cover bg-base-200 shadow-sm shrink-0"
                   />
                 )}
-                <div className="min-w-0">
-                  <div className="font-semibold truncate">Catalog Spec Reference: {selectedComp.name}</div>
-                  <div className="text-base-content/65 font-mono">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider">
+                      Spec Ref
+                    </span>
+                    <span className="font-semibold truncate text-sm">{selectedComp.name}</span>
+                  </div>
+                  <div className="text-base-content/65 font-mono text-[11px]">
                     {selectedComp.category}
                     {selectedComp.specs?.logicVoltage != null ? ` · ${selectedComp.specs.logicVoltage}V` : ''}
                     {selectedComp.specs?.interfaces?.length ? ` · ${selectedComp.specs.interfaces.join('/').toUpperCase()}` : ''}
@@ -429,11 +438,15 @@ export default function SellerDashboardPage() {
             );
           })()}
 
-          <div className="flex gap-2 pt-2">
-            <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" className="btn-arch-solid !py-2.5 !px-6" disabled={saving}>
               {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Submit Listing for Approval'}
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTab('listings')}>
+            <button
+              type="button"
+              className="rounded-full px-5 py-2 text-xs font-medium text-base-content/70 hover:text-base-content hover:bg-base-100/80 transition-colors cursor-pointer"
+              onClick={() => setTab('listings')}
+            >
               Cancel
             </button>
           </div>
@@ -441,13 +454,13 @@ export default function SellerDashboardPage() {
       )}
 
       {tab === 'request' && (
-        <form onSubmit={handleComponentRequest} className="card bg-base-100 border border-base-300 p-6 space-y-4 max-w-xl">
-          <h2 className="font-bold text-base">Request a Missing Catalog Component (REQ-9)</h2>
+        <form onSubmit={handleComponentRequest} className="surface-soft p-6 sm:p-8 space-y-4 max-w-xl">
+          <h2 className="font-display font-bold text-base">Request a Missing Catalog Component (REQ-9)</h2>
           <label className="block space-y-1">
             <span className="text-xs font-semibold">Component Name *</span>
             <input
               required
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full bg-base-100"
               placeholder="e.g. VL53L0X Time-of-Flight Sensor"
               value={reqForm.name}
               onChange={(e) => setReqForm({ ...reqForm, name: e.target.value })}
@@ -457,7 +470,7 @@ export default function SellerDashboardPage() {
             <span className="text-xs font-semibold">Category *</span>
             <input
               required
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full bg-base-100"
               value={reqForm.category}
               onChange={(e) => setReqForm({ ...reqForm, category: e.target.value })}
             />
@@ -466,7 +479,7 @@ export default function SellerDashboardPage() {
             <span className="text-xs font-semibold">Datasheet URL</span>
             <input
               type="url"
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full bg-base-100"
               placeholder="https://..."
               value={reqForm.datasheetUrl}
               onChange={(e) => setReqForm({ ...reqForm, datasheetUrl: e.target.value })}
@@ -475,14 +488,14 @@ export default function SellerDashboardPage() {
           <label className="block space-y-1">
             <span className="text-xs font-semibold">Notes</span>
             <textarea
-              className="textarea textarea-bordered w-full text-sm"
+              className="textarea textarea-bordered w-full text-sm bg-base-100"
               placeholder="Logic voltage, interface, I2C address if known..."
               value={reqForm.notes}
               onChange={(e) => setReqForm({ ...reqForm, notes: e.target.value })}
             />
           </label>
-          <button type="submit" className="btn btn-primary btn-sm gap-1.5 w-fit">
-            <Send className="w-4 h-4" /> Submit Request
+          <button type="submit" className="btn-arch-solid !py-2.5 !px-6 w-fit">
+            <Send className="size-3.5" /> Submit Request
           </button>
         </form>
       )}

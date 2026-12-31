@@ -38,9 +38,9 @@ export default function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
-      <div className="card bg-base-100 border border-base-300 shadow-sm p-6 space-y-5">
+      <div className="rounded-3xl bg-base-100 shadow-lg p-7 sm:p-8 space-y-5">
         <div className="text-center">
-          <h1 className="text-2xl font-bold">Sign in to CircuitSathi</h1>
+          <h1 className="font-display text-2xl font-bold">Sign in to CircuitSathi</h1>
           <p className="text-xs text-base-content/70 mt-1">Buy, sell, rent &amp; build compatible kits</p>
         </div>
 
@@ -50,7 +50,7 @@ export default function LoginPage() {
             <input
               type="email"
               required
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full rounded-xl bg-base-200/40"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -60,12 +60,12 @@ export default function LoginPage() {
             <input
               type="password"
               required
-              className="input input-sm input-bordered w-full"
+              className="input input-sm input-bordered w-full rounded-xl bg-base-200/40"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          <button type="submit" className="btn btn-primary btn-sm w-full" disabled={loading}>
+          <button type="submit" className="btn-arch-solid w-full justify-center !py-2.5" disabled={loading}>
             {loading ? 'Signing in...' : 'Login'}
           </button>
         </form>
@@ -79,20 +79,20 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="bg-base-200 border border-base-300 rounded-box p-3 space-y-2">
+        <div className="bg-base-200/60 rounded-2xl p-4 space-y-2.5">
           <div className="text-[11px] font-semibold text-base-content/75">Quick Demo Fill (after seed):</div>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => fillDemo('aarav@student.edu.np', 'Student@123')}
-              className="btn btn-xs btn-outline border-base-300 gap-1"
+              className="rounded-full bg-base-100 shadow-sm hover:bg-primary hover:text-primary-content px-3 py-1.5 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <User className="size-3" /> Student Demo
             </button>
             <button
               type="button"
               onClick={() => fillDemo('admin@circuitsathi.edu.np', 'Admin@1234')}
-              className="btn btn-xs btn-outline border-base-300 gap-1"
+              className="rounded-full bg-base-100 shadow-sm hover:bg-primary hover:text-primary-content px-3 py-1.5 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <ShieldCheck className="size-3" /> Admin Demo
             </button>

@@ -26,13 +26,13 @@
   --color-warning-content: oklch(18% 0.03 70);
   --color-error: oklch(50% 0.15 25);
   --color-error-content: oklch(98% 0.005 25);
-  --radius-selector: 0rem;
-  --radius-field: 0.125rem;
-  --radius-box: 0rem;
+  --radius-selector: 2rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 0;
+  --depth: 1;
   --noise: 0;
 }
 
@@ -61,13 +61,13 @@
   --color-warning-content: oklch(18% 0.03 75);
   --color-error: oklch(65% 0.14 25);
   --color-error-content: oklch(14% 0.03 25);
-  --radius-selector: 0rem;
-  --radius-field: 0.125rem;
-  --radius-box: 0rem;
+  --radius-selector: 2rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 0;
+  --depth: 1;
   --noise: 0;
 }
 
@@ -96,13 +96,13 @@
   --color-warning-content: oklch(18% 0.03 78);
   --color-error: oklch(66% 0.15 25);
   --color-error-content: oklch(15% 0.03 25);
-  --radius-selector: 0rem;
-  --radius-field: 0.125rem;
-  --radius-box: 0rem;
+  --radius-selector: 2rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 0;
+  --depth: 1;
   --noise: 0;
 }
 
@@ -131,13 +131,13 @@
   --color-warning-content: oklch(18% 0.03 70);
   --color-error: oklch(50% 0.15 25);
   --color-error-content: oklch(98% 0.01 25);
-  --radius-selector: 0rem;
-  --radius-field: 0.125rem;
-  --radius-box: 0rem;
+  --radius-selector: 2rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 0;
+  --depth: 1;
   --noise: 0;
 }
 
@@ -153,31 +153,33 @@
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Signature architectural hairline button with corner anchor ticks */
+/* Sculpted pill action buttons with soft elevation and spring press */
 .btn-arch {
   position: relative;
-  border: 1px solid color-mix(in oklch, var(--color-base-content) 28%, transparent);
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 22%, transparent);
   background: transparent;
   color: var(--color-base-content);
-  border-radius: 0;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.03em;
-  padding: 0.55rem 1.15rem;
+  letter-spacing: 0.02em;
+  padding: 0.55rem 1.25rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms ease;
+  gap: 0.55rem;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms ease, box-shadow 180ms ease;
 }
 
 .btn-arch:hover {
   background: var(--color-primary);
   color: var(--color-primary-content);
   border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -4px color-mix(in oklch, var(--color-primary) 35%, transparent);
 }
 
 .btn-arch:active {
-  transform: scale(0.97);
+  transform: scale(0.95);
 }
 
 .btn-arch-solid {
@@ -185,23 +187,55 @@
   border: 1px solid var(--color-primary);
   background: var(--color-primary);
   color: var(--color-primary-content);
-  border-radius: 0;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.03em;
-  padding: 0.6rem 1.25rem;
+  letter-spacing: 0.02em;
+  padding: 0.6rem 1.35rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  transition: opacity 160ms ease, transform 140ms ease;
+  gap: 0.55rem;
+  box-shadow: 0 2px 8px -2px color-mix(in oklch, var(--color-primary) 30%, transparent);
+  transition: opacity 160ms ease, transform 160ms ease, box-shadow 180ms ease;
 }
 
 .btn-arch-solid:hover {
-  opacity: 0.9;
+  opacity: 0.94;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -6px color-mix(in oklch, var(--color-primary) 42%, transparent);
 }
 
 .btn-arch-solid:active {
-  transform: scale(0.97);
+  transform: scale(0.95);
+}
+
+/* Reusable organic tonal surface utilities */
+.surface-card {
+  background-color: var(--color-base-100);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surface-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.06);
+}
+
+.surface-soft {
+  background-color: color-mix(in oklch, var(--color-base-200) 65%, transparent);
+  border-radius: 1.5rem;
+}
+
+.surface-glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background-color: color-mix(in oklch, var(--color-base-100) 88%, transparent);
+  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.12), 0 2px 6px -2px rgb(0 0 0 / 0.06);
+}
+
+.shape-asymmetric {
+  border-radius: 2rem 0.75rem 2rem 0.75rem;
 }
 
 @keyframes pageEnter {

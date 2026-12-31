@@ -104,35 +104,35 @@ export default function HomePage() {
 
   return (
     <div className="bg-base-100">
-      {/* === EDITORIAL HERO (Adapts to Light Inhubs & Dark Aer) === */}
+      {/* === SCULPTED ORGANIC HERO === */}
       <section
-        className="border-b border-base-300"
+        className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 space-y-8"
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
       >
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Index Rail (Aer aesthetic on desktop) */}
-          <aside className="hidden lg:flex lg:col-span-2 flex-col justify-between border-r border-base-300 px-6 py-10">
-            <div className="space-y-6">
-              <div className="font-mono text-xs tracking-widest text-base-content/75">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Left Index Rail */}
+          <aside className="hidden lg:flex lg:col-span-2 flex-col justify-between self-stretch py-4">
+            <div className="space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full bg-base-200/80 px-3 py-1 font-mono text-xs tracking-widest text-base-content/80 w-fit">
                 / {currentHero.index}
               </div>
-              <div className="h-px w-full bg-base-300 relative overflow-hidden">
+              <div className="h-1 w-24 rounded-full bg-base-200 relative overflow-hidden">
                 <div
-                  className="h-full bg-primary transition-all duration-300"
+                  className="h-full rounded-full bg-primary transition-all duration-300"
                   style={{ width: `${((heroIdx + 1) / HERO_COLLECTIONS.length) * 100}%` }}
                 />
               </div>
-              <ul className="space-y-2.5 text-xs">
+              <ul className="space-y-2 text-xs">
                 {HERO_COLLECTIONS.map((col, idx) => (
                   <li key={col.index}>
                     <button
                       type="button"
                       onClick={() => setHeroIdx(idx)}
-                      className={`text-left transition-colors ${
+                      className={`text-left rounded-full px-3 py-1.5 transition-all duration-200 cursor-pointer ${
                         idx === heroIdx
-                          ? 'text-base-content font-semibold'
-                          : 'text-base-content/45 hover:text-base-content/80'
+                          ? 'bg-primary text-primary-content font-medium shadow-sm'
+                          : 'text-base-content/55 hover:text-base-content hover:bg-base-200/70'
                       }`}
                     >
                       {col.label}
@@ -147,12 +147,12 @@ export default function HomePage() {
             </div>
           </aside>
 
-          {/* Center Editorial Copy + 3 Quick Thumbnails */}
-          <div className="lg:col-span-5 px-4 sm:px-6 lg:px-10 py-10 lg:py-14 flex flex-col justify-between gap-10">
+          {/* Center Copy + Circular Floating Thumbnails */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-8">
             <div className="space-y-5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">
+              <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
                 Student Electronics · Nepal
-              </p>
+              </span>
               <h1 className="font-display text-4xl sm:text-5xl font-medium leading-[1.06] tracking-tight text-balance">
                 Build Circuits With Quiet Precision.
               </h1>
@@ -171,23 +171,23 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* 3 crisp square featured thumbnails (Inhubs.) */}
-            <div className="flex items-end gap-5 pt-4 border-t border-base-300">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-base-content/55 shrink-0 pb-1 hidden sm:inline">
+            {/* 3 circular floating featured tokens */}
+            <div className="flex items-center gap-5 pt-2">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-base-content/55 shrink-0 hidden sm:inline">
                 Featured
               </span>
-              <div className="grid grid-cols-3 gap-3 flex-1 max-w-xs">
+              <div className="flex items-center gap-3.5">
                 {FEATURED_THUMBS.map((t) => (
                   <Link
                     key={t.q}
                     to={`/catalog?q=${encodeURIComponent(t.q)}`}
-                    className="group block border border-base-300 hover:border-primary overflow-hidden aspect-square bg-base-200 transition-colors"
+                    className="group relative size-16 sm:size-20 rounded-full overflow-hidden bg-base-200 ring-2 ring-base-100 hover:ring-primary shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                     title={t.label}
                   >
                     <img
                       src={t.src}
                       alt={t.label}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                     />
                   </Link>
                 ))}
@@ -195,58 +195,63 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Large Editorial Photograph */}
-          <div className="lg:col-span-5 bg-base-200 border-t lg:border-t-0 lg:border-l border-base-300 min-h-[280px] sm:min-h-[380px] overflow-hidden">
-            <img
-              key={currentHero.image}
-              src={currentHero.image}
-              alt={currentHero.label}
-              className="w-full h-full object-cover animate-page-enter"
-            />
+          {/* Right Sculpted Hero Photograph */}
+          <div className="lg:col-span-5 relative group">
+            <div className="rounded-[2rem] bg-base-200 shadow-lg overflow-hidden aspect-[4/3] sm:aspect-auto sm:h-[400px]">
+              <img
+                key={currentHero.image}
+                src={currentHero.image}
+                alt={currentHero.label}
+                className="w-full h-full object-cover animate-page-enter transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="absolute bottom-4 left-4 rounded-full surface-glass px-4 py-1.5 font-mono text-[11px] tracking-wide text-base-content/90">
+              25+ Verified Parts · NPR
+            </div>
           </div>
         </div>
 
-        {/* Bottom Architectural Strip (Aer style) */}
-        <div className="border-t border-base-300 bg-base-200">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12">
-            <div className="md:col-span-5 px-4 sm:px-6 py-6 border-b md:border-b-0 md:border-r border-base-300 space-y-1.5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-base-content/55">
-                Compatibility Engine
-              </div>
-              <p className="text-xs text-base-content/75 leading-relaxed">
-                Flags 5V/3.3V mismatches, shared I2C/SPI CS pins, address collisions, and rail limits automatically.
-              </p>
-              <Link to="/kit-builder" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary pt-1 hover:underline">
-                Run a check <ArrowRight className="size-3" />
-              </Link>
-            </div>
+        {/* 3 Floating Bento Highlight Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 pt-2">
+          <div className="md:col-span-5 rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col justify-between gap-3">
+            <span className="rounded-full bg-base-100 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/65 w-fit shadow-sm">
+              Compatibility Engine
+            </span>
+            <p className="text-xs text-base-content/75 leading-relaxed">
+              Flags 5V/3.3V mismatches, shared I2C/SPI CS pins, address collisions, and rail limits automatically.
+            </p>
+            <Link to="/kit-builder" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline w-fit">
+              Run a check <ArrowRight className="size-3" />
+            </Link>
+          </div>
 
-            <div className="hidden md:block md:col-span-2 overflow-hidden border-r border-base-300 bg-base-100">
+          <div className="hidden md:flex md:col-span-2 items-center justify-center rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-4">
+            <div className="size-24 rounded-full overflow-hidden shadow-md ring-4 ring-base-100">
               <img
                 src="/images/components/esp32-devkit-v1.jpg"
                 alt="ESP32 DevKit V1"
-                className="w-full h-full object-cover max-h-32"
+                className="w-full h-full object-cover"
               />
             </div>
+          </div>
 
-            <div className="md:col-span-5 px-4 sm:px-6 py-6 flex flex-col justify-between space-y-1.5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-base-content/55">
-                Verified Marketplace
-              </div>
-              <p className="text-xs text-base-content/75 leading-relaxed">
-                Buy or rent components from verified students with eSewa ePay v2 sandbox verification and simulated escrow protection.
-              </p>
-              <Link to="/catalog" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary pt-1 hover:underline">
-                Explore Parts <ArrowRight className="size-3" />
-              </Link>
-            </div>
+          <div className="md:col-span-5 rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col justify-between gap-3">
+            <span className="rounded-full bg-base-100 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/65 w-fit shadow-sm">
+              Verified Marketplace
+            </span>
+            <p className="text-xs text-base-content/75 leading-relaxed">
+              Buy or rent components from verified students with eSewa ePay v2 sandbox verification and simulated escrow protection.
+            </p>
+            <Link to="/catalog" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline w-fit">
+              Explore Parts <ArrowRight className="size-3" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* === SECTION 2: PRODUCT GALLERY (Inhubs.) === */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-base-300 pb-5">
+      {/* === SECTION 2: PRODUCT GALLERY === */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-base-300/40 pb-5">
           <div>
             <h2 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight">
               Where Hardware<br />Meets Purpose.
@@ -261,11 +266,11 @@ export default function HomePage() {
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="skeleton aspect-square w-full" />
+              <div key={n} className="skeleton rounded-2xl aspect-square w-full" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featured.map((listing) => (
               <ListingCard key={listing._id} listing={listing} view="grid" />
             ))}
@@ -273,20 +278,20 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* === SECTION 3: INTERACTIVE 4-PILLAR SPLIT SHOWCASE (Inhubs.) === */}
+      {/* === SECTION 3: INTERACTIVE 4-PILLAR SPLIT SHOWCASE === */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
-        <div className="border border-base-300 bg-base-100 grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-6 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-base-300">
-            <div className="p-6 sm:p-10 grid grid-cols-1 sm:grid-cols-2 gap-8">
+        <div className="rounded-[2rem] bg-base-200/60 overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-10 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               <ul className="space-y-3">
                 {PILLARS.map((p, idx) => (
                   <li key={p.id}>
                     <button
                       type="button"
                       onClick={() => setActivePillar(idx)}
-                      className={`text-left font-display text-xl transition-colors ${
+                      className={`text-left font-display text-xl transition-all duration-200 cursor-pointer ${
                         idx === activePillar
-                          ? 'text-base-content font-medium'
+                          ? 'text-base-content font-medium translate-x-1'
                           : 'text-base-content/30 hover:text-base-content/65'
                       }`}
                     >
@@ -301,32 +306,31 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="space-y-0">
-              <Link
-                to={pillar.to}
-                className="w-full bg-primary text-primary-content px-6 py-3.5 text-xs font-medium tracking-wider uppercase flex items-center justify-between hover:opacity-90 transition-opacity"
-              >
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
+              <Link to={pillar.to} className="btn-arch-solid !py-3 !px-6">
                 <span>{pillar.cta}</span>
                 <ArrowRight className="size-3.5" />
               </Link>
-              <div className="p-4 flex items-center gap-4 border-t border-base-300 bg-base-200/60">
-                <div className="w-28 h-20 overflow-hidden border border-base-300 bg-base-100 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="size-14 rounded-full overflow-hidden shadow-md ring-2 ring-base-100 bg-base-100 shrink-0">
                   <img src={pillar.thumbImg} alt="" className="w-full h-full object-cover" />
                 </div>
                 <p className="text-[11px] font-mono uppercase tracking-wider text-base-content/60">
-                  {pillar.title} · CircuitSathi v1.1
+                  {pillar.title}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-base-200 min-h-[300px] lg:min-h-[420px] overflow-hidden">
-            <img
-              key={pillar.mainImg}
-              src={pillar.mainImg}
-              alt={pillar.title}
-              className="w-full h-full object-cover animate-page-enter"
-            />
+          <div className="lg:col-span-6 p-4 lg:p-6 flex items-stretch">
+            <div className="rounded-3xl bg-base-200 min-h-[280px] lg:min-h-[380px] w-full overflow-hidden shadow-md">
+              <img
+                key={pillar.mainImg}
+                src={pillar.mainImg}
+                alt={pillar.title}
+                className="w-full h-full object-cover animate-page-enter"
+              />
+            </div>
           </div>
         </div>
 

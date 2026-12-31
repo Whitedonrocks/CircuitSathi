@@ -13,10 +13,14 @@ export default function FilterPanel({ filters, onChange, onReset }) {
   const set = (key, value) => onChange({ ...filters, [key]: value, page: 1 });
 
   return (
-    <div className="card bg-base-100 border border-base-300 p-4 space-y-4">
+    <div className="surface-soft p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-sm">Filters</h2>
-        <button type="button" onClick={onReset} className="btn btn-ghost btn-xs">
+        <h2 className="font-display font-semibold text-sm">Filters</h2>
+        <button
+          type="button"
+          onClick={onReset}
+          className="rounded-full bg-base-100 hover:bg-primary hover:text-primary-content px-3 py-1 text-xs font-medium shadow-sm transition-colors cursor-pointer"
+        >
           Reset
         </button>
       </div>

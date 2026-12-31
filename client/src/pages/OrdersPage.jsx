@@ -63,13 +63,13 @@ export default function OrdersPage() {
               <Link
                 key={order._id}
                 to={`/orders/${order._id}`}
-                className="card bg-base-100 border border-base-300 hover:border-primary transition-colors p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-2xl bg-base-100 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-sm">{order.orderNumber}</span>
-                    <span className={`badge ${meta.cls} badge-sm`}>{meta.label}</span>
-                    <span className="badge badge-outline badge-xs uppercase">{order.orderType}</span>
+                    <span className="font-display font-bold text-sm">{order.orderNumber}</span>
+                    <span className={`badge ${meta.cls} badge-sm rounded-full`}>{meta.label}</span>
+                    <span className="rounded-full bg-base-200/80 px-2.5 py-0.5 font-mono text-[10px] uppercase">{order.orderType}</span>
                   </div>
                   <div className="text-xs text-base-content/70">
                     {tab === 'buying' ? `Seller: ${order.sellerId?.name}` : `Buyer: ${order.buyerId?.name}`} ·{' '}
@@ -77,7 +77,7 @@ export default function OrdersPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-bold text-primary text-sm">{formatNpr(order.grandTotal)}</div>
+                  <div className="font-bold font-mono tabular-nums text-primary text-sm">{formatNpr(order.grandTotal)}</div>
                   <div className="text-[11px] text-base-content/60 capitalize">
                     Escrow: {order.settlementStatus}
                   </div>
@@ -89,12 +89,12 @@ export default function OrdersPage() {
       )}
 
       {!loading && rentals.length > 0 && (
-        <div className="space-y-3 pt-4 border-t border-base-300">
-          <h2 className="text-lg font-bold">Active &amp; Past Rentals ({rentals.length})</h2>
-          <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
+        <div className="space-y-3 pt-4">
+          <h2 className="font-display text-lg font-bold">Active &amp; Past Rentals ({rentals.length})</h2>
+          <div className="overflow-x-auto bg-base-100 shadow-sm rounded-2xl p-2">
             <table className="table table-sm">
               <thead>
-                <tr>
+                <tr className="border-base-300/50">
                   <th>Item</th>
                   <th>Window</th>
                   <th>Deposit</th>
@@ -107,16 +107,19 @@ export default function OrdersPage() {
                 {rentals.map((r) => {
                   const meta = statusBadgeMeta(r.status);
                   return (
-                    <tr key={r._id}>
+                    <tr key={r._id} className="hover:bg-base-200/50 transition-colors border-base-300/40">
                       <td className="font-medium">{r.listingId?.title || 'Rental'}</td>
-                      <td className="text-xs">
+                      <td className="text-xs font-mono">
                         {formatDate(r.startDate)} → {formatDate(r.dueDate)}
                       </td>
-                      <td>{formatNpr(r.depositAmount)}</td>
-                      <td>{formatNpr(r.lateFeeAmount)}</td>
-                      <td><span className={`badge ${meta.cls} badge-xs`}>{meta.label}</span></td>
+                      <td className="font-mono tabular-nums">{formatNpr(r.depositAmount)}</td>
+                      <td className="font-mono tabular-nums">{formatNpr(r.lateFeeAmount)}</td>
+                      <td><span className={`badge ${meta.cls} badge-xs rounded-full`}>{meta.label}</span></td>
                       <td>
-                        <Link to={`/orders/${r.orderId?._id || r.orderId}`} className="btn btn-xs btn-ghost">
+                        <Link
+                          to={`/orders/${r.orderId?._id || r.orderId}`}
+                          className="rounded-full bg-base-200/80 hover:bg-primary hover:text-primary-content px-3 py-1 text-xs transition-colors"
+                        >
                           Open
                         </Link>
                       </td>

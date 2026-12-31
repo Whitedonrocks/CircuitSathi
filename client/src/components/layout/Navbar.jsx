@@ -58,15 +58,15 @@ export default function Navbar() {
     }`;
 
   return (
-    <header className="bg-base-100/95 backdrop-blur border-b border-base-300 sticky top-0 z-40">
+    <header className="bg-base-100/90 backdrop-blur-md border-b border-base-300/40 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Left: Wordmark */}
         <div className="flex items-center gap-3 shrink-0">
           <div className="dropdown lg:hidden">
-            <div tabIndex={0} role="button" className="btn btn-ghost btn-square btn-sm" aria-label="Open menu">
+            <div tabIndex={0} role="button" className="btn btn-ghost btn-circle btn-sm" aria-label="Open menu">
               <Menu className="size-4" />
             </div>
-            <ul tabIndex={0} className="menu dropdown-content bg-base-100 z-50 mt-3 w-60 p-2 border border-base-300 shadow-lg">
+            <ul tabIndex={0} className="menu dropdown-content bg-base-100 z-50 mt-3 w-60 p-2 rounded-2xl border border-base-300/60 shadow-xl">
               <li><Link to="/">Home</Link></li>
               <li><Link to="/catalog">Catalog</Link></li>
               <li><Link to="/kit-builder">Kit Builder</Link></li>
@@ -201,13 +201,14 @@ export default function Navbar() {
               <div
                 tabIndex={0}
                 role="button"
-                className="border border-base-300 hover:border-primary px-3 py-1.5 text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer"
+                className="rounded-full bg-base-200/80 hover:bg-base-200 pl-1.5 pr-3.5 py-1 text-xs font-medium flex items-center gap-2 transition-all duration-200 cursor-pointer shadow-sm"
               >
+                <span className="size-6 rounded-full bg-primary text-primary-content text-[10px] font-semibold flex items-center justify-center shrink-0">
+                  {(user.name || user.email || 'U').slice(0, 2).toUpperCase()}
+                </span>
                 <span className="hidden sm:inline max-w-[100px] truncate">{user.name}</span>
-                <User className="size-3.5 sm:hidden" />
-                <ArrowRight className="size-3 text-base-content/50 hidden sm:inline" />
               </div>
-              <ul tabIndex={0} className="menu dropdown-content bg-base-100 z-50 mt-2 w-56 p-2 border border-base-300 shadow-lg">
+              <ul tabIndex={0} className="menu dropdown-content bg-base-100 z-50 mt-2.5 w-56 p-2 rounded-2xl border border-base-300/60 shadow-xl">
                 <li className="menu-title px-3 py-1">
                   <span className="font-mono text-[11px] truncate">{user.email}</span>
                 </li>
