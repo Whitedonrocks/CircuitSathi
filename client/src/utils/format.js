@@ -48,6 +48,15 @@ export function conditionLabel(condition) {
   return map[condition] || condition;
 }
 
-export function listingPlaceholderImg(category = 'Component') {
-  return `https://placehold.co/600x400/e6f2f4/0f4c5c?text=${encodeURIComponent(category)}`;
+export function getComponentImage(component) {
+  if (!component) return null;
+  if (component.imageUrl) return component.imageUrl;
+  if (component.slug) return `/images/components/${component.slug}.jpg`;
+  return null;
+}
+
+export function getListingImage(listing) {
+  if (!listing) return null;
+  if (listing.photos?.[0]?.url) return listing.photos[0].url;
+  return getComponentImage(listing.componentId);
 }

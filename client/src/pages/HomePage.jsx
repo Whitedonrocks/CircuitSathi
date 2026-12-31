@@ -79,10 +79,18 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Live Compatibility Preview Card */}
-          <div className="lg:col-span-5">
-            <div className="card bg-base-100 border border-base-300 shadow-lg p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-3">
+          {/* Visual Workbench + Live Compatibility Preview Card */}
+          <div className="lg:col-span-5 space-y-3">
+            <div className="rounded-box overflow-hidden border border-base-300 shadow-md bg-base-100">
+              <img
+                src="/images/hero-workbench.jpg"
+                alt="Student electronics workbench with Arduino, ESP32, breadboard, OLED display, and sensors"
+                className="w-full h-48 sm:h-52 object-cover"
+              />
+            </div>
+
+            <div className="card bg-base-100 border border-base-300 shadow-lg p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-2.5">
                 <div>
                   <div className="text-xs text-base-content/60 font-medium">Sample Check Preview</div>
                   <div className="font-bold text-sm">ESP32 Flood &amp; Weather Node</div>
@@ -92,20 +100,20 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between rounded-lg bg-base-200 px-3 py-2">
+              <div className="space-y-1.5 text-xs">
+                <div className="flex items-center justify-between rounded-lg bg-base-200 px-3 py-1.5">
                   <span className="font-medium">BMP280 Sensor (3.3V · I2C)</span>
                   <span className="inline-flex items-center gap-1 text-success font-semibold">
                     <CheckCircle2 className="size-3.5" /> Compatible
                   </span>
                 </div>
-                <div className="flex items-center justify-between rounded-lg bg-base-200 px-3 py-2">
+                <div className="flex items-center justify-between rounded-lg bg-base-200 px-3 py-1.5">
                   <span className="font-medium">HC-SR04 Echo (5V logic)</span>
                   <span className="inline-flex items-center gap-1 text-error font-semibold">
                     <XCircle className="size-3.5" /> 5V → 3.3V Risk
                   </span>
                 </div>
-                <div className="flex items-center justify-between rounded-lg bg-base-200 px-3 py-2">
+                <div className="flex items-center justify-between rounded-lg bg-base-200 px-3 py-1.5">
                   <span className="font-medium">3.3V Rail Draw</span>
                   <span className="inline-flex items-center gap-1 text-warning font-semibold tabular-nums">
                     <AlertTriangle className="size-3.5" /> 161 / 600 mA
@@ -113,7 +121,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="rounded-lg bg-info/10 border border-info/25 p-3 flex items-start gap-2 text-xs">
+              <div className="rounded-lg bg-info/10 border border-info/25 p-2.5 flex items-start gap-2 text-xs">
                 <Lightbulb className="size-4 text-info shrink-0 mt-0.5" />
                 <span>
                   <strong>Auto-fix tip:</strong> Add a 4-channel Bidirectional Logic Level Shifter between HC-SR04 and ESP32.

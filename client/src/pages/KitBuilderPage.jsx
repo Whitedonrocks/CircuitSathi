@@ -11,6 +11,7 @@ import CompatibilityReport from '../components/kitBuilder/CompatibilityReport';
 import CompatibilityBadge from '../components/common/CompatibilityBadge';
 import KitToCartModal from '../components/kitBuilder/KitToCartModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { getComponentImage } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const PART_CATEGORIES = ['All', 'Sensor', 'Display', 'Actuator', 'Communication', 'Accessory'];
@@ -265,31 +266,39 @@ export default function KitBuilderPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {boards.map((b) => {
             const active = boardId === b._id;
+            const img = getComponentImage(b);
             return (
               <button
                 key={b._id}
                 type="button"
                 onClick={() => setBoardId(b._id)}
-                className={`text-left rounded-box border p-3 transition-colors space-y-1.5 ${
+                className={`text-left rounded-box border overflow-hidden transition-colors flex flex-col ${
                   active
                     ? 'border-primary bg-primary/10 shadow-sm'
                     : 'border-base-300 bg-base-100 hover:border-primary/60'
                 }`}
               >
-                <div className="flex items-start justify-between gap-1">
-                  <span className="font-bold text-xs leading-snug">{b.name}</span>
-                  {active && <Check className="size-4 text-primary shrink-0" />}
-                </div>
-                <div className="flex flex-wrap gap-1 tabular-nums">
-                  <span className={`badge badge-xs ${b.specs?.logicVoltage === 5 ? 'badge-warning' : 'badge-info'}`}>
-                    {b.specs?.logicVoltage}V logic
-                  </span>
-                  <span className="badge badge-ghost badge-xs">
-                    {b.boardSpecs?.digitalPins}D / {b.boardSpecs?.analogPins}A
-                  </span>
-                </div>
-                <div className="text-[11px] text-base-content/65 tabular-nums">
-                  5V: {b.boardSpecs?.maxCurrent5vMa}mA · 3.3V: {b.boardSpecs?.maxCurrent3v3Ma}mA
+                {img && (
+                  <div className="h-24 w-full bg-base-200 overflow-hidden">
+                    <img src={img} alt={b.name} className="w-full h-full object-cover" loading="lazy" />
+                  </div>
+                )}
+                <div className="p-2.5 space-y-1.5">
+                  <div className="flex items-start justify-between gap-1">
+                    <span className="font-bold text-xs leading-snug">{b.name}</span>
+                    {active && <Check className="size-4 text-primary shrink-0" />}
+                  </div>
+                  <div className="flex flex-wrap gap-1 tabular-nums">
+                    <span className={`badge badge-xs ${b.specs?.logicVoltage === 5 ? 'badge-warning' : 'badge-info'}`}>
+                      {b.specs?.logicVoltage}V logic
+                    </span>
+                    <span className="badge badge-ghost badge-xs">
+                      {b.boardSpecs?.digitalPins}D / {b.boardSpecs?.analogPins}A
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-base-content/65 tabular-nums">
+                    5V: {b.boardSpecs?.maxCurrent5vMa}mA · 3.3V: {b.boardSpecs?.maxCurrent3v3Ma}mA
+                  </div>
                 </div>
               </button>
             );
@@ -320,9 +329,15 @@ export default function KitBuilderPage() {
                 <ul className="space-y-1.5">
                   {selectedParts.map((item) => {
                     const comp = partMap.get(item.componentId);
+                    const img = getComponentImage(comp);
                     return (
-                      <li key={item.componentId} className="flex items-center justify-between gap-2 bg-base-200 rounded-lg px-2.5 py-1.5 text-xs">
-                        <span className="truncate font-medium">{comp?.name || 'Component'}</span>
+                      <li key={item.componentId} className="flex items-center justify-between gap-2 bg-base-200 rounded-lg px-2 py-1.5 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {img && (
+                            <img src={img} alt="" className="size-8 rounded object-cover border border-base-300 shrink-0" />
+                          )}
+                          <span className="truncate font-medium">{comp?.name || 'Component'}</span>
+                        </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <input
                             type="number"
@@ -393,26 +408,39 @@ export default function KitBuilderPage() {
             </div>
 
             <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
-              {filteredParts.map((p) => (
-                <div key={p._id} className="flex items-center justify-between gap-2 border border-base-200 hover:border-base-300 rounded-lg p-2">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold truncate">{p.name}</div>
-                    <div className="text-[11px] text-base-content/65 font-mono">
-                      {p.category}
-                      {p.specs?.logicVoltage != null ? ` · ${p.specs.logicVoltage}V` : ''}
-                      {p.specs?.interfaces?.length ? ` · ${p.specs.interfaces.join('/').toUpperCase()}` : ''}
-                      {p.specs?.defaultI2cAddress ? ` · ${p.specs.defaultI2cAddress}` : ''}
+              {filteredParts.map((p) => {
+                const img = getComponentImage(p);
+                return (
+                  <div key={p._id} className="flex items-center justify-between gap-2 border border-base-200 hover:border-base-300 rounded-lg p-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {img && (
+                        <img
+                          src={img}
+                          alt={p.name}
+                          className="size-11 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                          loading="lazy"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold truncate">{p.name}</div>
+                        <div className="text-[11px] text-base-content/65 font-mono">
+                          {p.category}
+                          {p.specs?.logicVoltage != null ? ` · ${p.specs.logicVoltage}V` : ''}
+                          {p.specs?.interfaces?.length ? ` · ${p.specs.interfaces.join('/').toUpperCase()}` : ''}
+                          {p.specs?.defaultI2cAddress ? ` · ${p.specs.defaultI2cAddress}` : ''}
+                        </div>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      className="btn btn-xs btn-outline btn-primary shrink-0 gap-1"
+                      onClick={() => addPart(p)}
+                    >
+                      <Plus className="size-3" /> Add
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-xs btn-outline btn-primary shrink-0 gap-1"
-                    onClick={() => addPart(p)}
-                  >
-                    <Plus className="size-3" /> Add
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

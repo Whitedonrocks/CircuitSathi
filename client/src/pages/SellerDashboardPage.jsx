@@ -6,7 +6,7 @@ import { getErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import ImageUploader from '../components/common/ImageUploader';
 import LoadingSpinner from '../components/common/LoadingSpinner';
-import { formatNpr, statusBadgeMeta } from '../utils/format';
+import { formatNpr, getListingImage, statusBadgeMeta } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const EMPTY_FORM = {
@@ -198,11 +198,22 @@ export default function SellerDashboardPage() {
                     return (
                       <tr key={l._id}>
                         <td>
-                          <Link to={`/listings/${l._id}`} className="font-semibold hover:text-primary">{l.title}</Link>
-                          <div className="text-[11px] text-base-content/60">{l.componentId?.name}</div>
-                          {l.rejectionReason && (
-                            <div className="text-[11px] text-error">Reason: {l.rejectionReason}</div>
-                          )}
+                          <div className="flex items-center gap-2.5">
+                            {getListingImage(l) && (
+                              <img
+                                src={getListingImage(l)}
+                                alt=""
+                                className="size-10 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                              />
+                            )}
+                            <div>
+                              <Link to={`/listings/${l._id}`} className="font-semibold hover:text-primary">{l.title}</Link>
+                              <div className="text-[11px] text-base-content/60">{l.componentId?.name}</div>
+                              {l.rejectionReason && (
+                                <div className="text-[11px] text-error">Reason: {l.rejectionReason}</div>
+                              )}
+                            </div>
+                          </div>
                         </td>
                         <td className="uppercase text-xs">{l.listingType}</td>
                         <td className="text-xs">

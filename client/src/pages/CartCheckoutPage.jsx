@@ -6,7 +6,7 @@ import { getErrorMessage } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import EmptyState from '../components/common/EmptyState';
-import { formatDate, formatNpr } from '../utils/format';
+import { formatDate, formatNpr, getListingImage } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 function submitHiddenEsewaForm(formUrl, fields) {
@@ -206,7 +206,15 @@ export default function CartCheckoutPage() {
               const listing = item.listingId || {};
               return (
                 <div key={item._id} className="card bg-base-100 border border-base-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {getListingImage(listing) && (
+                      <img
+                        src={getListingImage(listing)}
+                        alt={listing.title || ''}
+                        className="size-16 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                      />
+                    )}
+                    <div className="space-y-1 min-w-0">
                     <Link to={`/listings/${listing._id}`} className="font-semibold text-sm hover:text-primary">
                       {listing.title || 'Listing'}
                     </Link>
@@ -222,6 +230,7 @@ export default function CartCheckoutPage() {
                     {item.unavailable && (
                       <div className="text-xs text-error font-medium">{item.unavailableReason}</div>
                     )}
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-4">

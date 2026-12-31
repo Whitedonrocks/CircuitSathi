@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f7f9fc"/>
+      <stop offset="68%" stop-color="#eef2f6"/>
+      <stop offset="100%" stop-color="#dfe6ee"/>
+    </radialGradient>
+    <filter id="drop" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#1e293b" flood-opacity="0.18"/>
+    </filter>
+    <filter id="soft" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="pcbBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d65b5"/>
+      <stop offset="100%" stop-color="#0f3d73"/>
+    </linearGradient>
+    <linearGradient id="pcbGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22864b"/>
+      <stop offset="100%" stop-color="#11522d"/>
+    </linearGradient>
+    <linearGradient id="pcbRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c9362b"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <radialGradient id="mesh" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="55%" stop-color="#d4a017"/>
+      <stop offset="100%" stop-color="#926a0c"/>
+    </linearGradient>
+    <linearGradient id="darkIc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <pattern id="wireMesh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0h8M0 0v8" stroke="#334155" stroke-width="1.2" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#studioBg)"/>
+  <ellipse cx="400" cy="495" rx="235" ry="26" fill="#0f172a" fill-opacity="0.08"/>
+  
+  <g filter="url(#drop)" transform="translate(215 160)">
+    <rect x="0" y="0" width="370" height="260" rx="16" fill="url(#pcbGreen)" stroke="#0d3b21" stroke-width="3"/>
+    <circle cx="26" cy="130" r="12" fill="#eef2f6" stroke="#d4a017" stroke-width="4"/>
+    <circle cx="344" cy="130" r="12" fill="#eef2f6" stroke="#d4a017" stroke-width="4"/>
+    <g filter="url(#soft)">
+      <rect x="86" y="34" width="198" height="198" rx="22" fill="#e2e8f0"/>
+      <circle cx="185" cy="133" r="88" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+      <path d="M185 45v176M97 133h176M123 71l124 124M247 71L123 195" stroke="#cbd5e1" stroke-width="1.8" stroke-opacity="0.8"/>
+      <circle cx="185" cy="133" r="58" fill="none" stroke="#cbd5e1" stroke-width="1.8"/>
+      <circle cx="185" cy="133" r="30" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    </g>
+    <rect x="18" y="32" width="46" height="46" rx="6" fill="#ea580c"/>
+    <circle cx="41" cy="55" r="13" fill="#fed7aa"/>
+    <path d="M33 55h16M41 47v16" stroke="#9a3412" stroke-width="3"/>
+    <rect x="18" y="182" width="46" height="46" rx="6" fill="#ea580c"/>
+    <circle cx="41" cy="205" r="13" fill="#fed7aa"/>
+    <path d="M33 205h16M41 197v16" stroke="#9a3412" stroke-width="3"/>
+    <rect x="132" y="250" width="106" height="20" rx="3" fill="#0f172a"/>
+    <rect x="146" y="270" width="8" height="44" rx="2" fill="url(#gold)"/><rect x="181" y="270" width="8" height="44" rx="2" fill="url(#gold)"/><rect x="216" y="270" width="8" height="44" rx="2" fill="url(#gold)"/>
+    <text x="320" y="242" text-anchor="middle" font-family="ui-monospace,monospace" font-size="13" fill="#bbf7d0" font-weight="700">HC-SR501</text>
+  </g>
+</svg>

@@ -1,27 +1,31 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import RatingStars from '../common/RatingStars';
 import ComponentVisual from '../common/ComponentVisual';
-import { conditionLabel, formatNpr } from '../../utils/format';
+import { conditionLabel, formatNpr, getListingImage } from '../../utils/format';
 
 export default function ListingCard({ listing, view = 'grid' }) {
   const comp = listing.componentId || {};
   const specs = comp.specs || {};
-  const hasPhoto = Boolean(listing.photos?.[0]?.url);
+  const imgUrl = getListingImage(listing);
+  const [imgFailed, setImgFailed] = useState(false);
 
-  const media = hasPhoto ? (
-    <img
-      src={listing.photos[0].url}
-      alt={listing.title}
-      className="w-full h-full object-cover"
-      loading="lazy"
-    />
-  ) : (
-    <ComponentVisual
-      category={comp.category || 'Component'}
-      logicVoltage={specs.logicVoltage}
-      interfaces={specs.interfaces || []}
-    />
-  );
+  const media =
+    imgUrl && !imgFailed ? (
+      <img
+        src={imgUrl}
+        alt={listing.title}
+        className="w-full h-full object-cover transition-transform duration-200 hover:scale-[1.03]"
+        loading="lazy"
+        onError={() => setImgFailed(true)}
+      />
+    ) : (
+      <ComponentVisual
+        category={comp.category || 'Component'}
+        logicVoltage={specs.logicVoltage}
+        interfaces={specs.interfaces || []}
+      />
+    );
 
   if (view === 'list') {
     return (
@@ -29,7 +33,7 @@ export default function ListingCard({ listing, view = 'grid' }) {
         to={`/listings/${listing._id}`}
         className="card sm:card-side bg-base-100 border border-base-300 hover:border-primary shadow-sm hover:shadow-md transition-shadow overflow-hidden"
       >
-        <figure className="sm:w-48 h-36 sm:h-auto shrink-0 bg-base-200">
+        <figure className="sm:w-48 h-36 sm:h-auto shrink-0 bg-base-200 overflow-hidden">
           {media}
         </figure>
         <div className="card-body p-4 flex flex-col justify-between gap-2 min-w-0">

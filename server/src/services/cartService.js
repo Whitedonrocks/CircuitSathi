@@ -16,7 +16,7 @@ async function enrichCart(userId) {
     .populate({
       path: 'items.listingId',
       populate: [
-        { path: 'componentId', select: 'name slug category specs' },
+        { path: 'componentId', select: 'name slug category specs imageUrl' },
         { path: 'sellerId', select: 'name sellerStats' },
       ],
     })

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ShoppingCart, X, AlertCircle } from 'lucide-react';
-import { formatNpr } from '../../utils/format';
+import { formatNpr, getListingImage } from '../../utils/format';
 
 /**
  * REQ-21: Review auto-selected lowest-priced seller listings for a saved kit,
@@ -52,9 +52,18 @@ export default function KitToCartModal({ resolvedData, onClose, onConfirm, submi
               return (
                 <div key={row.componentId} className="border border-base-300 rounded-lg p-3 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-sm">
-                      {row.componentName} <span className="text-base-content/60 font-normal">×{row.quantity}</span>
-                    </span>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {getListingImage(current) && (
+                        <img
+                          src={getListingImage(current)}
+                          alt=""
+                          className="size-10 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                        />
+                      )}
+                      <span className="font-semibold text-sm truncate">
+                        {row.componentName} <span className="text-base-content/60 font-normal">×{row.quantity}</span>
+                      </span>
+                    </div>
                     <select
                       className="select select-xs select-bordered"
                       value={row.mode}

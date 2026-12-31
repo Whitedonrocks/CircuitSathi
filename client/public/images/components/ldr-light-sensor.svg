@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f7f9fc"/>
+      <stop offset="68%" stop-color="#eef2f6"/>
+      <stop offset="100%" stop-color="#dfe6ee"/>
+    </radialGradient>
+    <filter id="drop" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#1e293b" flood-opacity="0.18"/>
+    </filter>
+    <filter id="soft" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="pcbBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d65b5"/>
+      <stop offset="100%" stop-color="#0f3d73"/>
+    </linearGradient>
+    <linearGradient id="pcbGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22864b"/>
+      <stop offset="100%" stop-color="#11522d"/>
+    </linearGradient>
+    <linearGradient id="pcbRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c9362b"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <radialGradient id="mesh" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="55%" stop-color="#d4a017"/>
+      <stop offset="100%" stop-color="#926a0c"/>
+    </linearGradient>
+    <linearGradient id="darkIc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <pattern id="wireMesh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0h8M0 0v8" stroke="#334155" stroke-width="1.2" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#studioBg)"/>
+  <ellipse cx="400" cy="495" rx="235" ry="26" fill="#0f172a" fill-opacity="0.08"/>
+  
+  <g filter="url(#drop)" transform="translate(225 190)">
+    <g filter="url(#soft)">
+      <path d="M-24 86L8 86M-24 122L8 122" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="-54" cy="104" r="46" fill="#ea580c" stroke="#9a3412" stroke-width="4"/>
+      <circle cx="-54" cy="104" r="36" fill="#fb923c"/>
+      <path d="M-76 86c10-12 34-12 44 0s-34 12-44 24 34 12 44 0" fill="none" stroke="#c2410c" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <rect x="8" y="18" width="320" height="172" rx="14" fill="url(#pcbBlue)" stroke="#0c2f59" stroke-width="3"/>
+    <circle cx="170" cy="104" r="11" fill="#eef2f6" stroke="#d4a017" stroke-width="4"/>
+    <rect x="64" y="54" width="66" height="66" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>
+    <circle cx="97" cy="87" r="21" fill="#e2e8f0"/>
+    <path d="M85 87h24M97 75v24" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+    <rect x="206" y="64" width="76" height="46" rx="4" fill="url(#darkIc)"/>
+    <text x="244" y="92" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#cbd5e1">LM393</text>
+    <circle cx="222" cy="148" r="6" fill="#22c55e"/>
+    <circle cx="262" cy="148" r="6" fill="#f59e0b"/>
+    <rect x="320" y="42" width="22" height="124" rx="3" fill="#0f172a"/>
+    <rect x="342" y="56" width="46" height="7" rx="2" fill="url(#gold)"/><rect x="342" y="86" width="46" height="7" rx="2" fill="url(#gold)"/><rect x="342" y="116" width="46" height="7" rx="2" fill="url(#gold)"/><rect x="342" y="146" width="46" height="7" rx="2" fill="url(#gold)"/>
+    <text x="102" y="162" text-anchor="middle" font-family="ui-monospace,monospace" font-size="13" fill="#bfdbfe" font-weight="700">LDR</text>
+  </g>
+</svg>

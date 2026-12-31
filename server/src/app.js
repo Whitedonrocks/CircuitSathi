@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -42,6 +43,8 @@ app.use(sanitizeRequest);
 
 // Local disk uploads fallback (dev/test)
 app.use('/uploads', express.static(env.uploadsDir));
+// Local studio device images (shared with client/public/images)
+app.use('/images', express.static(path.resolve(__dirname, '../../client/public/images')));
 
 // SEO sitemap
 app.use('/', sitemapRoutes);

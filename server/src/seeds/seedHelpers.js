@@ -279,7 +279,8 @@ async function seedDemoData() {
   for (const seed of listingSeeds) {
     const comp = componentMap.get(seed.slug);
     if (!comp) continue;
-    await Listing.findOneAndUpdate(
+    const defaultPhotos = comp.imageUrl ? [{ url: comp.imageUrl, publicId: comp.slug }] : [];
+    const doc = await Listing.findOneAndUpdate(
       { sellerId: seed.sellerId, title: seed.title },
       {
         $setOnInsert: {
@@ -288,7 +289,7 @@ async function seedDemoData() {
           title: seed.title,
           description: seed.description,
           condition: seed.condition,
-          photos: [],
+          photos: defaultPhotos,
           listingType: seed.listingType,
           salePrice: seed.salePrice ?? null,
           dailyRate: seed.dailyRate ?? null,
@@ -303,6 +304,16 @@ async function seedDemoData() {
       },
       { upsert: true, new: true }
     );
+    // Backfill or sync local component photo on previously seeded demo listings
+    const needsPhotoSync =
+      (!doc.photos || doc.photos.length === 0) ||
+      (doc.photos.length === 1 &&
+        doc.photos[0].publicId === comp.slug &&
+        doc.photos[0].url !== comp.imageUrl);
+    if (needsPhotoSync && defaultPhotos.length > 0) {
+      doc.photos = defaultPhotos;
+      await doc.save();
+    }
   }
 
   // 2 sample saved kits

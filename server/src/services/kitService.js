@@ -32,8 +32,8 @@ async function checkCompatibilityStateless({ boardComponentId, items }) {
 
 async function listMyKits(userId) {
   return Kit.find({ userId })
-    .populate('boardComponentId', 'name slug category specs boardSpecs')
-    .populate('items.componentId', 'name slug category specs')
+    .populate('boardComponentId', 'name slug category specs boardSpecs imageUrl')
+    .populate('items.componentId', 'name slug category specs imageUrl')
     .sort({ updatedAt: -1 })
     .lean();
 }

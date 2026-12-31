@@ -10,7 +10,7 @@ import RatingStars from '../components/common/RatingStars';
 import ComponentVisual from '../components/common/ComponentVisual';
 import ListingCard from '../components/catalog/ListingCard';
 import LoadingSpinner from '../components/common/LoadingSpinner';
-import { conditionLabel, formatDate, formatNpr } from '../utils/format';
+import { conditionLabel, formatDate, formatNpr, getComponentImage } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function ListingDetailPage() {
@@ -64,7 +64,13 @@ export default function ListingDetailPage() {
 
   const comp = listing.componentId || {};
   const specs = comp.specs || {};
-  const photos = listing.photos || [];
+  const fallbackCompImg = getComponentImage(comp);
+  const photos =
+    listing.photos?.length > 0
+      ? listing.photos
+      : fallbackCompImg
+        ? [{ url: fallbackCompImg }]
+        : [];
   const isOwner = user && String(user._id) === String(listing.sellerId?._id || listing.sellerId);
 
   let rentalDays = 0;

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f7f9fc"/>
+      <stop offset="68%" stop-color="#eef2f6"/>
+      <stop offset="100%" stop-color="#dfe6ee"/>
+    </radialGradient>
+    <filter id="drop" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#1e293b" flood-opacity="0.18"/>
+    </filter>
+    <filter id="soft" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="pcbBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d65b5"/>
+      <stop offset="100%" stop-color="#0f3d73"/>
+    </linearGradient>
+    <linearGradient id="pcbGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22864b"/>
+      <stop offset="100%" stop-color="#11522d"/>
+    </linearGradient>
+    <linearGradient id="pcbRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c9362b"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <radialGradient id="mesh" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="55%" stop-color="#d4a017"/>
+      <stop offset="100%" stop-color="#926a0c"/>
+    </linearGradient>
+    <linearGradient id="darkIc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <pattern id="wireMesh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0h8M0 0v8" stroke="#334155" stroke-width="1.2" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#studioBg)"/>
+  <ellipse cx="400" cy="495" rx="235" ry="26" fill="#0f172a" fill-opacity="0.08"/>
+  
+  <g filter="url(#drop)" transform="translate(215 160)">
+    <path d="M0 190c-62 0-92 60-50 112" stroke="#92400e" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M0 202c-54 0-80 54-42 104" stroke="#dc2626" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M0 214c-46 0-68 48-34 96" stroke="#f97316" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <rect x="-12" y="70" width="380" height="36" rx="6" fill="#2563eb" fill-opacity="0.85"/>
+    <circle cx="12" cy="88" r="10" fill="#eef2f6"/>
+    <circle cx="344" cy="88" r="10" fill="#eef2f6"/>
+    <rect x="34" y="42" width="288" height="205" rx="18" fill="#1d4ed8" fill-opacity="0.88" stroke="#1e3a8a" stroke-width="3"/>
+    <rect x="50" y="60" width="256" height="170" rx="12" fill="#3b82f6" fill-opacity="0.35"/>
+    <rect x="92" y="114" width="160" height="68" rx="8" fill="#ffffff" fill-opacity="0.88"/>
+    <text x="172" y="148" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="800" fill="#1e3a8a">SG90</text>
+    <text x="172" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#475569">Micro Servo 9g</text>
+    <g filter="url(#soft)" transform="translate(242 28)">
+      <circle cx="0" cy="14" r="34" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+      <path d="M-20 8L108 -14a14 14 0 0 1 4 28L-16 32Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="0" cy="14" r="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="0" cy="14" r="5" fill="#475569"/>
+      <circle cx="48" cy="6" r="4" fill="#94a3b8"/>
+      <circle cx="72" cy="2" r="4" fill="#94a3b8"/>
+      <circle cx="96" cy="-2" r="4" fill="#94a3b8"/>
+    </g>
+  </g>
+</svg>

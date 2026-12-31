@@ -4,7 +4,7 @@ import { adminApi, componentsApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
-import { formatDate, formatNpr, statusBadgeMeta } from '../utils/format';
+import { formatDate, formatNpr, getComponentImage, getListingImage, statusBadgeMeta } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const TABS = [
@@ -204,11 +204,20 @@ export default function AdminDashboardPage() {
                 pendingListings.map((l) => (
                   <div key={l._id} className="card bg-base-100 border border-base-300 p-4 space-y-3">
                     <div className="flex flex-wrap justify-between gap-2">
-                      <div>
-                        <h3 className="font-bold text-sm">{l.title}</h3>
-                        <p className="text-xs text-base-content/70">
-                          Seller: {l.sellerId?.name} ({l.sellerId?.email}) · Component: {l.componentId?.name} · {l.condition} · {l.listingType}
-                        </p>
+                      <div className="flex items-center gap-3">
+                        {getListingImage(l) && (
+                          <img
+                            src={getListingImage(l)}
+                            alt=""
+                            className="size-14 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                          />
+                        )}
+                        <div>
+                          <h3 className="font-bold text-sm">{l.title}</h3>
+                          <p className="text-xs text-base-content/70">
+                            Seller: {l.sellerId?.name} ({l.sellerId?.email}) · Component: {l.componentId?.name} · {l.condition} · {l.listingType}
+                          </p>
+                        </div>
                       </div>
                       <div className="text-xs font-semibold">
                         {l.salePrice != null && formatNpr(l.salePrice)}{' '}
@@ -403,7 +412,19 @@ export default function AdminDashboardPage() {
                   <tbody>
                     {components.map((c) => (
                       <tr key={c._id}>
-                        <td className="font-medium">{c.name}</td>
+                        <td className="font-medium">
+                          <div className="flex items-center gap-2">
+                            {getComponentImage(c) && (
+                              <img
+                                src={getComponentImage(c)}
+                                alt=""
+                                className="size-8 rounded object-cover border border-base-300 bg-base-200 shrink-0"
+                                loading="lazy"
+                              />
+                            )}
+                            <span>{c.name}</span>
+                          </div>
+                        </td>
                         <td className="capitalize">{c.componentRole}</td>
                         <td>{c.category}</td>
                         <td>{c.specs?.logicVoltage ?? '—'}</td>
