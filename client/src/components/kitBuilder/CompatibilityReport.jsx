@@ -1,4 +1,4 @@
-import { Lightbulb, Zap, Cpu, Cable, Activity, Copy, Plus } from 'lucide-react';
+import { Lightbulb, Zap, Cpu, Cable, Activity, Copy, Plus, Sparkles } from 'lucide-react';
 import CompatibilityBadge from '../common/CompatibilityBadge';
 import SafetyDisclaimer from '../common/SafetyDisclaimer';
 
@@ -94,11 +94,41 @@ export default function CompatibilityReport({
       <div className="space-y-5 pb-6 border-b border-base-300">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-base-content/55">
-              Compatibility Verdict
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-base-content/55">
+              <span className="relative flex size-2" aria-hidden="true">
+                <span
+                  className={`animate-led-ring absolute inline-flex h-full w-full rounded-full ${
+                    report.overallStatus === 'compatible'
+                      ? 'bg-success'
+                      : report.overallStatus === 'warning'
+                        ? 'bg-warning'
+                        : report.overallStatus === 'incompatible'
+                          ? 'bg-error'
+                          : 'bg-info'
+                  }`}
+                />
+                <span
+                  className={`relative inline-flex rounded-full size-2 ${
+                    report.overallStatus === 'compatible'
+                      ? 'bg-success'
+                      : report.overallStatus === 'warning'
+                        ? 'bg-warning'
+                        : report.overallStatus === 'incompatible'
+                          ? 'bg-error'
+                          : 'bg-info'
+                  }`}
+                />
+              </span>
+              <span>Live Verdict</span>
             </div>
-            <h2 className="font-display text-2xl font-medium tracking-tight">
-              {verdict.heading}
+            <h2
+              key={report.overallStatus}
+              className="font-display text-2xl font-medium tracking-tight flex items-center gap-2 animate-page-enter"
+            >
+              <span>{verdict.heading}</span>
+              {report.overallStatus === 'compatible' && totalParts > 0 && (
+                <Sparkles className="size-5 text-success animate-spark" aria-hidden="true" />
+              )}
             </h2>
             <p className="text-xs text-base-content/65">{verdict.sub}</p>
           </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ShoppingCart, ExternalLink, Calendar, UserCheck, ArrowLeft } from 'lucide-react';
+import { ShoppingCart, ShoppingBag, ExternalLink, Calendar, UserCheck, ArrowLeft, Check } from 'lucide-react';
 import { cartApi, listingsApi, reviewsApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -30,6 +30,7 @@ export default function ListingDetailPage() {
   const [rentalStartDate, setRentalStartDate] = useState('');
   const [rentalEndDate, setRentalEndDate] = useState('');
   const [adding, setAdding] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
 
   usePageTitle(listing?.title || 'Listing Details', listing?.description?.slice(0, 140));
 
@@ -105,6 +106,8 @@ export default function ListingDetailPage() {
       });
       await refreshCart();
       showToast('Added to cart!', 'success');
+      setJustAdded(true);
+      window.setTimeout(() => setJustAdded(false), 1600);
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
     } finally {
@@ -177,110 +180,132 @@ export default function ListingDetailPage() {
                 </div>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums">
-              <span className="size-2 rounded-full bg-success" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 text-xs font-medium tabular-nums">
+              <span className="relative flex size-2" aria-hidden="true">
+                <span className="animate-led-ring absolute inline-flex h-full w-full rounded-full bg-success" />
+                <span className="relative inline-flex rounded-full size-2 bg-success" />
+              </span>
               {listing.availableQuantity} in stock
             </span>
           </div>
 
-          {/* Buy / Rent Selector */}
-          <div className="bg-base-100 border border-base-300 p-5 space-y-4">
+          {/* Buy / Rent Sliding Circular Pill Switcher */}
+          <div className="bg-base-100 border border-base-300 p-5 space-y-5">
             {listing.listingType === 'both' ? (
-              <div className="grid grid-cols-2 border border-base-300" role="tablist" aria-label="Purchase or rental mode">
+              <div
+                role="tablist"
+                aria-label="Purchase or rental mode"
+                className="relative grid grid-cols-2 rounded-full bg-base-200 border border-base-300 p-1.5"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-full bg-primary shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                    mode === 'rent' ? 'translate-x-full' : 'translate-x-0'
+                  }`}
+                />
                 <button
                   type="button"
                   role="tab"
                   aria-selected={mode === 'sale'}
-                  className={`px-3 py-2.5 text-left transition-colors ${
-                    mode === 'sale'
-                      ? 'bg-primary text-primary-content'
-                      : 'bg-base-200/60 text-base-content/75 hover:text-base-content'
-                  }`}
                   onClick={() => setMode('sale')}
+                  className={`relative z-10 rounded-full py-2.5 px-3 flex items-center justify-center gap-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
+                    mode === 'sale'
+                      ? 'text-primary-content'
+                      : 'text-base-content/70 hover:text-base-content'
+                  }`}
                 >
-                  <div className="text-[11px] font-mono uppercase tracking-wider opacity-80">Buy Permanently</div>
-                  <div className="text-sm font-semibold font-mono tabular-nums">{formatNpr(listing.salePrice)}</div>
+                  <ShoppingBag className="size-3.5 shrink-0" />
+                  <span>Buy</span>
+                  <span className="font-mono tabular-nums opacity-85 hidden sm:inline">
+                    {formatNpr(listing.salePrice)}
+                  </span>
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={mode === 'rent'}
-                  className={`px-3 py-2.5 text-left border-l border-base-300 transition-colors ${
-                    mode === 'rent'
-                      ? 'bg-primary text-primary-content'
-                      : 'bg-base-200/60 text-base-content/75 hover:text-base-content'
-                  }`}
                   onClick={() => setMode('rent')}
-                >
-                  <div className="text-[11px] font-mono uppercase tracking-wider opacity-80">Rent by Day</div>
-                  <div className="text-sm font-semibold font-mono tabular-nums">{formatNpr(listing.dailyRate)}/day</div>
+                  className={`relative z-10 rounded-full py-2.5 px-3 flex items-center justify-center gap-2 text-xs font-medium transition-colors duration-200 active:scale-95 ${
+                    mode === 'rent'
+                      ? 'text-primary-content'
+                      : 'text-base-content/70 hover:text-base-content'
+                  }`}
+                  >
+                  <Calendar className="size-3.5 shrink-0" />
+                  <span>Rent</span>
+                  <span className="font-mono tabular-nums opacity-85 hidden sm:inline">
+                    {formatNpr(listing.dailyRate)}/d
+                  </span>
                 </button>
               </div>
             ) : (
-              <div className="text-[11px] font-mono uppercase tracking-wider text-base-content/60">
+              <div className="inline-flex items-center gap-2 rounded-full bg-base-200 px-3 py-1 text-[11px] font-mono uppercase tracking-wider text-base-content/70">
+                <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
                 {listing.listingType === 'sale'
                   ? 'Available to buy permanently'
                   : 'Rent-only listing — refundable deposit applies'}
               </div>
             )}
 
-            {mode === 'sale' ? (
-              <div className="space-y-1">
-                <div className="text-2xl font-display font-semibold text-base-content tabular-nums">
-                  {formatNpr(listing.salePrice)}
-                </div>
-                <p className="text-xs text-base-content/60">
-                  One-time purchase · protected in simulated escrow until receipt confirmation.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-baseline gap-3 tabular-nums">
-                  <span className="text-2xl font-bold text-secondary">{formatNpr(listing.dailyRate)}/day</span>
-                  <span className="text-xs text-base-content/70">
-                    + {formatNpr(listing.deposit)} refundable deposit (max {listing.maxRentalDays} days)
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="text-xs space-y-1">
-                    <span className="flex items-center gap-1 font-medium"><Calendar className="size-3.5" /> Start Date</span>
-                    <input
-                      type="date"
-                      className="input input-sm input-bordered w-full"
-                      value={rentalStartDate}
-                      min={new Date().toISOString().slice(0, 10)}
-                      onChange={(e) => setRentalStartDate(e.target.value)}
-                    />
-                  </label>
-                  <label className="text-xs space-y-1">
-                    <span className="flex items-center gap-1 font-medium"><Calendar className="size-3.5" /> Return Date</span>
-                    <input
-                      type="date"
-                      className="input input-sm input-bordered w-full"
-                      value={rentalEndDate}
-                      min={rentalStartDate || new Date().toISOString().slice(0, 10)}
-                      onChange={(e) => setRentalEndDate(e.target.value)}
-                    />
-                  </label>
-                </div>
-                {rentalDays > 0 && (
-                  <div className="bg-base-200 rounded-lg p-3 text-xs space-y-1 tabular-nums">
-                    <div className="flex justify-between">
-                      <span>Rental Fee ({rentalDays} day(s) × {quantity})</span>
-                      <span>{formatNpr(rentalFee)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Refundable Deposit (0% commission)</span>
-                      <span>{formatNpr(depositTotal)}</span>
-                    </div>
-                    <div className="flex justify-between font-bold border-t border-base-300 pt-1 text-sm">
-                      <span>Total Due at Checkout</span>
-                      <span>{formatNpr(rentalFee + depositTotal)}</span>
-                    </div>
+            <div key={mode} className="animate-page-enter">
+              {mode === 'sale' ? (
+                <div className="space-y-1">
+                  <div className="text-2xl font-display font-semibold text-base-content tabular-nums">
+                    {formatNpr(listing.salePrice)}
                   </div>
-                )}
-              </div>
-            )}
+                  <p className="text-xs text-base-content/60">
+                    One-time purchase · protected in simulated escrow until receipt confirmation.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-baseline gap-3 tabular-nums">
+                    <span className="text-2xl font-display font-semibold text-base-content">{formatNpr(listing.dailyRate)}/day</span>
+                    <span className="text-xs text-base-content/70">
+                      + {formatNpr(listing.deposit)} refundable deposit (max {listing.maxRentalDays} days)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="text-xs space-y-1">
+                      <span className="flex items-center gap-1 font-medium"><Calendar className="size-3.5" /> Start Date</span>
+                      <input
+                        type="date"
+                        className="input input-sm input-bordered w-full"
+                        value={rentalStartDate}
+                        min={new Date().toISOString().slice(0, 10)}
+                        onChange={(e) => setRentalStartDate(e.target.value)}
+                      />
+                    </label>
+                    <label className="text-xs space-y-1">
+                      <span className="flex items-center gap-1 font-medium"><Calendar className="size-3.5" /> Return Date</span>
+                      <input
+                        type="date"
+                        className="input input-sm input-bordered w-full"
+                        value={rentalEndDate}
+                        min={rentalStartDate || new Date().toISOString().slice(0, 10)}
+                        onChange={(e) => setRentalEndDate(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  {rentalDays > 0 && (
+                    <div className="bg-base-200 rounded-lg p-3 text-xs space-y-1 tabular-nums animate-page-enter">
+                      <div className="flex justify-between">
+                        <span>Rental Fee ({rentalDays} day(s) × {quantity})</span>
+                        <span>{formatNpr(rentalFee)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Refundable Deposit (0% commission)</span>
+                        <span>{formatNpr(depositTotal)}</span>
+                      </div>
+                      <div className="flex justify-between font-bold border-t border-base-300 pt-1 text-sm">
+                        <span>Total Due at Checkout</span>
+                        <span>{formatNpr(rentalFee + depositTotal)}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-2 text-sm">
@@ -300,12 +325,22 @@ export default function ListingDetailPage() {
               ) : (
                 <button
                   type="button"
-                  className="btn btn-primary flex-1 gap-2"
+                  className={`btn flex-1 gap-2 rounded-full transition-all duration-200 active:scale-[0.97] ${
+                    justAdded ? 'btn-success animate-pop' : 'btn-primary'
+                  }`}
                   disabled={adding || listing.availableQuantity === 0 || listing.status !== 'approved'}
                   onClick={handleAddToCart}
                 >
-                  <ShoppingCart className="size-4" />
-                  {adding ? 'Adding...' : mode === 'rent' ? 'Add Rental to Cart' : 'Add to Cart'}
+                  {justAdded ? (
+                    <>
+                      <Check className="size-4" /> Added to Cart!
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart className="size-4" />
+                      {adding ? 'Adding...' : mode === 'rent' ? 'Add Rental to Cart' : 'Add to Cart'}
+                    </>
+                  )}
                 </button>
               )}
             </div>

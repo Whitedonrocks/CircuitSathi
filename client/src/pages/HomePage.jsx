@@ -78,9 +78,18 @@ const PILLARS = [
 export default function HomePage() {
   usePageTitle('Student Electronics Exchange & Kit Builder');
   const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [activePillar, setActivePillar] = useState(0);
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (heroPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % HERO_COLLECTIONS.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [heroPaused]);
 
   useEffect(() => {
     listingsApi
@@ -96,7 +105,11 @@ export default function HomePage() {
   return (
     <div className="bg-base-100">
       {/* === EDITORIAL HERO (Adapts to Light Inhubs & Dark Aer) === */}
-      <section className="border-b border-base-300">
+      <section
+        className="border-b border-base-300"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+      >
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12">
           {/* Left Index Rail (Aer aesthetic on desktop) */}
           <aside className="hidden lg:flex lg:col-span-2 flex-col justify-between border-r border-base-300 px-6 py-10">
@@ -188,7 +201,7 @@ export default function HomePage() {
               key={currentHero.image}
               src={currentHero.image}
               alt={currentHero.label}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover animate-page-enter"
             />
           </div>
         </div>
@@ -312,7 +325,7 @@ export default function HomePage() {
               key={pillar.mainImg}
               src={pillar.mainImg}
               alt={pillar.title}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover animate-page-enter"
             />
           </div>
         </div>

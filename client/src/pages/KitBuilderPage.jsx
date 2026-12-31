@@ -614,15 +614,17 @@ export default function KitBuilderPage() {
                     </div>
                     <button
                       type="button"
-                      className={`shrink-0 px-2.5 py-1 text-xs border inline-flex items-center gap-1 transition-colors ${
+                      className={`shrink-0 px-2.5 py-1 rounded-full text-xs border inline-flex items-center gap-1 transition-all duration-150 active:scale-90 ${
                         qtyInKit > 0
-                          ? 'border-primary bg-primary/10 text-primary font-medium'
+                          ? 'border-primary bg-primary text-primary-content font-medium'
                           : 'border-base-300 hover:border-primary hover:text-primary'
                       }`}
                       onClick={() => addPart(p)}
                     >
                       <Plus className="size-3" />
-                      <span>{qtyInKit > 0 ? `×${qtyInKit}` : 'Add'}</span>
+                      <span key={qtyInKit} className={qtyInKit > 0 ? 'animate-pop' : ''}>
+                        {qtyInKit > 0 ? `×${qtyInKit}` : 'Add'}
+                      </span>
                     </button>
                   </div>
                 );

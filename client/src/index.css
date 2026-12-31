@@ -167,13 +167,17 @@
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms ease;
 }
 
 .btn-arch:hover {
   background: var(--color-primary);
   color: var(--color-primary-content);
   border-color: var(--color-primary);
+}
+
+.btn-arch:active {
+  transform: scale(0.97);
 }
 
 .btn-arch-solid {
@@ -189,11 +193,89 @@
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  transition: opacity 160ms ease;
+  transition: opacity 160ms ease, transform 140ms ease;
 }
 
 .btn-arch-solid:hover {
-  opacity: 0.88;
+  opacity: 0.9;
+}
+
+.btn-arch-solid:active {
+  transform: scale(0.97);
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes springPop {
+  0% {
+    transform: scale(0.75);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ledPulse {
+  0%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(1.85);
+  }
+}
+
+@keyframes sparkPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.18) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop {
+  animation: springPop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-led-ring {
+  animation: ledPulse 2s ease-in-out infinite;
+}
+
+.animate-spark {
+  animation: sparkPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-pop,
+  .animate-led-ring,
+  .animate-spark {
+    animation: none !important;
+  }
 }
 
 html[data-font-scale="large"] {

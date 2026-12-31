@@ -163,27 +163,34 @@ export default function Navbar() {
           <button
             type="button"
             onClick={toggleDarkMode}
-            className="btn btn-ghost btn-sm btn-square"
+            className="btn btn-ghost btn-sm btn-square rounded-full group"
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDark ? 'Light mode' : 'Dark mode'}
           >
-            {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            {isDark ? (
+              <Sun className="size-4 transition-transform duration-300 group-hover:rotate-45" />
+            ) : (
+              <Moon className="size-4 transition-transform duration-300 group-hover:-rotate-12" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={openPrefs}
-            className="btn btn-ghost btn-sm btn-square"
+            className="btn btn-ghost btn-sm btn-square rounded-full group"
             aria-label="Personal preferences"
             title="Themes & Preferences"
           >
-            <SlidersHorizontal className="size-4" />
+            <SlidersHorizontal className="size-4 transition-transform duration-300 group-hover:scale-110" />
           </button>
 
-          <Link to="/cart" className="btn btn-ghost btn-sm btn-square relative" aria-label="Shopping cart">
+          <Link to="/cart" className="btn btn-ghost btn-sm btn-square rounded-full relative" aria-label="Shopping cart">
             <ShoppingBag className="size-4" />
             {itemCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-primary text-primary-content text-[10px] font-mono font-medium flex items-center justify-center tabular-nums">
+              <span
+                key={itemCount}
+                className="animate-pop absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-primary text-primary-content text-[10px] font-mono font-medium flex items-center justify-center tabular-nums"
+              >
                 {itemCount}
               </span>
             )}

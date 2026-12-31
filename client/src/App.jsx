@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
@@ -31,6 +31,83 @@ import {
   NotFoundPage,
 } from './pages/LegalPages';
 
+function AppRoutes() {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="animate-page-enter">
+      <Routes location={location}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/listings/:id" element={<ListingDetailPage />} />
+        <Route path="/kit-builder" element={<KitBuilderPage />} />
+
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-otp" element={<VerifyOtpPage />} />
+        <Route path="/forgot-password" element={<ForgotResetPasswordPage />} />
+
+        <Route path="/payment/callback" element={<PaymentCallbackPage />} />
+
+        <Route
+          path="/cart"
+          element={
+            <ProtectedRoute>
+              <CartCheckoutPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <OrdersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders/:id"
+          element={
+            <ProtectedRoute>
+              <OrderDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/seller"
+          element={
+            <ProtectedRoute>
+              <SellerDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="/help/compatibility" element={<CompatibilityHelpPage />} />
+        <Route path="/legal/terms" element={<TermsPage />} />
+        <Route path="/legal/privacy" element={<PrivacyPage />} />
+        <Route path="/legal/rental-policy" element={<RentalPolicyPage />} />
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -41,75 +118,7 @@ export default function App() {
               <div className="min-h-dvh flex flex-col bg-base-100 text-base-content">
                 <Navbar />
                 <main className="flex-1">
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/catalog" element={<CatalogPage />} />
-                    <Route path="/listings/:id" element={<ListingDetailPage />} />
-                    <Route path="/kit-builder" element={<KitBuilderPage />} />
-
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
-                    <Route path="/verify-otp" element={<VerifyOtpPage />} />
-                    <Route path="/forgot-password" element={<ForgotResetPasswordPage />} />
-
-                    <Route path="/payment/callback" element={<PaymentCallbackPage />} />
-
-                    <Route
-                      path="/cart"
-                      element={
-                        <ProtectedRoute>
-                          <CartCheckoutPage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/orders"
-                      element={
-                        <ProtectedRoute>
-                          <OrdersPage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/orders/:id"
-                      element={
-                        <ProtectedRoute>
-                          <OrderDetailPage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/seller"
-                      element={
-                        <ProtectedRoute>
-                          <SellerDashboardPage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/profile"
-                      element={
-                        <ProtectedRoute>
-                          <ProfilePage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin"
-                      element={
-                        <ProtectedRoute adminOnly>
-                          <AdminDashboardPage />
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    <Route path="/help/compatibility" element={<CompatibilityHelpPage />} />
-                    <Route path="/legal/terms" element={<TermsPage />} />
-                    <Route path="/legal/privacy" element={<PrivacyPage />} />
-                    <Route path="/legal/rental-policy" element={<RentalPolicyPage />} />
-
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
+                  <AppRoutes />
                 </main>
                 <Footer />
                 <PreferencesModal />
