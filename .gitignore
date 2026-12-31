@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Uploads (keep folder via .gitkeep)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Build outputs
+client/dist/
+dist/
+build/
+
+# Test & coverage
+coverage/
+server/coverage/
+
+# Backups
+backups/
+*.archive
+*.gz
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
