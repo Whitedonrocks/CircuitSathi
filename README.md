@@ -32,7 +32,16 @@ CircuitSathi/
 - Node.js 18+ (tested on v26.13.0)
 - MongoDB Atlas URI or local MongoDB running at `mongodb://127.0.0.1:27017`
 
-### 2. Backend Setup (`server/`)
+### 2. Run Both Server & Frontend (Single Command)
+From the repository root (`CircuitSathi/`):
+```bash
+node mern
+# or: npm run dev
+```
+This launches both the Express API (`http://localhost:5000/api/v1`) and the React Vite dev server (`http://localhost:5173`) together with prefixed `[SERVER]` / `[CLIENT]` logs and clean `Ctrl+C` shutdown.
+
+### 3. Individual Setup (Optional)
+**Backend (`server/`):**
 ```bash
 cd server
 cp .env.example .env
@@ -42,7 +51,7 @@ npm run seed:demo     # Seeds demo student users, approved/pending listings, and
 npm run dev           # Starts API on http://localhost:5000
 ```
 
-### 3. Frontend Setup (`client/`)
+**Frontend (`client/`):**
 ```bash
 cd client
 npm install

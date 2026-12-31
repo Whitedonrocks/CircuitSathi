@@ -1,0 +1,14 @@
+{
+  "name": "circuitsathi",
+  "private": true,
+  "version": "1.1.0",
+  "description": "CircuitSathi — Student Electronics Parts Exchange (MERN Monorepo)",
+  "scripts": {
+    "dev": "node mern.js",
+    "start": "node mern.js",
+    "seed": "npm --prefix server run seed",
+    "seed:demo": "npm --prefix server run seed:demo",
+    "test": "npm --prefix server test",
+    "build": "npm --prefix client run build"
+  }
+}
