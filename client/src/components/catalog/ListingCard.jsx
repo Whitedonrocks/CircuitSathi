@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import RatingStars from '../common/RatingStars';
+import { ArrowUpRight } from 'lucide-react';
 import ComponentVisual from '../common/ComponentVisual';
 import { conditionLabel, formatNpr, getListingImage } from '../../utils/format';
 
@@ -15,7 +15,7 @@ export default function ListingCard({ listing, view = 'grid' }) {
       <img
         src={imgUrl}
         alt={listing.title}
-        className="w-full h-full object-cover transition-transform duration-200 hover:scale-[1.03]"
+        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         loading="lazy"
         onError={() => setImgFailed(true)}
       />
@@ -31,40 +31,34 @@ export default function ListingCard({ listing, view = 'grid' }) {
     return (
       <Link
         to={`/listings/${listing._id}`}
-        className="card sm:card-side bg-base-100 border border-base-300 hover:border-primary shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+        className="group flex flex-col sm:flex-row border border-base-300 bg-base-100 hover:border-primary transition-colors overflow-hidden"
       >
-        <figure className="sm:w-48 h-36 sm:h-auto shrink-0 bg-base-200 overflow-hidden">
+        <div className="sm:w-44 h-40 sm:h-auto shrink-0 bg-base-200 overflow-hidden">
           {media}
-        </figure>
-        <div className="card-body p-4 flex flex-col justify-between gap-2 min-w-0">
+        </div>
+        <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between gap-3 min-w-0">
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="badge badge-outline badge-xs">{comp.category || 'Component'}</span>
-                <span className="badge badge-ghost badge-xs">{conditionLabel(listing.condition)}</span>
-                {listing.listingType === 'both' && <span className="badge badge-info badge-xs">Buy / Rent</span>}
-                {listing.listingType === 'rent' && <span className="badge badge-secondary badge-xs">Rent Only</span>}
-              </div>
-              <RatingStars rating={listing.avgRating} count={listing.reviewCount} />
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-wider text-base-content/60">
+              <span>{comp.category || 'Component'}</span>
+              <span>{conditionLabel(listing.condition)}</span>
             </div>
-            <h3 className="font-semibold text-base line-clamp-1">{listing.title}</h3>
-            <p className="text-xs text-base-content/70 line-clamp-2 text-pretty">{listing.description}</p>
+            <h3 className="font-display font-medium text-base text-base-content group-hover:text-primary transition-colors line-clamp-1">
+              {listing.title}
+            </h3>
+            <p className="text-xs text-base-content/65 line-clamp-2 text-pretty">{listing.description}</p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-base-200">
-            <div className="flex items-baseline gap-3 tabular-nums">
+          <div className="flex items-end justify-between gap-4 pt-3 border-t border-base-300">
+            <div className="flex items-baseline gap-4 font-mono tabular-nums text-sm">
               {(listing.listingType === 'sale' || listing.listingType === 'both') && (
-                <span className="font-bold text-primary text-base">{formatNpr(listing.salePrice)}</span>
+                <span className="font-medium text-base-content">{formatNpr(listing.salePrice)}</span>
               )}
               {(listing.listingType === 'rent' || listing.listingType === 'both') && (
-                <span className="text-xs text-base-content/75">
-                  {formatNpr(listing.dailyRate)}/day
-                </span>
+                <span className="text-xs text-base-content/65">{formatNpr(listing.dailyRate)}/day</span>
               )}
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs text-base-content/70 tabular-nums">
-              <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-              {listing.availableQuantity} in stock
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-base-content/75 group-hover:text-primary transition-colors">
+              Explore <ArrowUpRight className="size-3.5" />
             </span>
           </div>
         </div>
@@ -72,46 +66,53 @@ export default function ListingCard({ listing, view = 'grid' }) {
     );
   }
 
+  /* Editorial Gallery Grid Card (Inhubs. inspired) */
   return (
-    <Link
-      to={`/listings/${listing._id}`}
-      className="card bg-base-100 border border-base-300 hover:border-primary shadow-sm hover:shadow-md transition-shadow overflow-hidden h-full flex flex-col"
-    >
-      <figure className="h-44 bg-base-200 overflow-hidden shrink-0">
+    <Link to={`/listings/${listing._id}`} className="group block h-full">
+      <div className="relative aspect-square bg-base-200 overflow-hidden border border-base-300/70">
         {media}
-      </figure>
-      <div className="card-body p-4 flex-1 flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="badge badge-outline badge-xs truncate max-w-[140px]">
-            {comp.category || 'Component'}
-          </span>
-          <RatingStars rating={listing.avgRating} count={listing.reviewCount} />
-        </div>
 
-        <h3 className="font-semibold text-sm leading-snug line-clamp-2 text-balance">{listing.title}</h3>
-
-        <div className="flex flex-wrap gap-1 text-[11px]">
-          <span className="badge badge-ghost badge-xs">{conditionLabel(listing.condition)}</span>
-          {listing.listingType === 'both' && <span className="badge badge-info badge-xs">Buy / Rent</span>}
-          {listing.listingType === 'rent' && <span className="badge badge-secondary badge-xs">Rent Only</span>}
-        </div>
-
-        <div className="mt-auto pt-2.5 border-t border-base-200 flex items-end justify-between gap-2">
-          <div className="tabular-nums">
-            {(listing.listingType === 'sale' || listing.listingType === 'both') && (
-              <div className="font-bold text-primary text-sm">{formatNpr(listing.salePrice)}</div>
-            )}
-            {(listing.listingType === 'rent' || listing.listingType === 'both') && (
-              <div className="text-xs text-base-content/75">
-                {formatNpr(listing.dailyRate)}/day
-              </div>
-            )}
+        {/* Signature bottom hover plate (always subtly accessible on focus) */}
+        <div className="absolute inset-x-0 bottom-0 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 transition-all duration-200 ease-out bg-base-100 border-t border-base-300">
+          <div className="flex items-center justify-between border-b border-base-300 text-[11px]">
+            <span className="px-3 py-1.5 font-mono uppercase tracking-wider text-base-content/70 truncate">
+              {comp.category || 'Hardware'}
+            </span>
+            <span className="bg-primary text-primary-content px-3.5 py-1.5 font-medium tracking-wide shrink-0">
+              Explore
+            </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs text-base-content/65 tabular-nums">
-            <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-            {listing.availableQuantity} left
-          </span>
+          <div className="px-3 py-2 flex items-baseline justify-between gap-2">
+            <span className="text-xs font-medium truncate">{listing.title}</span>
+            <span className="font-mono text-xs tabular-nums shrink-0">
+              {listing.listingType === 'rent'
+                ? `${formatNpr(listing.dailyRate)}/d`
+                : formatNpr(listing.salePrice)}
+            </span>
+          </div>
         </div>
+      </div>
+
+      {/* Clean minimal caption beneath image */}
+      <div className="pt-3 flex items-baseline justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-sm font-medium text-base-content truncate group-hover:text-primary transition-colors">
+            {listing.title}
+          </h3>
+          <p className="text-[11px] font-mono uppercase tracking-wider text-base-content/55 mt-0.5">
+            {listing.listingType === 'both'
+              ? 'Buy / Rent'
+              : listing.listingType === 'rent'
+                ? 'Rent'
+                : 'Buy'}{' '}
+            · {conditionLabel(listing.condition)}
+          </p>
+        </div>
+        <span className="font-mono text-xs tabular-nums text-base-content/85 shrink-0">
+          {listing.listingType === 'rent'
+            ? `${formatNpr(listing.dailyRate)}/d`
+            : formatNpr(listing.salePrice)}
+        </span>
       </div>
     </Link>
   );

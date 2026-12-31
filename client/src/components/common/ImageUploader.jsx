@@ -1,16 +1,24 @@
 import { useState } from 'react';
-import { Upload, X } from 'lucide-react';
+import { Upload, X, Image as ImageIcon } from 'lucide-react';
 import { uploadsApi } from '../../api';
 import { getErrorMessage } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 
-export default function ImageUploader({ photos = [], onChange, max = 5, label = 'Photos (JPEG/PNG/WebP, max 5 MB)' }) {
+export default function ImageUploader({
+  photos = [],
+  onChange,
+  max = 5,
+  required = false,
+  error = '',
+  label = 'Product Photos',
+}) {
   const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const { showToast } = useToast();
 
-  const handleFiles = async (e) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const processFiles = async (fileList) => {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
     if (photos.length + files.length > max) {
       showToast(`Maximum ${max} photos allowed.`, 'warning');
       return;
@@ -24,49 +32,119 @@ export default function ImageUploader({ photos = [], onChange, max = 5, label = 
       showToast(getErrorMessage(err), 'error');
     } finally {
       setUploading(false);
-      e.target.value = '';
     }
+  };
+
+  const handleInput = async (e) => {
+    await processFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  const handleDrop = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (uploading || photos.length >= max) return;
+    await processFiles(e.dataTransfer.files);
   };
 
   const removeAt = (idx) => {
     onChange(photos.filter((_, i) => i !== idx));
   };
 
+  const disabled = uploading || photos.length >= max;
+
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium">{label}</span>
-        <span className="text-xs text-base-content/60">{photos.length}/{max}</span>
+    <div className="space-y-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs uppercase tracking-widest font-medium text-base-content/80">
+          {label} {required && <span className="text-error">*</span>}
+        </span>
+        <span className="font-mono text-xs text-base-content/60 tabular-nums">
+          {photos.length} / {max}
+        </span>
       </div>
 
-      <label className="btn btn-sm btn-outline gap-2">
-        <Upload className="w-4 h-4" />
-        <span>{uploading ? 'Uploading...' : 'Select Image(s)'}</span>
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!disabled) setDragActive(true);
+        }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={handleDrop}
+        className={`flex flex-col items-center justify-center gap-2 border border-dashed px-4 py-7 text-center transition-colors ${
+          disabled
+            ? 'border-base-300 bg-base-200/60 opacity-60 cursor-not-allowed'
+            : dragActive
+              ? 'border-primary bg-primary/10 cursor-copy'
+              : error
+                ? 'border-error bg-error/5 hover:border-error cursor-pointer'
+                : 'border-base-300 bg-base-200/40 hover:border-primary cursor-pointer'
+        }`}
+      >
+        <div className="size-10 border border-base-300 bg-base-100 flex items-center justify-center">
+          {uploading ? (
+            <span className="loading loading-spinner loading-sm text-primary" />
+          ) : (
+            <Upload className="size-4 text-base-content/70" aria-hidden="true" />
+          )}
+        </div>
+        <div className="space-y-0.5">
+          <p className="text-sm font-medium">
+            {uploading
+              ? 'Uploading & verifying image...'
+              : photos.length >= max
+                ? 'Maximum photos attached'
+                : 'Drop photos here, or click to browse'}
+          </p>
+          <p className="text-xs text-base-content/60">
+            JPEG, PNG, or WebP · max 5 MB each · {required ? 'at least 1 required' : `up to ${max} photos`}
+          </p>
+        </div>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
-          onChange={handleFiles}
-          disabled={uploading || photos.length >= max}
+          onChange={handleInput}
+          disabled={disabled}
           className="hidden"
         />
       </label>
 
-      {photos.length > 0 && (
-        <div className="flex flex-wrap gap-2 pt-1">
+      {error && <p className="text-xs text-error font-medium">{error}</p>}
+
+      {photos.length > 0 ? (
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
           {photos.map((p, idx) => (
-            <div key={p.publicId || p.url || idx} className="relative w-20 h-20 rounded-lg overflow-hidden border border-base-300">
-              <img src={p.url} alt={`Upload ${idx + 1}`} className="w-full h-full object-cover" />
+            <div
+              key={p.publicId || p.url || idx}
+              className="relative aspect-square border border-base-300 bg-base-200 overflow-hidden group"
+            >
+              <img
+                src={p.url}
+                alt={`Uploaded preview ${idx + 1}`}
+                className="w-full h-full object-cover"
+              />
+              {idx === 0 && (
+                <span className="absolute bottom-0 left-0 right-0 bg-neutral/85 text-neutral-content font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 text-center">
+                  Cover
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => removeAt(idx)}
-                className="btn btn-xs btn-circle btn-error absolute top-1 right-1"
-                aria-label="Remove image"
+                className="btn btn-xs btn-square btn-error absolute top-1 right-1 opacity-95"
+                aria-label={`Remove image ${idx + 1}`}
               >
-                <X className="w-3 h-3" />
+                <X className="size-3" />
               </button>
             </div>
           ))}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 text-xs text-base-content/55">
+          <ImageIcon className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>Clear photos of your actual board/pins help Admin approve faster.</span>
         </div>
       )}
     </div>

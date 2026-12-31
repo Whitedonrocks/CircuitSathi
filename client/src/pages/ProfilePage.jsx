@@ -76,8 +76,8 @@ export default function ProfilePage() {
             {isDark ? 'Switch to Light' : 'Switch to Dark'}
           </button>
           {[
-            { id: 'circuitsathi', label: 'Light Studio' },
-            { id: 'circuitsathi-dark', label: 'Dark Obsidian' },
+            { id: 'circuitsathi', label: 'Alabaster Studio' },
+            { id: 'circuitsathi-dark', label: 'Obsidian Brass' },
             { id: 'pcb-emerald', label: 'PCB Emerald' },
             { id: 'warm-paper', label: 'Warm Paper' },
           ].map((t) => (

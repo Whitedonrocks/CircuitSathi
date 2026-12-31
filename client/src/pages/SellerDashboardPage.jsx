@@ -34,6 +34,7 @@ export default function SellerDashboardPage() {
 
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [photoError, setPhotoError] = useState('');
   const [saving, setSaving] = useState(false);
 
   const [reqForm, setReqForm] = useState({ name: '', category: 'Sensor', datasheetUrl: '', notes: '' });
@@ -56,6 +57,12 @@ export default function SellerDashboardPage() {
 
   const handleSubmitListing = async (e) => {
     e.preventDefault();
+    if (!form.photos || form.photos.length === 0) {
+      setPhotoError('Please upload at least 1 clear photo of your item before submitting (REQ-5).');
+      showToast('Upload at least 1 photo of your product.', 'warning');
+      return;
+    }
+    setPhotoError('');
     setSaving(true);
     try {
       const payload = {
@@ -390,7 +397,39 @@ export default function SellerDashboardPage() {
             )}
           </div>
 
-          <ImageUploader photos={form.photos} onChange={(p) => setForm({ ...form, photos: p })} />
+          <ImageUploader
+            photos={form.photos}
+            required
+            error={photoError}
+            onChange={(p) => {
+              setForm({ ...form, photos: p });
+              if (p.length > 0) setPhotoError('');
+            }}
+          />
+
+          {(() => {
+            const selectedComp = components.find((c) => c._id === form.componentId);
+            if (!selectedComp) return null;
+            return (
+              <div className="border border-base-300 bg-base-200/60 p-3 flex items-center gap-3 text-xs">
+                {selectedComp.imageUrl && (
+                  <img
+                    src={selectedComp.imageUrl}
+                    alt={selectedComp.name}
+                    className="size-12 object-cover border border-base-300 bg-base-100 shrink-0"
+                  />
+                )}
+                <div className="min-w-0">
+                  <div className="font-semibold truncate">Catalog Spec Reference: {selectedComp.name}</div>
+                  <div className="text-base-content/65 font-mono">
+                    {selectedComp.category}
+                    {selectedComp.specs?.logicVoltage != null ? ` · ${selectedComp.specs.logicVoltage}V` : ''}
+                    {selectedComp.specs?.interfaces?.length ? ` · ${selectedComp.specs.interfaces.join('/').toUpperCase()}` : ''}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="flex gap-2 pt-2">
             <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>

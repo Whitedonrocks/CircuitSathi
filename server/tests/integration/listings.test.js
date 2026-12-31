@@ -42,7 +42,28 @@ afterAll(async () => {
   await closeTestDB();
 });
 
+const SAMPLE_PHOTOS = [{ url: '/images/components/arduino-uno-r3.jpg', publicId: 'uno-test' }];
+
 describe('Listings & Safety Integration (REQ-5 to REQ-12, REQ-52)', () => {
+  test('Requires at least 1 uploaded photo when creating a listing', async () => {
+    const uno = compMap.get('arduino-uno-r3');
+    const noPhotoRes = await request(app)
+      .post('/api/v1/listings')
+      .set('Authorization', `Bearer ${sellerToken}`)
+      .send({
+        componentId: String(uno._id),
+        title: 'Arduino Uno Without Photo',
+        description: 'Should fail validation because photos array is empty.',
+        condition: 'like_new',
+        photos: [],
+        listingType: 'sale',
+        salePrice: 800,
+        totalQuantity: 1,
+      });
+    expect(noPhotoRes.status).toBe(400);
+    expect(noPhotoRes.body.message).toMatch(/photo/i);
+  });
+
   test('Pending listing hidden until admin approval; qty edit preserves approved; substantive edit resets pending', async () => {
     const uno = compMap.get('arduino-uno-r3');
 
@@ -54,6 +75,7 @@ describe('Listings & Safety Integration (REQ-5 to REQ-12, REQ-52)', () => {
         title: 'Arduino Uno R3 Clean Board',
         description: 'Well maintained board used in 3rd semester microprocessor lab.',
         condition: 'like_new',
+        photos: SAMPLE_PHOTOS,
         listingType: 'sale',
         salePrice: 900,
         totalQuantity: 3,
@@ -109,6 +131,7 @@ describe('Listings & Safety Integration (REQ-5 to REQ-12, REQ-52)', () => {
         title: 'Arduino Damaged',
         description: 'Testing damaged condition rejection.',
         condition: 'damaged',
+        photos: SAMPLE_PHOTOS,
         listingType: 'sale',
         salePrice: 300,
         totalQuantity: 1,
@@ -123,6 +146,7 @@ describe('Listings & Safety Integration (REQ-5 to REQ-12, REQ-52)', () => {
         title: 'Relay Module',
         description: 'Testing mains voltage restriction.',
         condition: 'new',
+        photos: SAMPLE_PHOTOS,
         listingType: 'sale',
         salePrice: 400,
         totalQuantity: 1,
@@ -137,6 +161,7 @@ describe('Listings & Safety Integration (REQ-5 to REQ-12, REQ-52)', () => {
         title: 'Swollen LiPo battery bundle',
         description: 'Comes with board and slightly puffed battery pack.',
         condition: 'fair',
+        photos: SAMPLE_PHOTOS,
         listingType: 'sale',
         salePrice: 400,
         totalQuantity: 1,

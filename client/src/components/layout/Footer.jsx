@@ -1,54 +1,60 @@
 import { Link } from 'react-router-dom';
-import { Cpu } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-base-200 border-t border-base-300 mt-12">
-      <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-        <div>
-          <div className="flex items-center gap-2 font-bold text-base mb-2">
-            <span className="bg-primary text-primary-content p-1 rounded">
-              <Cpu className="w-4 h-4" />
-            </span>
-            <span>CircuitSathi</span>
+    <footer className="border-t border-base-300 bg-base-200 mt-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="space-y-3">
+          <div className="font-display text-lg font-bold tracking-tight">
+            CircuitSathi<span className="text-primary">.</span>
           </div>
-          <p className="text-sm text-base-content/70 leading-relaxed">
-            Nepal&apos;s student electronics parts exchange. Buy, sell, and rent verified components with automated kit compatibility checks.
+          <p className="text-xs text-base-content/65 leading-relaxed max-w-xs">
+            Student-to-student electronics exchange in Nepal. Buy, sell, and rent verified boards &amp; sensors with automated kit compatibility checks.
           </p>
-          <p className="text-xs text-base-content/60 mt-3">
-            BSc CSIT 6th Sem Project · Himalaya College of Engineering
+          <p className="font-mono text-[10px] uppercase tracking-wider text-base-content/45">
+            BSc CSIT 6th Sem · HCOE
           </p>
         </div>
 
-        <div>
-          <h3 className="font-semibold text-sm mb-3">Platform</h3>
-          <ul className="space-y-1.5 text-sm text-base-content/75">
-            <li><Link to="/catalog" className="hover:text-primary">Browse Marketplace</Link></li>
-            <li><Link to="/kit-builder" className="hover:text-primary">Project Kit Builder</Link></li>
-            <li><Link to="/seller" className="hover:text-primary">Sell or Rent Parts</Link></li>
-            <li><Link to="/help/compatibility" className="hover:text-primary">Compatibility Guide</Link></li>
+        <div className="space-y-2.5">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-base-content/55">
+            Platform
+          </h3>
+          <ul className="space-y-1.5 text-xs text-base-content/80">
+            <li><Link to="/catalog" className="hover:text-primary transition-colors">Marketplace Catalog</Link></li>
+            <li><Link to="/kit-builder" className="hover:text-primary transition-colors">Project Kit Builder</Link></li>
+            <li><Link to="/seller" className="hover:text-primary transition-colors">Sell or Rent Parts</Link></li>
+            <li><Link to="/help/compatibility" className="hover:text-primary transition-colors">Compatibility Guide</Link></li>
           </ul>
         </div>
 
-        <div>
-          <h3 className="font-semibold text-sm mb-3">Policies & Trust</h3>
-          <ul className="space-y-1.5 text-sm text-base-content/75">
-            <li><Link to="/legal/terms" className="hover:text-primary">Terms of Use</Link></li>
-            <li><Link to="/legal/privacy" className="hover:text-primary">Privacy Policy</Link></li>
-            <li><Link to="/legal/rental-policy" className="hover:text-primary">Rental & Refund Policy</Link></li>
-            <li><a href="/sitemap.xml" className="hover:text-primary">XML Sitemap</a></li>
+        <div className="space-y-2.5">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-base-content/55">
+            Policies
+          </h3>
+          <ul className="space-y-1.5 text-xs text-base-content/80">
+            <li><Link to="/legal/terms" className="hover:text-primary transition-colors">Terms of Use</Link></li>
+            <li><Link to="/legal/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+            <li><Link to="/legal/rental-policy" className="hover:text-primary transition-colors">Rental &amp; Refund Policy</Link></li>
+            <li><a href="/sitemap.xml" className="hover:text-primary transition-colors">XML Sitemap</a></li>
           </ul>
         </div>
 
-        <div>
-          <h3 className="font-semibold text-sm mb-3">Sandbox Payments</h3>
-          <p className="text-sm text-base-content/75">
-            All prices are in <strong>NPR</strong>. Online checkout uses eSewa ePay v2 Sandbox (primary) with an optional Khalti v2 adapter. Fund holding &amp; refunds are simulated in DB escrow ledger.
+        <div className="space-y-2.5">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-base-content/55">
+            Sandbox Ledger
+          </h3>
+          <p className="text-xs text-base-content/65 leading-relaxed">
+            All prices are in <strong>NPR</strong>. Payments use eSewa ePay v2 Sandbox (primary) with an optional Khalti v2 adapter. Escrow holding and refunds are simulated in MongoDB.
           </p>
         </div>
       </div>
-      <div className="border-t border-base-300 py-4 text-center text-xs text-base-content/60">
-        © {new Date().getFullYear()} CircuitSathi · SRS v1.1 Academic Release
+
+      <div className="border-t border-base-300 py-4 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-base-content/50">
+          <span>© {new Date().getFullYear()} CircuitSathi</span>
+          <span>SRS v1.1 · Academic Release</span>
+        </div>
       </div>
     </footer>
   );

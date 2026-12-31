@@ -110,7 +110,10 @@ const createListingSchema = z
     title: z.string().trim().min(3).max(160),
     description: z.string().trim().min(10).max(3000),
     condition: z.enum(['new', 'like_new', 'good', 'fair']),
-    photos: z.array(photoSchema).max(5).optional().default([]),
+    photos: z
+      .array(photoSchema)
+      .min(1, 'Please upload at least 1 clear photo of your item (REQ-5).')
+      .max(5),
     listingType: z.enum(['sale', 'rent', 'both']),
     salePrice: z.number().positive().nullable().optional(),
     dailyRate: z.number().positive().nullable().optional(),
