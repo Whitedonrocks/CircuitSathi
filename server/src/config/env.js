@@ -1,0 +1,54 @@
+const path = require('path');
+const dotenv = require('dotenv');
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
+const env = {
+  nodeEnv: process.env.NODE_ENV || 'development',
+  isProd: process.env.NODE_ENV === 'production',
+  isTest: process.env.NODE_ENV === 'test',
+  port: Number(process.env.PORT || 5000),
+  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  apiUrl: process.env.API_URL || 'http://localhost:5000',
+  mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/circuitsathi',
+
+  jwtAccessSecret:
+    process.env.JWT_ACCESS_SECRET || 'dev_circuitsathi_access_secret_change_in_prod_32chars',
+  jwtRefreshSecret:
+    process.env.JWT_REFRESH_SECRET || 'dev_circuitsathi_refresh_secret_change_in_prod_32chars',
+  jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
+  jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+  bcryptRounds: process.env.NODE_ENV === 'test' ? 6 : 12,
+
+  esewa: {
+    productCode: process.env.ESEWA_PRODUCT_CODE || 'EPAYTEST',
+    secretKey: process.env.ESEWA_SECRET_KEY || '8gBm/:&EnhH.1/q',
+    formUrl: process.env.ESEWA_FORM_URL || 'https://rc-epay.esewa.com.np/api/epay/main/v2/form',
+    statusUrl:
+      process.env.ESEWA_STATUS_URL || 'https://rc-epay.esewa.com.np/api/epay/transaction/status/',
+  },
+
+  khalti: {
+    baseUrl: (process.env.KHALTI_BASE_URL || 'https://dev.khalti.com/api/v2').replace(/\/+$/, ''),
+    secretKey: process.env.KHALTI_SECRET_KEY || '',
+  },
+
+  smtp: {
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || 'CircuitSathi <noreply@circuitsathi.edu.np>',
+  },
+
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+    apiKey: process.env.CLOUDINARY_API_KEY || '',
+    apiSecret: process.env.CLOUDINARY_API_SECRET || '',
+  },
+
+  uploadsDir: path.resolve(__dirname, '../../uploads'),
+};
+
+module.exports = env;

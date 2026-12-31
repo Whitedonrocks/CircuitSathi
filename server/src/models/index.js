@@ -1,0 +1,16 @@
+module.exports = {
+  User: require('./User'),
+  Otp: require('./Otp'),
+  Component: require('./Component'),
+  ComponentRequest: require('./ComponentRequest'),
+  Listing: require('./Listing'),
+  Kit: require('./Kit'),
+  Cart: require('./Cart'),
+  Order: require('./Order'),
+  Rental: require('./Rental'),
+  Payment: require('./Payment'),
+  Review: require('./Review'),
+  Dispute: require('./Dispute'),
+  PlatformSettings: require('./PlatformSettings'),
+  AdminAuditLog: require('./AdminAuditLog'),
+};
