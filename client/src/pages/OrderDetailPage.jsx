@@ -1,0 +1,474 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, AlertTriangle, CheckCircle2, Star } from 'lucide-react';
+import { disputesApi, ordersApi, paymentsApi, rentalsApi, reviewsApi } from '../api';
+import { getErrorMessage } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import ImageUploader from '../components/common/ImageUploader';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import { formatDate, formatNpr, statusBadgeMeta } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
+
+function submitHiddenEsewaForm(formUrl, fields) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = formUrl;
+  Object.entries(fields).forEach(([k, v]) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = k;
+    input.value = String(v);
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  form.submit();
+}
+
+export default function OrderDetailPage() {
+  const { id } = useParams();
+  const { user } = useAuth();
+  const { showToast } = useToast();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Action states
+  const [rejectReason, setRejectReason] = useState('');
+  const [notes, setNotes] = useState('');
+  const [photos, setPhotos] = useState([]);
+  const [disputeForm, setDisputeForm] = useState({ reason: 'faulty', description: '', photos: [] });
+  const [showDispute, setShowDispute] = useState(false);
+  const [reviewForm, setReviewForm] = useState({ itemId: null, rating: 5, comment: '' });
+
+  usePageTitle(data?.order?.orderNumber ? `Order ${data.order.orderNumber}` : 'Order Detail');
+
+  const loadOrder = useCallback(async () => {
+    try {
+      const res = await ordersApi.get(id);
+      setData(res.data.data);
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [id, showToast]);
+
+  useEffect(() => {
+    loadOrder();
+  }, [loadOrder]);
+
+  if (loading) return <LoadingSpinner label="Loading order details..." />;
+  if (!data) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-12 text-center">
+        <p className="text-lg font-bold mb-3">Order not found.</p>
+        <Link to="/orders" className="btn btn-primary btn-sm">Back to Orders</Link>
+      </div>
+    );
+  }
+
+  const { order, rentals = [], dispute, reviews = [] } = data;
+  const isBuyer = user && String(user._id) === String(order.buyerId?._id);
+  const isSeller = user && String(user._id) === String(order.sellerId?._id);
+  const meta = statusBadgeMeta(order.status);
+
+  const runAction = async (fn, msg) => {
+    try {
+      await fn();
+      showToast(msg, 'success');
+      setNotes('');
+      setPhotos([]);
+      await loadOrder();
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    }
+  };
+
+  const handlePayAgain = async () => {
+    try {
+      const res = await paymentsApi.initiate({ checkoutGroupId: order.checkoutGroupId, gateway: 'esewa' });
+      submitHiddenEsewaForm(res.data.data.gatewayPayload.formUrl, res.data.data.gatewayPayload.fields);
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    }
+  };
+
+  const handleSubmitDispute = async (e) => {
+    e.preventDefault();
+    await runAction(
+      () =>
+        disputesApi.create({
+          orderId: order._id,
+          reason: disputeForm.reason,
+          description: disputeForm.description,
+          evidencePhotos: disputeForm.photos,
+        }),
+      'Dispute opened. Settlement has been frozen.'
+    );
+    setShowDispute(false);
+  };
+
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    await runAction(
+      () =>
+        reviewsApi.create({
+          orderId: order._id,
+          orderItemId: reviewForm.itemId,
+          rating: Number(reviewForm.rating),
+          comment: reviewForm.comment,
+        }),
+      'Review submitted! Thank you.'
+    );
+    setReviewForm({ itemId: null, rating: 5, comment: '' });
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <Link to="/orders" className="btn btn-ghost btn-sm gap-1 -ml-2">
+        <ArrowLeft className="w-4 h-4" /> Back to Orders
+      </Link>
+
+      <div className="card bg-base-100 border border-base-300 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-bold">{order.orderNumber}</h1>
+              <span className={`badge ${meta.cls}`}>{meta.label}</span>
+              <span className="badge badge-outline uppercase text-xs">{order.orderType}</span>
+            </div>
+            <p className="text-xs text-base-content/65 mt-1">
+              Group: <code className="font-mono">{order.checkoutGroupId}</code> · Placed {formatDate(order.createdAt)}
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="text-xl font-bold text-primary">{formatNpr(order.grandTotal)}</div>
+            <div className="text-xs text-base-content/65 capitalize">Escrow: {order.settlementStatus}</div>
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-3 text-sm bg-base-200 rounded-lg p-3">
+          <div>
+            <span className="text-xs text-base-content/60 block">Buyer / Renter</span>
+            <strong>{order.buyerId?.name}</strong> ({order.buyerId?.phone})
+          </div>
+          <div>
+            <span className="text-xs text-base-content/60 block">Seller / Lender</span>
+            <strong>{order.sellerId?.name}</strong> ({order.sellerId?.phone})
+          </div>
+        </div>
+
+        {/* Items */}
+        <div className="overflow-x-auto">
+          <table className="table table-sm">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Qty</th>
+                <th>Fee Subtotal</th>
+                <th>Deposit</th>
+                {order.status === 'completed' && isBuyer && <th>Review</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {order.items.map((item) => {
+                const reviewed = reviews.some((r) => String(r.orderItemId) === String(item._id));
+                return (
+                  <tr key={item._id}>
+                    <td>
+                      <Link to={`/listings/${item.listingId}`} className="link link-hover font-medium">
+                        {item.titleSnapshot}
+                      </Link>
+                    </td>
+                    <td>{item.quantity}</td>
+                    <td>{formatNpr(item.lineSubtotal)}</td>
+                    <td>{formatNpr(item.lineDeposit)}</td>
+                    {order.status === 'completed' && isBuyer && (
+                      <td>
+                        {reviewed ? (
+                          <span className="badge badge-success badge-xs">Reviewed</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-outline gap-1"
+                            onClick={() => setReviewForm({ itemId: item._id, rating: 5, comment: '' })}
+                          >
+                            <Star className="w-3 h-3" /> Rate
+                          </button>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Ledger summary */}
+        <div className="text-xs bg-base-200 rounded-lg p-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div><span className="text-base-content/60 block">Fee Subtotal</span><strong>{formatNpr(order.subtotal)}</strong></div>
+          <div><span className="text-base-content/60 block">Commission ({order.commissionRateSnapshot}%)</span><strong>{formatNpr(order.commissionAmount)}</strong></div>
+          <div><span className="text-base-content/60 block">Seller Payable</span><strong>{formatNpr(order.sellerPayable)}</strong></div>
+          <div><span className="text-base-content/60 block">Refund Recorded</span><strong>{formatNpr(order.refundAmount)}</strong></div>
+        </div>
+      </div>
+
+      {/* Review form */}
+      {reviewForm.itemId && (
+        <form onSubmit={handleSubmitReview} className="card bg-base-100 border border-base-300 p-5 space-y-3">
+          <h3 className="font-bold text-sm">Submit Item Review (REQ-40)</h3>
+          <div className="flex items-center gap-3">
+            <label className="text-sm">Rating:</label>
+            <select
+              className="select select-sm select-bordered"
+              value={reviewForm.rating}
+              onChange={(e) => setReviewForm({ ...reviewForm, rating: Number(e.target.value) })}
+            >
+              {[5, 4, 3, 2, 1].map((n) => (
+                <option key={n} value={n}>{n} Star{n > 1 ? 's' : ''}</option>
+              ))}
+            </select>
+          </div>
+          <textarea
+            className="textarea textarea-bordered w-full text-sm"
+            placeholder="Share condition and experience..."
+            value={reviewForm.comment}
+            onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+          />
+          <div className="flex gap-2">
+            <button type="submit" className="btn btn-primary btn-sm">Submit Review</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setReviewForm({ itemId: null, rating: 5, comment: '' })}>Cancel</button>
+          </div>
+        </form>
+      )}
+
+      {/* Action Panels */}
+      {order.status === 'pending_payment' && isBuyer && (
+        <div className="card bg-base-100 border border-base-300 p-5 flex flex-wrap gap-3">
+          <button type="button" className="btn btn-primary btn-sm" onClick={handlePayAgain}>
+            Pay with eSewa ePay v2 Sandbox
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline btn-error btn-sm"
+            onClick={() => runAction(() => ordersApi.cancel(order._id), 'Order cancelled & stock released.')}
+          >
+            Cancel Reservation
+          </button>
+        </div>
+      )}
+
+      {order.status === 'paid_held' && isSeller && (
+        <div className="card bg-base-100 border border-base-300 p-5 space-y-3">
+          <h2 className="font-bold text-base">Seller Action Required (48h SLA)</h2>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => runAction(() => ordersApi.accept(order._id), 'Order accepted! Coordinate handover.')}
+            >
+              Accept Order
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-base-200">
+            <input
+              type="text"
+              className="input input-sm input-bordered flex-1 min-w-[200px]"
+              placeholder="Reason if rejecting (triggers full simulated refund)..."
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn-error btn-outline btn-sm"
+              disabled={rejectReason.trim().length < 3}
+              onClick={() => runAction(() => ordersApi.reject(order._id, rejectReason), 'Order rejected & refunded.')}
+            >
+              Reject &amp; Refund
+            </button>
+          </div>
+        </div>
+      )}
+
+      {order.status === 'accepted' && isSeller && (
+        <div className="card bg-base-100 border border-base-300 p-5 space-y-3">
+          <h2 className="font-bold text-base">Record Handover (with Condition Notes &amp; Photos)</h2>
+          <textarea
+            className="textarea textarea-bordered w-full text-sm"
+            placeholder="Describe tested condition at handover..."
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+          <ImageUploader photos={photos} onChange={setPhotos} label="Handover Photos" />
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => runAction(() => ordersApi.handover(order._id, { notes, photos }), 'Handover recorded!')}
+          >
+            Confirm Handover
+          </button>
+        </div>
+      )}
+
+      {order.status === 'handed_over' && isBuyer && (
+        <div className="card bg-base-100 border border-base-300 p-5 space-y-3">
+          <h2 className="font-bold text-base flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-success" /> Confirm Receipt
+          </h2>
+          <p className="text-xs text-base-content/70">
+            Auto-confirms on {formatDate(order.handover?.autoConfirmAt)} if no dispute is raised (REQ-62).
+          </p>
+          <button
+            type="button"
+            className="btn btn-success btn-sm"
+            onClick={() => runAction(() => ordersApi.confirmReceipt(order._id), 'Receipt confirmed & order completed!')}
+          >
+            Confirm Item Received OK
+          </button>
+        </div>
+      )}
+
+      {/* Rentals Return / Inspection */}
+      {rentals.map((r) => (
+        <div key={r._id} className="card bg-base-100 border border-base-300 p-5 space-y-3">
+          <div className="flex flex-wrap justify-between gap-2">
+            <h3 className="font-bold text-sm">
+              Rental Record ({formatDate(r.startDate)} → {formatDate(r.dueDate)})
+            </h3>
+            <span className={`badge ${statusBadgeMeta(r.status).cls} badge-sm`}>{statusBadgeMeta(r.status).label}</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div><span className="text-base-content/60 block">Deposit Held</span><strong>{formatNpr(r.depositAmount)}</strong></div>
+            <div><span className="text-base-content/60 block">Late Fee</span><strong>{formatNpr(r.lateFeeAmount)}</strong></div>
+            <div><span className="text-base-content/60 block">Deduction</span><strong>{formatNpr(r.deductionAmount)}</strong></div>
+            <div><span className="text-base-content/60 block">Deposit Refunded</span><strong>{formatNpr(r.depositRefundedAmount)}</strong></div>
+          </div>
+
+          {r.status === 'active' && isBuyer && (
+            <div className="space-y-2 pt-2 border-t border-base-200">
+              <textarea
+                className="textarea textarea-bordered w-full text-sm"
+                placeholder="Return condition notes..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+              <ImageUploader photos={photos} onChange={setPhotos} label="Return Condition Photos" />
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => runAction(() => rentalsApi.submitReturn(r._id, { notes, photos }), 'Return submitted for inspection.')}
+              >
+                Submit Return
+              </button>
+            </div>
+          )}
+
+          {r.status === 'return_submitted' && isSeller && (
+            <div className="space-y-2 pt-2 border-t border-base-200">
+              <textarea
+                className="textarea textarea-bordered w-full text-sm"
+                placeholder="Inspection notes (describe damage if failing)..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+              <ImageUploader photos={photos} onChange={setPhotos} label="Inspection Photos" />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  onClick={() =>
+                    runAction(
+                      () => rentalsApi.inspect(r._id, { passed: true, notes, photos }),
+                      'Inspection passed & deposit settled!'
+                    )
+                  }
+                >
+                  Pass Inspection &amp; Settle Deposit
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-error btn-outline btn-sm"
+                  onClick={() =>
+                    runAction(
+                      () =>
+                        rentalsApi.inspect(r._id, {
+                          passed: false,
+                          notes,
+                          photos,
+                          damageDescription: notes || 'Item returned damaged.',
+                        }),
+                      'Damage dispute opened & settlement frozen.'
+                    )
+                  }
+                >
+                  Claim Damage (Open Dispute)
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {/* Dispute section */}
+      {dispute ? (
+        <div className="alert alert-error text-xs items-start">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <div>
+            <p className="font-bold">Dispute ({dispute.status}) — {dispute.reason}</p>
+            <p>{dispute.description}</p>
+            {dispute.resolution?.outcome && (
+              <p className="mt-1">
+                <strong>Admin Resolution:</strong> {dispute.resolution.outcome} — {dispute.resolution.adminNote}
+              </p>
+            )}
+          </div>
+        </div>
+      ) : (
+        (isBuyer || isSeller) &&
+        ['paid_held', 'accepted', 'handed_over', 'rented', 'returned'].includes(order.status) && (
+          <div>
+            <button
+              type="button"
+              className="btn btn-outline btn-error btn-sm gap-1"
+              onClick={() => setShowDispute((v) => !v)}
+            >
+              <AlertTriangle className="w-4 h-4" /> Raise Dispute
+            </button>
+            {showDispute && (
+              <form onSubmit={handleSubmitDispute} className="card bg-base-100 border border-error/40 p-5 mt-3 space-y-3">
+                <select
+                  className="select select-sm select-bordered w-full max-w-xs"
+                  value={disputeForm.reason}
+                  onChange={(e) => setDisputeForm({ ...disputeForm, reason: e.target.value })}
+                >
+                  <option value="wrong_item">Wrong Item</option>
+                  <option value="faulty">Faulty / Defective</option>
+                  <option value="damaged">Damaged</option>
+                  <option value="not_received">Not Received</option>
+                  {isSeller && <option value="unreturned_lost">Unreturned / Lost (7+ days overdue)</option>}
+                  <option value="other">Other</option>
+                </select>
+                <textarea
+                  required
+                  minLength={10}
+                  className="textarea textarea-bordered w-full text-sm"
+                  placeholder="Describe the issue clearly for Admin review..."
+                  value={disputeForm.description}
+                  onChange={(e) => setDisputeForm({ ...disputeForm, description: e.target.value })}
+                />
+                <ImageUploader
+                  photos={disputeForm.photos}
+                  onChange={(p) => setDisputeForm({ ...disputeForm, photos: p })}
+                  label="Evidence Photos"
+                />
+                <button type="submit" className="btn btn-error btn-sm">Submit Dispute &amp; Freeze Escrow</button>
+              </form>
+            )}
+          </div>
+        )
+      )}
+    </div>
+  );
+}

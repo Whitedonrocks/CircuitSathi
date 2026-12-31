@@ -1,0 +1,365 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ShoppingCart, ExternalLink, Calendar, UserCheck, ArrowLeft } from 'lucide-react';
+import { cartApi, listingsApi, reviewsApi } from '../api';
+import { getErrorMessage } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
+import RatingStars from '../components/common/RatingStars';
+import ListingCard from '../components/catalog/ListingCard';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import { conditionLabel, formatDate, formatNpr, listingPlaceholderImg } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
+
+export default function ListingDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { refreshCart } = useCart();
+  const { showToast } = useToast();
+
+  const [listing, setListing] = useState(null);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const [recs, setRecs] = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState('sale');
+  const [quantity, setQuantity] = useState(1);
+  const [rentalStartDate, setRentalStartDate] = useState('');
+  const [rentalEndDate, setRentalEndDate] = useState('');
+  const [adding, setAdding] = useState(false);
+
+  usePageTitle(listing?.title || 'Listing Details', listing?.description?.slice(0, 140));
+
+  useEffect(() => {
+    setLoading(true);
+    setActivePhoto(0);
+    Promise.all([
+      listingsApi.get(id),
+      listingsApi.recommendations(id).catch(() => ({ data: { data: [] } })),
+      reviewsApi.forListing(id).catch(() => ({ data: { data: [] } })),
+    ])
+      .then(([lRes, rRes, revRes]) => {
+        const l = lRes.data.data;
+        setListing(l);
+        setMode(l.listingType === 'rent' ? 'rent' : 'sale');
+        setRecs(rRes.data.data || []);
+        setReviews(revRes.data.data || []);
+      })
+      .catch(() => setListing(null))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) return <LoadingSpinner label="Loading listing..." />;
+  if (!listing) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-3">
+        <h1 className="text-2xl font-bold">Listing Not Found</h1>
+        <Link to="/catalog" className="btn btn-primary btn-sm">Back to Catalog</Link>
+      </div>
+    );
+  }
+
+  const comp = listing.componentId || {};
+  const specs = comp.specs || {};
+  const photos = listing.photos?.length
+    ? listing.photos
+    : [{ url: listingPlaceholderImg(comp.category || 'Component') }];
+  const isOwner = user && String(user._id) === String(listing.sellerId?._id || listing.sellerId);
+
+  let rentalDays = 0;
+  let rentalFee = 0;
+  let depositTotal = 0;
+  if (mode === 'rent' && rentalStartDate && rentalEndDate) {
+    const diff = Math.round((new Date(rentalEndDate) - new Date(rentalStartDate)) / 86400000);
+    if (diff > 0) {
+      rentalDays = diff;
+      rentalFee = diff * Number(listing.dailyRate || 0) * quantity;
+      depositTotal = Number(listing.deposit || 0) * quantity;
+    }
+  }
+
+  const handleAddToCart = async () => {
+    if (!user) {
+      navigate('/login', { state: { from: `/listings/${listing._id}` } });
+      return;
+    }
+    if (mode === 'rent' && rentalDays <= 0) {
+      showToast('Please select valid rental start and end dates.', 'warning');
+      return;
+    }
+    setAdding(true);
+    try {
+      await cartApi.addItem({
+        listingId: listing._id,
+        mode,
+        quantity,
+        rentalStartDate: mode === 'rent' ? rentalStartDate : null,
+        rentalEndDate: mode === 'rent' ? rentalEndDate : null,
+      });
+      await refreshCart();
+      showToast('Added to cart!', 'success');
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
+      <Link to="/catalog" className="btn btn-ghost btn-sm gap-1.5 -ml-2">
+        <ArrowLeft className="w-4 h-4" /> Back to Catalog
+      </Link>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Photos */}
+        <div className="lg:col-span-6 space-y-3">
+          <div className="rounded-box overflow-hidden border border-base-300 bg-base-200 aspect-[4/3]">
+            <img src={photos[activePhoto]?.url} alt={listing.title} className="w-full h-full object-cover" />
+          </div>
+          {photos.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto">
+              {photos.map((p, idx) => (
+                <button
+                  key={p.url}
+                  type="button"
+                  onClick={() => setActivePhoto(idx)}
+                  className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 ${
+                    idx === activePhoto ? 'border-primary' : 'border-base-300'
+                  }`}
+                >
+                  <img src={p.url} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Details & Action */}
+        <div className="lg:col-span-6 space-y-5">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="badge badge-outline badge-sm">{comp.category}</span>
+              <span className="badge badge-ghost badge-sm">{conditionLabel(listing.condition)}</span>
+              {listing.status !== 'approved' && (
+                <span className="badge badge-warning badge-sm">{listing.status}</span>
+              )}
+              <RatingStars rating={listing.avgRating} count={listing.reviewCount} size="md" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold">{listing.title}</h1>
+            <p className="text-sm text-base-content/75 whitespace-pre-line">{listing.description}</p>
+          </div>
+
+          {/* Seller */}
+          <div className="flex items-center justify-between bg-base-200 rounded-box p-3 text-sm">
+            <div className="flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-primary" />
+              <div>
+                <div className="font-medium">{listing.sellerId?.name}</div>
+                <div className="text-xs text-base-content/65">
+                  Seller Rating: {listing.sellerId?.sellerStats?.avgRating?.toFixed(1) || 'New'} ·{' '}
+                  {listing.sellerId?.sellerStats?.completedOrders || 0} completed order(s)
+                </div>
+              </div>
+            </div>
+            <span className="text-xs font-medium">{listing.availableQuantity} in stock</span>
+          </div>
+
+          {/* Buy / Rent Selector */}
+          <div className="card bg-base-100 border border-base-300 p-4 space-y-4">
+            {listing.listingType === 'both' && (
+              <div role="tablist" className="tabs tabs-boxed">
+                <button
+                  type="button"
+                  role="tab"
+                  className={`tab ${mode === 'sale' ? 'tab-active' : ''}`}
+                  onClick={() => setMode('sale')}
+                >
+                  Buy ({formatNpr(listing.salePrice)})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  className={`tab ${mode === 'rent' ? 'tab-active' : ''}`}
+                  onClick={() => setMode('rent')}
+                >
+                  Rent ({formatNpr(listing.dailyRate)}/day)
+                </button>
+              </div>
+            )}
+
+            {mode === 'sale' ? (
+              <div className="text-2xl font-bold text-primary">{formatNpr(listing.salePrice)}</div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-baseline gap-3">
+                  <span className="text-2xl font-bold text-secondary">{formatNpr(listing.dailyRate)}/day</span>
+                  <span className="text-xs text-base-content/70">
+                    + {formatNpr(listing.deposit)} refundable deposit (max {listing.maxRentalDays} days)
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs space-y-1">
+                    <span className="flex items-center gap-1 font-medium"><Calendar className="w-3.5 h-3.5" /> Start Date</span>
+                    <input
+                      type="date"
+                      className="input input-sm input-bordered w-full"
+                      value={rentalStartDate}
+                      min={new Date().toISOString().slice(0, 10)}
+                      onChange={(e) => setRentalStartDate(e.target.value)}
+                    />
+                  </label>
+                  <label className="text-xs space-y-1">
+                    <span className="flex items-center gap-1 font-medium"><Calendar className="w-3.5 h-3.5" /> Return Date</span>
+                    <input
+                      type="date"
+                      className="input input-sm input-bordered w-full"
+                      value={rentalEndDate}
+                      min={rentalStartDate || new Date().toISOString().slice(0, 10)}
+                      onChange={(e) => setRentalEndDate(e.target.value)}
+                    />
+                  </label>
+                </div>
+                {rentalDays > 0 && (
+                  <div className="bg-base-200 rounded-lg p-3 text-xs space-y-1">
+                    <div className="flex justify-between">
+                      <span>Rental Fee ({rentalDays} day(s) × {quantity})</span>
+                      <span>{formatNpr(rentalFee)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Refundable Deposit (0% commission)</span>
+                      <span>{formatNpr(depositTotal)}</span>
+                    </div>
+                    <div className="flex justify-between font-bold border-t border-base-300 pt-1 text-sm">
+                      <span>Total Due at Checkout</span>
+                      <span>{formatNpr(rentalFee + depositTotal)}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <span>Qty</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={Math.max(1, listing.availableQuantity)}
+                  className="input input-sm input-bordered w-20"
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+                />
+              </label>
+
+              {isOwner ? (
+                <span className="text-xs text-warning font-medium">This is your own listing (REQ-60).</span>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary flex-1 gap-2"
+                  disabled={adding || listing.availableQuantity === 0 || listing.status !== 'approved'}
+                  onClick={handleAddToCart}
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  {adding ? 'Adding...' : mode === 'rent' ? 'Add Rental to Cart' : 'Add to Cart'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Datasheet Specs */}
+          <div className="card bg-base-100 border border-base-300 p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-sm">Verified Datasheet Specs ({comp.name})</h2>
+              {comp.datasheetUrl && (
+                <a
+                  href={comp.datasheetUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link link-primary text-xs inline-flex items-center gap-1"
+                >
+                  Datasheet <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <div className="bg-base-200 rounded p-2">
+                <div className="text-base-content/60">Logic Voltage</div>
+                <div className="font-semibold">{specs.logicVoltage != null ? `${specs.logicVoltage} V` : 'Passive / N/A'}</div>
+              </div>
+              <div className="bg-base-200 rounded p-2">
+                <div className="text-base-content/60">Interfaces</div>
+                <div className="font-semibold uppercase">{(specs.interfaces || []).join(', ') || '—'}</div>
+              </div>
+              <div className="bg-base-200 rounded p-2">
+                <div className="text-base-content/60">Est. Current</div>
+                <div className="font-semibold">{specs.currentDrawMa != null ? `${specs.currentDrawMa} mA` : '—'}</div>
+              </div>
+              {specs.defaultI2cAddress && (
+                <div className="bg-base-200 rounded p-2">
+                  <div className="text-base-content/60">I2C Addresses</div>
+                  <div className="font-mono font-semibold">{(specs.i2cAddresses || [specs.defaultI2cAddress]).join(', ')}</div>
+                </div>
+              )}
+              {comp.boardSpecs && (
+                <>
+                  <div className="bg-base-200 rounded p-2">
+                    <div className="text-base-content/60">Digital / Analog / PWM</div>
+                    <div className="font-semibold">
+                      {comp.boardSpecs.digitalPins} / {comp.boardSpecs.analogPins} / {comp.boardSpecs.pwmPins}
+                    </div>
+                  </div>
+                  <div className="bg-base-200 rounded p-2">
+                    <div className="text-base-content/60">5V / 3.3V Limits</div>
+                    <div className="font-semibold">
+                      {comp.boardSpecs.maxCurrent5vMa} mA / {comp.boardSpecs.maxCurrent3v3Ma} mA
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Reviews */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold">Reviews ({reviews.length})</h2>
+        {reviews.length === 0 ? (
+          <p className="text-sm text-base-content/65">No reviews yet for this listing.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {reviews.map((rev) => (
+              <div key={rev._id} className="card bg-base-100 border border-base-300 p-4 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-sm">{rev.buyerId?.name || 'Verified Buyer'}</span>
+                  <RatingStars rating={rev.rating} />
+                </div>
+                {rev.comment && <p className="text-sm text-base-content/75">{rev.comment}</p>}
+                <div className="text-xs text-base-content/50">{formatDate(rev.createdAt)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Content-based Recommendations (REQ-13) */}
+      {recs.length > 0 && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-xl font-bold">Compatible &amp; Related Parts</h2>
+            <p className="text-sm text-base-content/70">Recommended based on compatibility, category, and seller ratings.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {recs.slice(0, 4).map((r) => (
+              <ListingCard key={r._id} listing={r} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

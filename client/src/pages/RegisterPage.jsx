@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { authApi } from '../api';
+import { getErrorMessage } from '../api/client';
+import { useToast } from '../context/ToastContext';
+import { usePageTitle } from '../hooks/usePageTitle';
+
+export default function RegisterPage() {
+  usePageTitle('Create Account');
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await authApi.register(form);
+      showToast('Account created! Enter the 6-digit OTP sent to your email.', 'success');
+      navigate(`/verify-otp?email=${encodeURIComponent(form.email)}`);
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto px-4 py-12">
+      <div className="card bg-base-100 border border-base-300 p-6 space-y-5">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold">Create Student Account</h1>
+          <p className="text-xs text-base-content/70 mt-1">One verified account can buy, rent &amp; sell components</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold">Full Name</span>
+            <input
+              required
+              minLength={2}
+              className="input input-sm input-bordered w-full"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold">Email</span>
+            <input
+              type="email"
+              required
+              className="input input-sm input-bordered w-full"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold">Phone Number</span>
+            <input
+              required
+              minLength={7}
+              className="input input-sm input-bordered w-full"
+              placeholder="98XXXXXXXX"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold">Password (min 8 chars)</span>
+            <input
+              type="password"
+              required
+              minLength={8}
+              className="input input-sm input-bordered w-full"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+            />
+          </label>
+          <button type="submit" className="btn btn-primary btn-sm w-full" disabled={loading}>
+            {loading ? 'Registering...' : 'Register & Send OTP'}
+          </button>
+        </form>
+
+        <p className="text-xs text-center text-base-content/70">
+          Already registered? <Link to="/login" className="link link-primary">Login</Link>
+        </p>
+      </div>
+    </div>
+  );
+}
