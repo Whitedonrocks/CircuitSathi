@@ -117,4 +117,5 @@ export const adminApi = {
   updateSettings: (payload) => api.patch('/admin/settings', payload),
   reports: () => api.get('/admin/reports/summary'),
   auditLogs: () => api.get('/admin/audit-logs'),
+  resetDemo: () => api.post('/admin/reset-demo'),
 };

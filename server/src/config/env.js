@@ -7,6 +7,7 @@ const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd: process.env.NODE_ENV === 'production',
   isTest: process.env.NODE_ENV === 'test',
+  allowDemoReset: process.env.ALLOW_DEMO_RESET === 'true',
   port: Number(process.env.PORT || 5000),
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   apiUrl: process.env.API_URL || 'http://localhost:5000',

@@ -80,6 +80,11 @@ npm run build
 | Student (Seller/Buyer) | `sita@student.edu.np` | `Student@123` |
 | Student (New / 0 Listings) | `kiran@student.edu.np` | `Student@123` |
 
+### Reset State for Viva / Demo
+After testing, restore the database cleanly to its original seeded state (26 components, 25 demo listings, 2 saved kits, default settings, and demo student accounts — while keeping your active Admin session logged in) using either:
+- **Admin Console:** `/admin` → **Settings** → **Reset to Original Demo State**
+- **API:** `POST /api/v1/admin/reset-demo` (requires Admin Bearer token; disabled in production unless `ALLOW_DEMO_RESET=true` is set)
+
 ## Payment Sandbox Credentials
 ### eSewa ePay v2 (Primary — Public Sandbox)
 - **Form URL:** `https://rc-epay.esewa.com.np/api/epay/main/v2/form`

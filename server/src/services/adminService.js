@@ -1,16 +1,24 @@
+const fs = require('fs');
+const path = require('path');
+const env = require('../config/env');
 const { sendMail } = require('../config/mailer');
 const {
   User,
+  Otp,
   Component,
   ComponentRequest,
   Listing,
+  Kit,
+  Cart,
   Order,
   Rental,
   Payment,
+  Review,
   Dispute,
   PlatformSettings,
   AdminAuditLog,
 } = require('../models');
+const { seedSettings, seedAdmin, seedDemoData } = require('../seeds/seedHelpers');
 const ApiError = require('../utils/ApiError');
 const { slugify } = require('./componentService');
 const { calculateCommission, roundMoney } = require('./rentalMath');
@@ -366,6 +374,76 @@ async function getAuditLogs(limit = 100) {
     .lean();
 }
 
+async function resetDemoState(adminId) {
+  if (env.isProd && !env.allowDemoReset) {
+    throw new ApiError(403, 'Demo reset is disabled in production unless ALLOW_DEMO_RESET=true is set.');
+  }
+
+  await Promise.all([
+    Otp.deleteMany({}),
+    ComponentRequest.deleteMany({}),
+    Listing.deleteMany({}),
+    Kit.deleteMany({}),
+    Cart.deleteMany({}),
+    Order.deleteMany({}),
+    Rental.deleteMany({}),
+    Payment.deleteMany({}),
+    Review.deleteMany({}),
+    Dispute.deleteMany({}),
+    AdminAuditLog.deleteMany({}),
+    PlatformSettings.deleteMany({}),
+    Component.deleteMany({}),
+  ]);
+
+  // Preserve the requesting admin account so their active JWT session stays valid
+  await User.deleteMany({ _id: { $ne: adminId } });
+  await User.findByIdAndUpdate(adminId, {
+    $set: {
+      isSuspended: false,
+      suspensionReason: null,
+      failedLoginAttempts: 0,
+      lockUntil: null,
+      sellerStats: { avgRating: 0, reviewCount: 0, completedOrders: 0 },
+    },
+  });
+
+  // Clean up stray uploaded test files (preserve .gitkeep)
+  try {
+    if (fs.existsSync(env.uploadsDir)) {
+      for (const entry of fs.readdirSync(env.uploadsDir)) {
+        if (entry === '.gitkeep') continue;
+        fs.rmSync(path.join(env.uploadsDir, entry), { recursive: true, force: true });
+      }
+    }
+  } catch {
+    // Do not fail demo reset on filesystem cleanup issues
+  }
+
+  await seedSettings();
+  const admin = await seedAdmin();
+  const { aarav, sita, kiran } = await seedDemoData();
+
+  await logAdminAction(adminId, 'demo_reset', 'System', 'circuitsathi', 'Reset database to original demo state');
+
+  const [users, components, listings, approvedListings, pendingListings, kits] = await Promise.all([
+    User.countDocuments({ deletedAt: null }),
+    Component.countDocuments({}),
+    Listing.countDocuments({ deletedAt: null }),
+    Listing.countDocuments({ status: 'approved', deletedAt: null }),
+    Listing.countDocuments({ status: 'pending', deletedAt: null }),
+    Kit.countDocuments({}),
+  ]);
+
+  return {
+    resetAt: new Date().toISOString(),
+    counts: { users, components, listings, approvedListings, pendingListings, kits },
+    demoAccounts: {
+      admin: admin.email,
+      students: [aarav.email, sita.email, kiran.email],
+    },
+  };
+}
+
 module.exports = {
   logAdminAction,
   getPendingListings,
@@ -383,4 +461,5 @@ module.exports = {
   updateSettings,
   getReportsSummary,
   getAuditLogs,
+  resetDemoState,
 };

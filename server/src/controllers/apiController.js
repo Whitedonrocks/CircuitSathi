@@ -303,6 +303,10 @@ module.exports = {
     const data = await adminService.getAuditLogs(req.query.limit);
     res.json({ success: true, data });
   }),
+  adminResetDemo: asyncHandler(async (req, res) => {
+    const data = await adminService.resetDemoState(req.user._id);
+    res.json({ success: true, message: 'Application state reset to original demo version.', data });
+  }),
 
   // Uploads
   uploadImages: asyncHandler(async (req, res) => {
