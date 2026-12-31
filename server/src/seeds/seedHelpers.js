@@ -81,6 +81,7 @@ async function seedDemoData() {
 
   const aarav = await upsertStudent('Aarav Sharma', 'aarav@student.edu.np', '9841000001');
   const sita = await upsertStudent('Sita Gurung', 'sita@student.edu.np', '9841000002');
+  const kiran = await upsertStudent('Kiran Thapa', 'kiran@student.edu.np', '9841000003');
 
   const listingSeeds = [
     {
@@ -527,7 +528,7 @@ async function seedDemoData() {
     );
   }
 
-  return { aarav, sita };
+  return { aarav, sita, kiran };
 }
 
 module.exports = {

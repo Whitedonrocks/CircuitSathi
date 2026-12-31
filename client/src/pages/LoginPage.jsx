@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { User, ShieldCheck } from 'lucide-react';
+import { User, UserPlus, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
@@ -96,9 +96,16 @@ export default function LoginPage() {
             >
               <ShieldCheck className="size-3" /> Admin Demo
             </button>
+            <button
+              type="button"
+              onClick={() => fillDemo('kiran@student.edu.np', 'Student@123')}
+              className="col-span-2 rounded-full bg-base-100 shadow-sm hover:bg-primary hover:text-primary-content px-3 py-1.5 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            >
+              <UserPlus className="size-3" /> 0-Listing User
+            </button>
           </div>
           <div className="text-[11px] text-base-content/60">
-            Student: <code>aarav@student.edu.np</code> · Admin: <code>admin@circuitsathi.edu.np</code>
+            Student: <code>aarav@student.edu.np</code> · New (0 listings): <code>kiran@student.edu.np</code> · Admin: <code>admin@circuitsathi.edu.np</code>
           </div>
         </div>
       </div>

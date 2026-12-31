@@ -6,8 +6,8 @@ const { seedSettings, seedAdmin, seedDemoData } = require('./seedHelpers');
     await connectDB();
     await seedSettings();
     await seedAdmin();
-    const { aarav, sita } = await seedDemoData();
-    console.log(`[seed:demo] Demo students ready: ${aarav.email}, ${sita.email}`);
+    const { aarav, sita, kiran } = await seedDemoData();
+    console.log(`[seed:demo] Demo students ready: ${aarav.email}, ${sita.email}, ${kiran.email} (0 listings)`);
     await disconnectDB();
     process.exit(0);
   } catch (err) {

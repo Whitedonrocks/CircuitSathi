@@ -2,19 +2,9 @@
  * 25 datasheet-verified components (5 boards + 20 parts) plus 1 flagged mains-voltage
  * restricted component to demonstrate REQ-52 enforcement.
  */
-const JPG_SLUGS = new Set([
-  'arduino-uno-r3',
-  'arduino-nano-v3',
-  'esp32-devkit-v1',
-  'nodemcu-esp8266',
-  'raspberry-pi-pico',
-  'dht11-temp-humidity',
-  'dht22-am2302',
-  'hc-sr04-ultrasonic',
-  'mpu6050-imu',
-  'bmp280-pressure',
-  'ssd1306-oled-i2c',
-  'lcd-16x2-i2c',
+const PNG_SLUGS = new Set([
+  'ir-obstacle-sensor',
+  'l298n-motor-driver',
 ]);
 
 const COMPONENTS_DATA = [
@@ -614,7 +604,7 @@ const COMPONENTS_DATA = [
   ...item,
   imageUrl:
     item.imageUrl ||
-    `/images/components/${item.slug}.${JPG_SLUGS.has(item.slug) ? 'jpg' : 'svg'}`,
+    `/images/components/${item.slug}.${PNG_SLUGS.has(item.slug) ? 'png' : 'jpg'}`,
 }));
 
 module.exports = { COMPONENTS_DATA };

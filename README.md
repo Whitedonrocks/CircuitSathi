@@ -78,6 +78,7 @@ npm run build
 | Admin | `admin@circuitsathi.edu.np` | `Admin@1234` |
 | Student (Seller/Buyer) | `aarav@student.edu.np` | `Student@123` |
 | Student (Seller/Buyer) | `sita@student.edu.np` | `Student@123` |
+| Student (New / 0 Listings) | `kiran@student.edu.np` | `Student@123` |
 
 ## Payment Sandbox Credentials
 ### eSewa ePay v2 (Primary — Public Sandbox)
