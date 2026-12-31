@@ -90,15 +90,44 @@ export default function Navbar() {
 
         {/* Right: Minimal Tools + Auth */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setSearchOpen((v) => !v)}
-            className="btn btn-ghost btn-sm btn-square"
-            aria-label="Toggle search"
-            title="Search catalog"
-          >
-            {searchOpen ? <X className="size-4" /> : <Search className="size-4" />}
-          </button>
+          {searchOpen ? (
+            <form
+              onSubmit={handleSearch}
+              className="flex items-center gap-2 w-44 sm:w-60 rounded-full border border-base-300 bg-base-200/80 px-3 py-1 focus-within:border-primary transition-all duration-200"
+            >
+              <Search className="size-3.5 text-base-content/55 shrink-0" aria-hidden="true" />
+              <input
+                autoFocus
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setSearchOpen(false);
+                }}
+                placeholder="Search parts..."
+                className="w-full min-w-0 bg-transparent outline-none text-xs placeholder:text-base-content/50"
+                aria-label="Search components"
+              />
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="text-base-content/55 hover:text-base-content shrink-0"
+                aria-label="Close search"
+              >
+                <X className="size-3.5" />
+              </button>
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="btn btn-ghost btn-sm btn-square rounded-full"
+              aria-label="Open search"
+              title="Search catalog"
+            >
+              <Search className="size-4" />
+            </button>
+          )}
 
           <button
             type="button"
@@ -166,26 +195,6 @@ export default function Navbar() {
           )}
         </div>
       </div>
-
-      {/* Expandable Search Drawer */}
-      {searchOpen && (
-        <div className="border-t border-base-300 bg-base-200/80">
-          <form onSubmit={handleSearch} className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
-            <Search className="size-4 text-base-content/50 shrink-0" />
-            <input
-              autoFocus
-              type="search"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search Arduino Uno, ESP32, OLED, sensors..."
-              className="flex-1 bg-transparent outline-none text-sm placeholder:text-base-content/45"
-            />
-            <button type="submit" className="btn-arch-solid !py-1.5 !px-4">
-              Search
-            </button>
-          </form>
-        </div>
-      )}
     </header>
   );
 }

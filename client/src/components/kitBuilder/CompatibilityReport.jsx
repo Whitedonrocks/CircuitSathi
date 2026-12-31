@@ -14,28 +14,34 @@ function Meter({ label, used, max, unit = '' }) {
   const pct = max && max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0;
   const barCls =
     max && used > max
-      ? 'progress-error'
+      ? 'bg-error'
       : max && used >= max * 0.8
-        ? 'progress-warning'
-        : 'progress-success';
+        ? 'bg-warning'
+        : 'bg-success';
+
   return (
-    <div className="space-y-1">
-      <div className="flex justify-between text-xs">
-        <span className="font-medium">{label}</span>
-        <span>
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between text-xs gap-2">
+        <span className="text-base-content/80">{label}</span>
+        <span className="font-mono tabular-nums text-base-content/65">
           {used}
           {max != null ? ` / ${max}` : ''}
           {unit}
         </span>
       </div>
       {max != null && max > 0 && (
-        <progress className={`progress ${barCls} w-full h-2`} value={pct} max="100" />
+        <div className="w-full h-1.5 rounded-full bg-base-300/70 overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${barCls}`}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
       )}
     </div>
   );
 }
 
-export default function CompatibilityReport({ report }) {
+export default function CompatibilityReport({ report, checking = false }) {
   if (!report) return null;
 
   const pins = report.metrics?.pins;
@@ -43,57 +49,81 @@ export default function CompatibilityReport({ report }) {
   const i2c = report.metrics?.i2c;
 
   return (
-    <div className="space-y-4">
-      <div className="card bg-base-100 border border-base-300 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-base-200">
-          <h3 className="font-bold text-base">Compatibility Check</h3>
-          <CompatibilityBadge status={report.overallStatus} size="lg" />
+    <div className="space-y-8">
+      {/* Single Clean Header + Open Checklist */}
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-base-300">
+          <div>
+            <h2 className="font-display text-lg font-medium">Live Compatibility Analysis</h2>
+            <p className="text-xs text-base-content/60 mt-0.5">
+              Checked automatically as you adjust your board and parts.
+            </p>
+          </div>
+          {checking ? (
+            <span className="loading loading-spinner loading-sm text-primary" aria-label="Checking compatibility" />
+          ) : (
+            <CompatibilityBadge status={report.overallStatus} size="lg" />
+          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+        <ul className="divide-y divide-base-300/70">
           {(report.checks || []).map((c) => {
             const meta = RULE_META[c.rule] || { label: c.rule, Icon: Cpu };
             const Icon = meta.Icon;
             return (
-              <div key={c.rule} className="border border-base-200 rounded-lg p-2.5 flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-sm font-medium">
-                    <Icon className="w-4 h-4 text-primary shrink-0" />
-                    <span>{meta.label}</span>
+              <li key={c.rule} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-start gap-3 min-w-0">
+                  <Icon className="size-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-base-content">{meta.label}</div>
+                    <p className="text-xs text-base-content/65 mt-0.5 leading-relaxed text-pretty">
+                      {c.message}
+                    </p>
                   </div>
-                  <p className="text-xs text-base-content/70 mt-0.5">{c.message}</p>
                 </div>
-                <CompatibilityBadge status={c.status} size="sm" />
-              </div>
+                <div className="pl-7 sm:pl-0 shrink-0">
+                  <CompatibilityBadge status={c.status} size="sm" />
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
 
-      {/* Pin & Current Meters */}
+      {/* Relaxed 2-Column Capacity Meters */}
       {(pins || current) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-base-300">
           {pins && (
-            <div className="card bg-base-100 border border-base-300 p-4 space-y-2.5">
-              <h4 className="font-semibold text-sm">Pin Budget (Shared I2C/SPI)</h4>
-              <Meter label="Digital Pins (incl. SPI CS)" used={pins.used.digital} max={pins.available.digital} />
-              <Meter label="Analog Pins" used={pins.used.analog} max={pins.available.analog} />
-              <Meter label="PWM Pins" used={pins.used.pwm} max={pins.available.pwm} />
-              <Meter label="UART Ports" used={pins.used.uartPorts} max={pins.available.uartPorts} />
-              <div className="text-xs text-base-content/65 pt-1">
-                I2C bus: {pins.used.i2cBuses}/{pins.available.i2cBuses} · SPI bus: {pins.used.spiBuses}/{pins.available.spiBuses} (CS pins reserved: {pins.used.spiCsPins})
+            <div className="space-y-3.5">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
+                Pin Budget · Shared I2C/SPI
+              </h3>
+              <div className="space-y-3">
+                <Meter label="Digital Pins (incl. SPI CS)" used={pins.used.digital} max={pins.available.digital} />
+                <Meter label="Analog Pins" used={pins.used.analog} max={pins.available.analog} />
+                <Meter label="PWM Pins" used={pins.used.pwm} max={pins.available.pwm} />
+                <Meter label="UART Ports" used={pins.used.uartPorts} max={pins.available.uartPorts} />
               </div>
+              <p className="text-[11px] font-mono text-base-content/55 pt-1 tabular-nums">
+                I2C bus {pins.used.i2cBuses}/{pins.available.i2cBuses} · SPI bus {pins.used.spiBuses}/{pins.available.spiBuses} ({pins.used.spiCsPins} CS reserved)
+              </p>
             </div>
           )}
 
           {current && (
-            <div className="card bg-base-100 border border-base-300 p-4 space-y-2.5">
-              <h4 className="font-semibold text-sm">Per-Rail Current Draw</h4>
-              <Meter label="5V Rail" used={current.rail5v.drawMa} max={current.rail5v.maxMa} unit=" mA" />
-              <Meter label="3.3V Rail" used={current.rail3v3.drawMa} max={current.rail3v3.maxMa} unit=" mA" />
+            <div className="space-y-3.5">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
+                Per-Rail Current Draw
+              </h3>
+              <div className="space-y-3">
+                <Meter label="5V Rail" used={current.rail5v.drawMa} max={current.rail5v.maxMa} unit=" mA" />
+                <Meter label="3.3V Rail" used={current.rail3v3.drawMa} max={current.rail3v3.maxMa} unit=" mA" />
+              </div>
               {current.externalDrawMa > 0 && (
-                <p className="text-xs text-base-content/70 pt-1">
-                  External supply estimate: <strong>{current.externalDrawMa} mA</strong> (separate power rail + common GND)
+                <p className="text-xs text-base-content/65 pt-1 leading-relaxed">
+                  External supply estimate:{' '}
+                  <strong className="font-mono tabular-nums text-base-content">{current.externalDrawMa} mA</strong>{' '}
+                  (separate rail with common GND)
                 </p>
               )}
             </div>
@@ -101,29 +131,31 @@ export default function CompatibilityReport({ report }) {
         </div>
       )}
 
-      {/* I2C address assignment table */}
+      {/* I2C Address Plan */}
       {i2c?.addressMap?.length > 0 && (
-        <div className="card bg-base-100 border border-base-300 p-4">
-          <h4 className="font-semibold text-sm mb-2">I2C Address Plan</h4>
+        <div className="pt-6 border-t border-base-300 space-y-3">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
+            I2C Address Plan
+          </h3>
           <div className="overflow-x-auto">
-            <table className="table table-xs">
+            <table className="table table-sm">
               <thead>
                 <tr>
                   <th>Device</th>
                   <th>Default</th>
                   <th>Assigned</th>
-                  <th>Options</th>
+                  <th>Available</th>
                 </tr>
               </thead>
               <tbody>
                 {i2c.addressMap.map((row) => (
                   <tr key={row.device}>
-                    <td>{row.device}</td>
-                    <td className="font-mono">{row.defaultAddress}</td>
-                    <td className="font-mono font-semibold">
+                    <td className="font-medium">{row.device}</td>
+                    <td className="font-mono text-xs">{row.defaultAddress}</td>
+                    <td className="font-mono text-xs font-semibold">
                       {row.assignedAddress || <span className="text-error">CONFLICT</span>}
                     </td>
-                    <td className="font-mono text-base-content/70">{row.availableAddresses.join(', ')}</td>
+                    <td className="font-mono text-xs text-base-content/65">{row.availableAddresses.join(', ')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -132,33 +164,35 @@ export default function CompatibilityReport({ report }) {
         </div>
       )}
 
-      {/* Detailed issues */}
+      {/* Detailed Findings */}
       {report.issues?.length > 0 && (
-        <div className="card bg-base-100 border border-base-300 p-4 space-y-2">
-          <h4 className="font-semibold text-sm">Findings ({report.issues.length})</h4>
-          <ul className="space-y-1.5">
+        <div className="pt-6 border-t border-base-300 space-y-3">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
+            Findings ({report.issues.length})
+          </h3>
+          <ul className="space-y-2.5">
             {report.issues.map((issue, idx) => (
-              <li key={idx} className="flex items-start gap-2 text-xs">
+              <li key={idx} className="flex items-start gap-2.5 text-xs leading-relaxed">
                 <CompatibilityBadge status={issue.severity} size="sm" />
-                <span className="pt-0.5">{issue.message}</span>
+                <span className="pt-0.5 text-base-content/80">{issue.message}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      {/* Suggestions */}
+      {/* Recommended Fixes */}
       {report.suggestions?.length > 0 && (
-        <div className="alert alert-info text-xs items-start">
-          <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="font-semibold">Recommended Fixes &amp; Notes</p>
-            <ul className="list-disc ml-4 space-y-0.5">
-              {report.suggestions.map((s, i) => (
-                <li key={i}>{s}</li>
-              ))}
-            </ul>
+        <div className="pt-6 border-t border-base-300 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-medium text-base-content">
+            <Lightbulb className="size-4 text-primary shrink-0" aria-hidden="true" />
+            <span>Recommended Fixes &amp; Notes</span>
           </div>
+          <ul className="list-disc ml-5 space-y-1 text-xs text-base-content/75 leading-relaxed">
+            {report.suggestions.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ul>
         </div>
       )}
 

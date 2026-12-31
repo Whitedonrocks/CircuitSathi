@@ -8,7 +8,6 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { usePreferences } from '../context/PreferencesContext';
 import CompatibilityReport from '../components/kitBuilder/CompatibilityReport';
-import CompatibilityBadge from '../components/common/CompatibilityBadge';
 import KitToCartModal from '../components/kitBuilder/KitToCartModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { getComponentImage } from '../utils/format';
@@ -446,14 +445,9 @@ export default function KitBuilderPage() {
         </div>
 
         {/* Right: Compatibility Engine Output */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold">Step 3: Live Compatibility Analysis</h2>
-            {checking && <span className="loading loading-spinner loading-xs text-primary" />}
-            {!checking && report && <CompatibilityBadge status={report.overallStatus} size="sm" />}
-          </div>
+        <div className="lg:col-span-7 bg-base-100 border border-base-300 p-6 sm:p-8">
           {report ? (
-            <CompatibilityReport report={report} />
+            <CompatibilityReport report={report} checking={checking} />
           ) : (
             <LoadingSpinner label="Evaluating kit compatibility..." />
           )}
