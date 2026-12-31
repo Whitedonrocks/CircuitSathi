@@ -135,7 +135,8 @@ async function seedDemoData() {
       title: 'Raspberry Pi Pico (Headers Soldered)',
       description: 'RP2040 board pre-flashed with MicroPython firmware.',
       condition: 'like_new',
-      listingType: 'rent',
+      listingType: 'both',
+      salePrice: 680,
       dailyRate: 35,
       deposit: 400,
       maxRentalDays: 45,
@@ -312,6 +313,16 @@ async function seedDemoData() {
         doc.photos[0].url !== comp.imageUrl);
     if (needsPhotoSync && defaultPhotos.length > 0) {
       doc.photos = defaultPhotos;
+      await doc.save();
+    }
+    // Keep seeded dual-mode flag & sale price in sync on previously seeded demo listings
+    if (
+      seed.slug === 'raspberry-pi-pico' &&
+      seed.listingType === 'both' &&
+      doc.listingType === 'rent'
+    ) {
+      doc.listingType = 'both';
+      doc.salePrice = seed.salePrice;
       await doc.save();
     }
   }

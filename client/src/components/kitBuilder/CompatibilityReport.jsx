@@ -1,4 +1,4 @@
-import { Lightbulb, Zap, Cpu, Cable, Activity } from 'lucide-react';
+import { Lightbulb, Zap, Cpu, Cable, Activity, Copy, Plus } from 'lucide-react';
 import CompatibilityBadge from '../common/CompatibilityBadge';
 import SafetyDisclaimer from '../common/SafetyDisclaimer';
 
@@ -8,6 +8,25 @@ const RULE_META = {
   pins: { label: 'Pin Budget', Icon: Cpu },
   i2c: { label: 'I2C Addresses', Icon: Cable },
   current: { label: 'Current Draw (5V / 3.3V)', Icon: Activity },
+};
+
+const VERDICT_COPY = {
+  compatible: {
+    heading: 'System Ready',
+    sub: 'Every checked electrical and pin requirement fits cleanly.',
+  },
+  warning: {
+    heading: 'Review Warnings',
+    sub: 'Works with minor precautions — check jumper or power notes below.',
+  },
+  incompatible: {
+    heading: 'Hardware Conflict',
+    sub: 'One or more mismatches can prevent operation or damage pins.',
+  },
+  unverified: {
+    heading: 'Verification Needed',
+    sub: 'Some components are missing datasheet specs — confirm before powering.',
+  },
 };
 
 function Meter({ label, used, max, unit = '' }) {
@@ -41,31 +60,92 @@ function Meter({ label, used, max, unit = '' }) {
   );
 }
 
-export default function CompatibilityReport({ report, checking = false }) {
+export default function CompatibilityReport({
+  report,
+  checking = false,
+  totalParts = 0,
+  onCopyBom,
+  hasLevelShifter = false,
+  onQuickAddLevelShifter,
+}) {
   if (!report) return null;
 
   const pins = report.metrics?.pins;
   const current = report.metrics?.current;
   const i2c = report.metrics?.i2c;
+  const verdict = VERDICT_COPY[report.overallStatus] || VERDICT_COPY.unverified;
+
+  const needsShifterFix =
+    !hasLevelShifter &&
+    onQuickAddLevelShifter &&
+    (report.suggestions || []).some((s) => /level shifter/i.test(s));
+
+  const peakCurrentSummary = (() => {
+    if (!current) return '—';
+    const parts = [];
+    if (current.rail5v?.drawMa > 0) parts.push(`${current.rail5v.drawMa}mA @5V`);
+    if (current.rail3v3?.drawMa > 0) parts.push(`${current.rail3v3.drawMa}mA @3.3V`);
+    return parts.length > 0 ? parts.join(' · ') : '0 mA';
+  })();
 
   return (
     <div className="space-y-8">
-      {/* Single Clean Header + Open Checklist */}
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-base-300">
-          <div>
-            <h2 className="font-display text-lg font-medium">Live Compatibility Analysis</h2>
-            <p className="text-xs text-base-content/60 mt-0.5">
-              Checked automatically as you adjust your board and parts.
-            </p>
+      {/* Verdict Header + Actions */}
+      <div className="space-y-5 pb-6 border-b border-base-300">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-base-content/55">
+              Compatibility Verdict
+            </div>
+            <h2 className="font-display text-2xl font-medium tracking-tight">
+              {verdict.heading}
+            </h2>
+            <p className="text-xs text-base-content/65">{verdict.sub}</p>
           </div>
-          {checking ? (
-            <span className="loading loading-spinner loading-sm text-primary" aria-label="Checking compatibility" />
-          ) : (
-            <CompatibilityBadge status={report.overallStatus} size="lg" />
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {checking ? (
+              <span className="loading loading-spinner loading-sm text-primary" aria-label="Checking compatibility" />
+            ) : (
+              <CompatibilityBadge status={report.overallStatus} size="lg" />
+            )}
+            {onCopyBom && (
+              <button
+                type="button"
+                onClick={onCopyBom}
+                className="btn-arch !py-1.5 !px-3"
+                title="Copy Bill of Materials"
+              >
+                <Copy className="size-3.5" />
+                <span className="hidden sm:inline">Copy BOM</span>
+              </button>
+            )}
+          </div>
         </div>
 
+        {/* 3-Metric Telemetry Bar */}
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-base-300/70">
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-base-content/55">Parts</div>
+            <div className="font-mono text-sm font-medium tabular-nums mt-0.5">{totalParts}</div>
+          </div>
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-base-content/55">Pins (D / A)</div>
+            <div className="font-mono text-sm font-medium tabular-nums mt-0.5">
+              {pins ? `${pins.used.digital}/${pins.available.digital} · ${pins.used.analog}/${pins.available.analog}` : '—'}
+            </div>
+          </div>
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-base-content/55">Rail Draw</div>
+            <div className="font-mono text-sm font-medium tabular-nums mt-0.5 truncate">{peakCurrentSummary}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* 5-Rule Open Diagnostics List */}
+      <div>
+        <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60 mb-1">
+          5-Point Diagnostics
+        </h3>
         <ul className="divide-y divide-base-300/70">
           {(report.checks || []).map((c) => {
             const meta = RULE_META[c.rule] || { label: c.rule, Icon: Cpu };
@@ -181,12 +261,23 @@ export default function CompatibilityReport({ report, checking = false }) {
         </div>
       )}
 
-      {/* Recommended Fixes */}
+      {/* Recommended Fixes + 1-Click Level Shifter Action */}
       {report.suggestions?.length > 0 && (
-        <div className="pt-6 border-t border-base-300 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-base-content">
-            <Lightbulb className="size-4 text-primary shrink-0" aria-hidden="true" />
-            <span>Recommended Fixes &amp; Notes</span>
+        <div className="pt-6 border-t border-base-300 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-medium text-base-content">
+              <Lightbulb className="size-4 text-primary shrink-0" aria-hidden="true" />
+              <span>Recommended Fixes &amp; Notes</span>
+            </div>
+            {needsShifterFix && (
+              <button
+                type="button"
+                onClick={onQuickAddLevelShifter}
+                className="btn-arch-solid !py-1.5 !px-3"
+              >
+                <Plus className="size-3.5" /> Add 4-Ch Logic Level Shifter
+              </button>
+            )}
           </div>
           <ul className="list-disc ml-5 space-y-1 text-xs text-base-content/75 leading-relaxed">
             {report.suggestions.map((s, i) => (

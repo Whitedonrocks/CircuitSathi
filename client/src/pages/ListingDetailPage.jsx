@@ -184,30 +184,55 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Buy / Rent Selector */}
-          <div className="card bg-base-100 border border-base-300 shadow-sm p-4 space-y-4">
-            {listing.listingType === 'both' && (
-              <div role="tablist" className="tabs tabs-boxed">
+          <div className="bg-base-100 border border-base-300 p-5 space-y-4">
+            {listing.listingType === 'both' ? (
+              <div className="grid grid-cols-2 border border-base-300" role="tablist" aria-label="Purchase or rental mode">
                 <button
                   type="button"
                   role="tab"
-                  className={`tab tabular-nums ${mode === 'sale' ? 'tab-active' : ''}`}
+                  aria-selected={mode === 'sale'}
+                  className={`px-3 py-2.5 text-left transition-colors ${
+                    mode === 'sale'
+                      ? 'bg-primary text-primary-content'
+                      : 'bg-base-200/60 text-base-content/75 hover:text-base-content'
+                  }`}
                   onClick={() => setMode('sale')}
                 >
-                  Buy ({formatNpr(listing.salePrice)})
+                  <div className="text-[11px] font-mono uppercase tracking-wider opacity-80">Buy Permanently</div>
+                  <div className="text-sm font-semibold font-mono tabular-nums">{formatNpr(listing.salePrice)}</div>
                 </button>
                 <button
                   type="button"
                   role="tab"
-                  className={`tab tabular-nums ${mode === 'rent' ? 'tab-active' : ''}`}
+                  aria-selected={mode === 'rent'}
+                  className={`px-3 py-2.5 text-left border-l border-base-300 transition-colors ${
+                    mode === 'rent'
+                      ? 'bg-primary text-primary-content'
+                      : 'bg-base-200/60 text-base-content/75 hover:text-base-content'
+                  }`}
                   onClick={() => setMode('rent')}
                 >
-                  Rent ({formatNpr(listing.dailyRate)}/day)
+                  <div className="text-[11px] font-mono uppercase tracking-wider opacity-80">Rent by Day</div>
+                  <div className="text-sm font-semibold font-mono tabular-nums">{formatNpr(listing.dailyRate)}/day</div>
                 </button>
+              </div>
+            ) : (
+              <div className="text-[11px] font-mono uppercase tracking-wider text-base-content/60">
+                {listing.listingType === 'sale'
+                  ? 'Available to buy permanently'
+                  : 'Rent-only listing — refundable deposit applies'}
               </div>
             )}
 
             {mode === 'sale' ? (
-              <div className="text-2xl font-bold text-primary tabular-nums">{formatNpr(listing.salePrice)}</div>
+              <div className="space-y-1">
+                <div className="text-2xl font-display font-semibold text-base-content tabular-nums">
+                  {formatNpr(listing.salePrice)}
+                </div>
+                <p className="text-xs text-base-content/60">
+                  One-time purchase · protected in simulated escrow until receipt confirmation.
+                </p>
+              </div>
             ) : (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-baseline gap-3 tabular-nums">

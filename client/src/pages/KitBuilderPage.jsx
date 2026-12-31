@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Save, ShoppingCart, FolderOpen, Cpu, Check } from 'lucide-react';
+import {
+  Plus,
+  Minus,
+  Trash2,
+  Save,
+  ShoppingCart,
+  FolderOpen,
+  Check,
+  RotateCcw,
+  ArrowRight,
+  Search,
+} from 'lucide-react';
 import { componentsApi, kitsApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -15,8 +26,45 @@ import { usePageTitle } from '../hooks/usePageTitle';
 
 const PART_CATEGORIES = ['All', 'Sensor', 'Display', 'Actuator', 'Communication', 'Accessory'];
 
+const DEMO_PRESETS = [
+  {
+    id: 'weather-uno',
+    label: 'Weather Station (Uno)',
+    boardSlug: 'arduino-uno-r3',
+    parts: [
+      { slug: 'dht22-am2302', quantity: 1 },
+      { slug: 'ssd1306-oled-i2c', quantity: 1 },
+      { slug: 'mb102-breadboard-830', quantity: 1 },
+    ],
+  },
+  {
+    id: 'voltage-esp32',
+    label: '5V/3.3V Voltage Catch',
+    boardSlug: 'esp32-devkit-v1',
+    parts: [
+      { slug: 'hc-sr04-ultrasonic', quantity: 1 },
+      { slug: 'bmp280-pressure', quantity: 1 },
+    ],
+  },
+  {
+    id: 'i2c-collision',
+    label: 'I2C Address Collision',
+    boardSlug: 'esp32-devkit-v1',
+    parts: [{ slug: 'bmp280-pressure', quantity: 2 }],
+  },
+  {
+    id: 'current-overload',
+    label: '5V Current Overload',
+    boardSlug: 'arduino-uno-r3',
+    parts: [{ slug: 'sg90-micro-servo', quantity: 2 }],
+  },
+];
+
 export default function KitBuilderPage() {
-  usePageTitle('Project Kit Builder & Compatibility Checker', 'Pick a microcontroller board, add sensors and modules, and automatically verify voltage, pins, I2C addresses, and current.');
+  usePageTitle(
+    'Project Kit Studio & Compatibility Checker',
+    'Pick a microcontroller board, assemble sensors and modules, and automatically verify voltage, pins, I2C addresses, and current draw.'
+  );
   const { user } = useAuth();
   const { refreshCart } = useCart();
   const { showToast } = useToast();
@@ -89,6 +137,7 @@ export default function KitBuilderPage() {
   }, [boardId, selectedParts]);
 
   const addPart = (comp) => {
+    if (!comp) return;
     setSelectedParts((prev) => {
       const existing = prev.find((i) => i.componentId === comp._id);
       if (existing) {
@@ -108,6 +157,22 @@ export default function KitBuilderPage() {
     setSelectedParts((prev) =>
       prev.map((i) => (i.componentId === compId ? { ...i, quantity: Math.min(20, qty) } : i))
     );
+  };
+
+  const applyPreset = (preset) => {
+    const board = boards.find((b) => b.slug === preset.boardSlug);
+    if (!board) return;
+    const mapped = preset.parts
+      .map((entry) => {
+        const comp = parts.find((p) => p.slug === entry.slug);
+        return comp ? { componentId: comp._id, quantity: entry.quantity } : null;
+      })
+      .filter(Boolean);
+    setKitId(null);
+    setKitTitle(preset.label);
+    setBoardId(board._id);
+    setSelectedParts(mapped);
+    showToast(`Loaded preset: ${preset.label}`, 'info');
   };
 
   const saveKit = async () => {
@@ -198,9 +263,38 @@ export default function KitBuilderPage() {
     }
   };
 
+  const handleCopyBom = async () => {
+    const board = boards.find((b) => b._id === boardId);
+    const lines = [
+      `CircuitSathi Kit: ${kitTitle.trim() || 'Untitled Project'}`,
+      `Main Board: ${board?.name || '—'}`,
+      `Compatibility Status: ${report?.overallStatus?.toUpperCase() || '—'}`,
+      '',
+      'Bill of Materials:',
+      ...(selectedParts.length > 0
+        ? selectedParts.map((item) => {
+            const p = parts.find((c) => c._id === item.componentId);
+            return `- ${p?.name || 'Component'} ×${item.quantity}`;
+          })
+        : ['- (No parts added yet)']),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      showToast('BOM copied to clipboard.', 'success');
+    } catch {
+      showToast('Could not access clipboard.', 'warning');
+    }
+  };
+
   if (loading) return <LoadingSpinner label="Loading datasheet-verified components..." />;
 
   const partMap = new Map(parts.map((p) => [p._id, p]));
+  const qtyByPartId = new Map(selectedParts.map((i) => [i.componentId, i.quantity]));
+  const selectedBoard = boards.find((b) => b._id === boardId);
+  const totalPartCount = selectedParts.reduce((sum, i) => sum + i.quantity, 0);
+  const levelShifter = parts.find((p) => p.slug === 'logic-level-shifter-4ch');
+  const hasLevelShifter = Boolean(levelShifter && qtyByPartId.has(levelShifter._id));
+
   const filteredParts = parts.filter((p) => {
     const matchCat = partCategory === 'All' || p.category === partCategory;
     const matchQuery =
@@ -210,45 +304,72 @@ export default function KitBuilderPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Cpu className="size-6 text-primary" /> Project Kit Builder
-          </h1>
-          <p className="text-sm text-base-content/70">
-            Step-by-step automated voltage, interface, pin budget, I2C address &amp; current checker.
-          </p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+      {/* Studio Header */}
+      <div className="border-b border-base-300 pb-6 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">
+              / Kit Studio
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight">
+              Project Kit Builder
+            </h1>
+            <p className="text-sm text-base-content/65 max-w-xl text-pretty">
+              Assemble your microcontroller and parts, verify voltage, pins, I2C addresses, and current limits live, then add the kit to your cart with buy or rent options per item.
+            </p>
+          </div>
+          <div className="font-mono text-xs text-base-content/55 flex items-center gap-3">
+            <span className="text-base-content">01 Board</span>
+            <span>→</span>
+            <span className={selectedParts.length > 0 ? 'text-base-content' : ''}>02 Parts</span>
+            <span>→</span>
+            <span className={report ? 'text-base-content' : ''}>03 Verify</span>
+            <span>→</span>
+            <span>04 Cart</span>
+          </div>
         </div>
 
-        <ul className="steps steps-horizontal text-xs">
-          <li className="step step-primary">1. Board</li>
-          <li className={`step ${selectedParts.length > 0 ? 'step-primary' : ''}`}>2. Parts</li>
-          <li className={`step ${report ? 'step-primary' : ''}`}>3. Check</li>
-          <li className="step">4. Cart</li>
-        </ul>
+        {/* One-Click Demo Presets */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/55 mr-1">
+            Try Preset:
+          </span>
+          {DEMO_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPreset(preset)}
+              className="btn btn-xs btn-outline border-base-300 hover:border-primary font-normal"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Saved Kits bar */}
+      {/* Saved Kits Strip */}
       {user && savedKits.length > 0 && (
-        <div className="bg-base-200 border border-base-300 rounded-box p-3 space-y-2">
-          <div className="text-xs font-semibold flex items-center gap-1.5">
-            <FolderOpen className="size-4" /> Your Saved Kits
+        <div className="border border-base-300 bg-base-200/50 px-4 py-3 flex flex-wrap items-center gap-3">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-base-content/65 flex items-center gap-1.5">
+            <FolderOpen className="size-3.5" /> Saved Kits
           </div>
           <div className="flex flex-wrap gap-2">
             {savedKits.map((k) => (
-              <div key={k._id} className="join">
+              <div key={k._id} className="inline-flex items-center border border-base-300 bg-base-100">
                 <button
                   type="button"
                   onClick={() => loadKit(k)}
-                  className={`btn btn-xs join-item ${kitId === k._id ? 'btn-primary' : 'btn-outline border-base-300'}`}
+                  className={`px-2.5 py-1 text-xs transition-colors ${
+                    kitId === k._id ? 'bg-primary text-primary-content font-medium' : 'hover:bg-base-200'
+                  }`}
                 >
                   {k.title}
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteSavedKit(k._id)}
-                  className="btn btn-xs join-item btn-ghost text-error"
+                  className="px-1.5 py-1 text-base-content/45 hover:text-error border-l border-base-300"
                   aria-label={`Delete ${k.title}`}
                 >
                   <Trash2 className="size-3" />
@@ -259,9 +380,11 @@ export default function KitBuilderPage() {
         </div>
       )}
 
-      {/* Step 1: Visual Board Cards */}
-      <div className="space-y-2.5">
-        <h2 className="text-sm font-bold">Step 1: Choose Main Microcontroller Board</h2>
+      {/* Step 1: Board Deck */}
+      <section className="space-y-3">
+        <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-base-content/60">
+          Step 01 · Choose Main Microcontroller Board
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {boards.map((b) => {
             const active = boardId === b._id;
@@ -271,134 +394,192 @@ export default function KitBuilderPage() {
                 key={b._id}
                 type="button"
                 onClick={() => setBoardId(b._id)}
-                className={`text-left rounded-box border overflow-hidden transition-colors flex flex-col ${
+                className={`group text-left border transition-colors flex flex-col overflow-hidden bg-base-100 ${
                   active
-                    ? 'border-primary bg-primary/10 shadow-sm'
-                    : 'border-base-300 bg-base-100 hover:border-primary/60'
+                    ? 'border-primary border-t-2'
+                    : 'border-base-300 hover:border-base-content/45'
                 }`}
               >
                 {img && (
-                  <div className="h-24 w-full bg-base-200 overflow-hidden">
-                    <img src={img} alt={b.name} className="w-full h-full object-cover" loading="lazy" />
+                  <div className="h-24 w-full bg-base-200 overflow-hidden border-b border-base-300/70">
+                    <img
+                      src={img}
+                      alt={b.name}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+                      loading="lazy"
+                    />
                   </div>
                 )}
-                <div className="p-2.5 space-y-1.5">
+                <div className="p-3 space-y-1.5">
                   <div className="flex items-start justify-between gap-1">
-                    <span className="font-bold text-xs leading-snug">{b.name}</span>
-                    {active && <Check className="size-4 text-primary shrink-0" />}
+                    <span className="font-display font-medium text-xs leading-snug">{b.name}</span>
+                    {active && <Check className="size-3.5 text-primary shrink-0 mt-0.5" />}
                   </div>
-                  <div className="flex flex-wrap gap-1 tabular-nums">
-                    <span className={`badge badge-xs ${b.specs?.logicVoltage === 5 ? 'badge-warning' : 'badge-info'}`}>
-                      {b.specs?.logicVoltage}V logic
+                  <div className="flex flex-wrap gap-1 font-mono text-[10px] tabular-nums">
+                    <span className="px-1.5 py-0.5 bg-base-200 text-base-content/80">
+                      {b.specs?.logicVoltage}V
                     </span>
-                    <span className="badge badge-ghost badge-xs">
+                    <span className="px-1.5 py-0.5 bg-base-200 text-base-content/65">
                       {b.boardSpecs?.digitalPins}D / {b.boardSpecs?.analogPins}A
                     </span>
                   </div>
-                  <div className="text-[11px] text-base-content/65 tabular-nums">
-                    5V: {b.boardSpecs?.maxCurrent5vMa}mA · 3.3V: {b.boardSpecs?.maxCurrent3v3Ma}mA
+                  <div className="text-[10px] font-mono text-base-content/55 tabular-nums">
+                    5V {b.boardSpecs?.maxCurrent5vMa}mA · 3.3V {b.boardSpecs?.maxCurrent3v3Ma}mA
                   </div>
                 </div>
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Parts Picker & Selected Kit */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="card bg-base-100 border border-base-300 shadow-sm p-4 space-y-3">
+      {/* Step 2 + Step 3 Workbench */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left: BOM + Library */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* Bill of Materials */}
+          <div className="border border-base-300 bg-base-100 p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2 border-b border-base-300 pb-3">
+              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
+                Bill of Materials ({totalPartCount})
+              </div>
+              {selectedParts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedParts([]);
+                    setKitId(null);
+                    setKitTitle('');
+                  }}
+                  className="text-xs text-base-content/55 hover:text-error inline-flex items-center gap-1"
+                >
+                  <RotateCcw className="size-3" /> Clear
+                </button>
+              )}
+            </div>
+
             <label className="block space-y-1">
-              <span className="text-sm font-semibold">Kit Name</span>
+              <span className="text-xs font-medium text-base-content/75">Project Name</span>
               <input
                 type="text"
-                className="input input-sm input-bordered w-full"
+                className="input input-sm input-bordered w-full bg-base-200/50"
                 placeholder="e.g. Smart Greenhouse Monitor"
                 value={kitTitle}
                 onChange={(e) => setKitTitle(e.target.value)}
               />
             </label>
 
-            <div className="space-y-2 pt-2 border-t border-base-200">
-              <div className="text-sm font-semibold tabular-nums">Selected Parts ({selectedParts.length})</div>
-              {selectedParts.length === 0 ? (
-                <p className="text-xs text-base-content/60">Click &quot;Add&quot; on components below to assemble your kit.</p>
-              ) : (
-                <ul className="space-y-1.5">
-                  {selectedParts.map((item) => {
-                    const comp = partMap.get(item.componentId);
-                    const img = getComponentImage(comp);
-                    return (
-                      <li key={item.componentId} className="flex items-center justify-between gap-2 bg-base-200 rounded-lg px-2 py-1.5 text-xs">
-                        <div className="flex items-center gap-2 min-w-0">
-                          {img && (
-                            <img src={img} alt="" className="size-8 rounded object-cover border border-base-300 shrink-0" />
-                          )}
-                          <span className="truncate font-medium">{comp?.name || 'Component'}</span>
+            {selectedBoard && (
+              <div className="text-xs flex items-center justify-between px-3 py-2 bg-base-200/70 border border-base-300/80">
+                <span className="font-medium truncate">{selectedBoard.name}</span>
+                <span className="font-mono text-[10px] uppercase text-base-content/60 shrink-0">Main Board</span>
+              </div>
+            )}
+
+            {selectedParts.length === 0 ? (
+              <p className="text-xs text-base-content/55 py-2">
+                Add components from the library below — or click a preset above to see live checks immediately.
+              </p>
+            ) : (
+              <ul className="divide-y divide-base-300/70">
+                {selectedParts.map((item) => {
+                  const comp = partMap.get(item.componentId);
+                  const img = getComponentImage(comp);
+                  return (
+                    <li key={item.componentId} className="py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {img && (
+                          <img src={img} alt="" className="size-9 object-cover border border-base-300 shrink-0" />
+                        )}
+                        <div className="min-w-0">
+                          <div className="font-medium truncate">{comp?.name || 'Component'}</div>
+                          <div className="font-mono text-[10px] text-base-content/55">
+                            {comp?.specs?.logicVoltage != null ? `${comp.specs.logicVoltage}V · ` : ''}
+                            {comp?.category}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <input
-                            type="number"
-                            min={1}
-                            max={20}
-                            className="input input-xs input-bordered w-14 text-center tabular-nums"
-                            value={item.quantity}
-                            onChange={(e) => updateQty(item.componentId, Number(e.target.value))}
-                            aria-label={`Quantity for ${comp?.name || 'component'}`}
-                          />
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <div className="inline-flex items-center border border-base-300">
                           <button
                             type="button"
-                            className="btn btn-xs btn-ghost text-error"
-                            onClick={() => updateQty(item.componentId, 0)}
-                            aria-label="Remove part"
+                            onClick={() => updateQty(item.componentId, item.quantity - 1)}
+                            className="px-1.5 py-1 hover:bg-base-200"
+                            aria-label={`Decrease quantity for ${comp?.name || 'part'}`}
                           >
-                            <Trash2 className="size-3.5" />
+                            <Minus className="size-3" />
+                          </button>
+                          <span className="px-2 font-mono tabular-nums">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateQty(item.componentId, item.quantity + 1)}
+                            className="px-1.5 py-1 hover:bg-base-200"
+                            aria-label={`Increase quantity for ${comp?.name || 'part'}`}
+                          >
+                            <Plus className="size-3" />
                           </button>
                         </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
+                        <button
+                          type="button"
+                          className="p-1 text-base-content/45 hover:text-error"
+                          onClick={() => updateQty(item.componentId, 0)}
+                          aria-label="Remove part"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
 
-            <div className="flex flex-wrap gap-2 pt-2">
-              <button type="button" className="btn btn-sm btn-outline flex-1 gap-1.5" onClick={saveKit} disabled={saving}>
-                <Save className="size-4" /> {saving ? 'Saving...' : kitId ? 'Update Kit' : 'Save Kit'}
+            <div className="grid grid-cols-2 gap-2.5 pt-2">
+              <button type="button" className="btn-arch justify-center" onClick={saveKit} disabled={saving}>
+                <Save className="size-3.5" /> {saving ? 'Saving...' : kitId ? 'Update' : 'Save Kit'}
               </button>
               <button
                 type="button"
-                className="btn btn-sm btn-primary flex-1 gap-1.5"
+                className="btn-arch-solid justify-center"
                 onClick={handleResolveToCart}
                 disabled={saving}
               >
-                <ShoppingCart className="size-4" /> Add Kit to Cart
+                <ShoppingCart className="size-3.5" />
+                <span>Add to Cart</span>
+                <ArrowRight className="size-3" />
               </button>
             </div>
           </div>
 
-          <div className="card bg-base-100 border border-base-300 shadow-sm p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">Step 2: Add Components</h2>
-              <input
-                type="search"
-                className="input input-xs input-bordered w-40"
-                placeholder="Search parts..."
-                value={partSearch}
-                onChange={(e) => setPartSearch(e.target.value)}
-                aria-label="Search parts"
-              />
+          {/* Step 2: Component Library */}
+          <div className="border border-base-300 bg-base-100 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-base-content/60">
+                Step 02 · Component Library
+              </h2>
+              <label className="input input-xs input-bordered flex items-center gap-1.5 w-40 bg-base-200/50">
+                <Search className="size-3 text-base-content/50 shrink-0" />
+                <input
+                  type="search"
+                  className="grow bg-transparent outline-none"
+                  placeholder="Filter parts..."
+                  value={partSearch}
+                  onChange={(e) => setPartSearch(e.target.value)}
+                  aria-label="Search parts"
+                />
+              </label>
             </div>
 
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1 border-b border-base-300 pb-3">
               {PART_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setPartCategory(cat)}
-                  className={`btn btn-xs rounded-full ${
-                    partCategory === cat ? 'btn-primary' : 'btn-ghost'
+                  className={`px-2 py-1 text-[11px] transition-colors ${
+                    partCategory === cat
+                      ? 'bg-primary text-primary-content font-medium'
+                      : 'text-base-content/65 hover:text-base-content hover:bg-base-200'
                   }`}
                 >
                   {cat}
@@ -406,36 +587,42 @@ export default function KitBuilderPage() {
               ))}
             </div>
 
-            <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
+            <div className="divide-y divide-base-300/60 max-h-[420px] overflow-y-auto pr-1">
               {filteredParts.map((p) => {
                 const img = getComponentImage(p);
+                const qtyInKit = qtyByPartId.get(p._id) || 0;
                 return (
-                  <div key={p._id} className="flex items-center justify-between gap-2 border border-base-200 hover:border-base-300 rounded-lg p-2">
+                  <div key={p._id} className="py-2.5 flex items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       {img && (
                         <img
                           src={img}
                           alt={p.name}
-                          className="size-11 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                          className="size-11 object-cover border border-base-300 bg-base-200 shrink-0"
                           loading="lazy"
                         />
                       )}
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold truncate">{p.name}</div>
-                        <div className="text-[11px] text-base-content/65 font-mono">
-                          {p.category}
-                          {p.specs?.logicVoltage != null ? ` · ${p.specs.logicVoltage}V` : ''}
+                        <div className="text-xs font-medium truncate">{p.name}</div>
+                        <div className="text-[10px] text-base-content/55 font-mono tabular-nums">
+                          {p.specs?.logicVoltage != null ? `${p.specs.logicVoltage}V` : 'Passive'}
                           {p.specs?.interfaces?.length ? ` · ${p.specs.interfaces.join('/').toUpperCase()}` : ''}
                           {p.specs?.defaultI2cAddress ? ` · ${p.specs.defaultI2cAddress}` : ''}
+                          {p.specs?.currentDrawMa ? ` · ${p.specs.currentDrawMa}mA` : ''}
                         </div>
                       </div>
                     </div>
                     <button
                       type="button"
-                      className="btn btn-xs btn-outline btn-primary shrink-0 gap-1"
+                      className={`shrink-0 px-2.5 py-1 text-xs border inline-flex items-center gap-1 transition-colors ${
+                        qtyInKit > 0
+                          ? 'border-primary bg-primary/10 text-primary font-medium'
+                          : 'border-base-300 hover:border-primary hover:text-primary'
+                      }`}
                       onClick={() => addPart(p)}
                     >
-                      <Plus className="size-3" /> Add
+                      <Plus className="size-3" />
+                      <span>{qtyInKit > 0 ? `×${qtyInKit}` : 'Add'}</span>
                     </button>
                   </div>
                 );
@@ -444,10 +631,17 @@ export default function KitBuilderPage() {
           </div>
         </div>
 
-        {/* Right: Compatibility Engine Output */}
-        <div className="lg:col-span-7 bg-base-100 border border-base-300 p-6 sm:p-8">
+        {/* Right: Sticky Live Compatibility Analysis */}
+        <div className="lg:col-span-7 lg:sticky lg:top-20 bg-base-100 border border-base-300 p-6 sm:p-8">
           {report ? (
-            <CompatibilityReport report={report} checking={checking} />
+            <CompatibilityReport
+              report={report}
+              checking={checking}
+              totalParts={totalPartCount}
+              onCopyBom={handleCopyBom}
+              hasLevelShifter={hasLevelShifter}
+              onQuickAddLevelShifter={() => addPart(levelShifter)}
+            />
           ) : (
             <LoadingSpinner label="Evaluating kit compatibility..." />
           )}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -26,6 +26,17 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    if (searchOpen) {
+      const timer = window.setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 120);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [searchOpen]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -90,44 +101,64 @@ export default function Navbar() {
 
         {/* Right: Minimal Tools + Auth */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {searchOpen ? (
-            <form
-              onSubmit={handleSearch}
-              className="flex items-center gap-2 w-44 sm:w-60 rounded-full border border-base-300 bg-base-200/80 px-3 py-1 focus-within:border-primary transition-all duration-200"
-            >
-              <Search className="size-3.5 text-base-content/55 shrink-0" aria-hidden="true" />
-              <input
-                autoFocus
-                type="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setSearchOpen(false);
-                }}
-                placeholder="Search parts..."
-                className="w-full min-w-0 bg-transparent outline-none text-xs placeholder:text-base-content/50"
-                aria-label="Search components"
-              />
-              <button
-                type="button"
-                onClick={() => setSearchOpen(false)}
-                className="text-base-content/55 hover:text-base-content shrink-0"
-                aria-label="Close search"
-              >
-                <X className="size-3.5" />
-              </button>
-            </form>
-          ) : (
+          <form
+            onSubmit={handleSearch}
+            className={`relative flex items-center rounded-full border h-9 overflow-hidden transition-[width,background-color,border-color,padding] duration-300 ease-out focus-within:border-primary ${
+              searchOpen
+                ? 'w-44 sm:w-64 px-3 gap-2 border-base-300 bg-base-200/90'
+                : 'w-9 px-0 border-transparent bg-transparent hover:bg-base-200/70'
+            }`}
+          >
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
-              className="btn btn-ghost btn-sm btn-square rounded-full"
-              aria-label="Open search"
+              onClick={() => {
+                if (searchOpen && searchTerm.trim()) {
+                  handleSearch({ preventDefault: () => {} });
+                } else {
+                  setSearchOpen(true);
+                }
+              }}
+              className={`flex items-center justify-center shrink-0 text-base-content/75 hover:text-base-content transition-colors ${
+                searchOpen ? 'size-4' : 'w-9 h-9'
+              }`}
+              aria-label={searchOpen ? 'Submit search' : 'Open search'}
               title="Search catalog"
             >
               <Search className="size-4" />
             </button>
-          )}
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setSearchOpen(false);
+                  setSearchTerm('');
+                }
+              }}
+              tabIndex={searchOpen ? 0 : -1}
+              placeholder="Search parts..."
+              className={`min-w-0 bg-transparent outline-none text-xs placeholder:text-base-content/50 transition-opacity duration-200 ${
+                searchOpen ? 'w-full opacity-100 delay-75' : 'w-0 opacity-0 pointer-events-none'
+              }`}
+              aria-label="Search components"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setSearchOpen(false);
+                setSearchTerm('');
+              }}
+              tabIndex={searchOpen ? 0 : -1}
+              className={`text-base-content/55 hover:text-base-content shrink-0 transition-opacity duration-200 ${
+                searchOpen ? 'opacity-100' : 'opacity-0 pointer-events-none w-0 overflow-hidden'
+              }`}
+              aria-label="Close search"
+            >
+              <X className="size-3.5" />
+            </button>
+          </form>
 
           <button
             type="button"
