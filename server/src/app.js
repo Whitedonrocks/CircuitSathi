@@ -1,7 +1,9 @@
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
 const env = require('./config/env');
@@ -12,6 +14,20 @@ const apiRoutes = require('./routes/apiRoutes');
 const sitemapRoutes = require('./routes/sitemapRoutes');
 
 const app = express();
+
+// Trust upstream reverse proxy (Render, Railway, Nginx) for accurate rate-limit IPs & secure cookies
+app.set('trust proxy', 1);
+
+// Attach request correlation ID for traceability
+app.use((req, res, next) => {
+  const incomingId = req.headers['x-request-id'];
+  req.id = typeof incomingId === 'string' && incomingId.length <= 128 ? incomingId : crypto.randomUUID();
+  res.setHeader('X-Request-Id', req.id);
+  next();
+});
+
+// Gzip/Brotli HTTP compression
+app.use(compression());
 
 // Security headers (XSS/clickjacking/MIME sniffing mitigation)
 app.use(
@@ -33,7 +49,7 @@ app.use(
 );
 
 if (!env.isTest) {
-  app.use(morgan('dev'));
+  app.use(morgan(env.isProd ? 'combined' : 'dev'));
 }
 
 app.use(express.json({ limit: '1mb' }));

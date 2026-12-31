@@ -4,6 +4,7 @@ import { adminApi, componentsApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import AnimatedTabs from '../components/common/AnimatedTabs';
 import { formatDate, formatNpr, getComponentImage, getListingImage, statusBadgeMeta } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -128,31 +129,27 @@ export default function AdminDashboardPage() {
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 border-b border-base-300 pb-2">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`btn btn-sm ${tab === t.id ? 'btn-primary' : 'btn-ghost'}`}
-          >
-            {t.label}
-            {t.id === 'moderation' && pendingListings.length > 0 && (
-              <span className="badge badge-warning badge-xs ml-1">{pendingListings.length}</span>
-            )}
-            {t.id === 'disputes' && disputes.filter((d) => d.status !== 'resolved').length > 0 && (
-              <span className="badge badge-error badge-xs ml-1">
-                {disputes.filter((d) => d.status !== 'resolved').length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      <AnimatedTabs
+        variant="underline"
+        ariaLabel="Admin console sections"
+        activeId={tab}
+        onChange={setTab}
+        tabs={TABS.map((t) => ({
+          ...t,
+          badge:
+            t.id === 'moderation'
+              ? pendingListings.length
+              : t.id === 'disputes'
+                ? disputes.filter((d) => d.status !== 'resolved').length
+                : 0,
+          badgeTone: t.id === 'disputes' ? 'error' : 'warning',
+        }))}
+      />
 
       {loading ? (
         <LoadingSpinner label="Loading admin console..." />
       ) : (
-        <>
+        <div key={tab} className="animate-page-enter">
           {tab === 'overview' && reports && (
             <div className="space-y-6">
               <div className="stats stats-vertical md:stats-horizontal border border-base-300 w-full bg-base-100">
@@ -606,7 +603,7 @@ export default function AdminDashboardPage() {
               </table>
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

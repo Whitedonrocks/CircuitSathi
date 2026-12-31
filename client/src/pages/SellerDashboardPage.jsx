@@ -6,6 +6,7 @@ import { getErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import ImageUploader from '../components/common/ImageUploader';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import AnimatedTabs from '../components/common/AnimatedTabs';
 import { formatNpr, getListingImage, statusBadgeMeta } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -155,28 +156,25 @@ export default function SellerDashboardPage() {
           <h1 className="text-2xl font-bold">Seller Dashboard</h1>
           <p className="text-sm text-base-content/70">Manage your sale/rental listings and request missing components.</p>
         </div>
-        <div role="tablist" className="tabs tabs-boxed">
-          <button type="button" role="tab" className={`tab ${tab === 'listings' ? 'tab-active' : ''}`} onClick={() => setTab('listings')}>
-            My Listings ({listings.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className={`tab ${tab === 'create' ? 'tab-active' : ''}`}
-            onClick={() => {
+        <AnimatedTabs
+          ariaLabel="Seller dashboard tabs"
+          activeId={tab}
+          onChange={(nextId) => {
+            if (nextId === 'create' && tab !== 'create') {
               setEditingId(null);
               setForm({ ...EMPTY_FORM, componentId: components[0]?._id || '' });
-              setTab('create');
-            }}
-          >
-            {editingId ? 'Edit Listing' : 'Create Listing'}
-          </button>
-          <button type="button" role="tab" className={`tab ${tab === 'request' ? 'tab-active' : ''}`} onClick={() => setTab('request')}>
-            Request Component
-          </button>
-        </div>
+            }
+            setTab(nextId);
+          }}
+          tabs={[
+            { id: 'listings', label: 'My Listings', badge: listings.length },
+            { id: 'create', label: editingId ? 'Edit Listing' : 'Create Listing' },
+            { id: 'request', label: 'Request Component' },
+          ]}
+        />
       </div>
 
+      <div key={tab} className="animate-page-enter">
       {tab === 'listings' && (
         <div className="space-y-3">
           {listings.length === 0 ? (
@@ -488,6 +486,7 @@ export default function SellerDashboardPage() {
           </button>
         </form>
       )}
+      </div>
     </div>
   );
 }

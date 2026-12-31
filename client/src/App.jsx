@@ -7,6 +7,8 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import PreferencesModal from './components/common/PreferencesModal';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import ScrollToTop from './components/common/ScrollToTop';
 
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
@@ -110,23 +112,26 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <PreferencesProvider>
-        <ToastProvider>
-          <AuthProvider>
-            <CartProvider>
-              <div className="min-h-dvh flex flex-col bg-base-100 text-base-content">
-                <Navbar />
-                <main className="flex-1">
-                  <AppRoutes />
-                </main>
-                <Footer />
-                <PreferencesModal />
-              </div>
-            </CartProvider>
-          </AuthProvider>
-        </ToastProvider>
-      </PreferencesProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ScrollToTop />
+        <PreferencesProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <CartProvider>
+                <div className="min-h-dvh flex flex-col bg-base-100 text-base-content">
+                  <Navbar />
+                  <main className="flex-1">
+                    <AppRoutes />
+                  </main>
+                  <Footer />
+                  <PreferencesModal />
+                </div>
+              </CartProvider>
+            </AuthProvider>
+          </ToastProvider>
+        </PreferencesProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }

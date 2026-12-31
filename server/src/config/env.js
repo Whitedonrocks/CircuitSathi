@@ -51,4 +51,22 @@ const env = {
   uploadsDir: path.resolve(__dirname, '../../uploads'),
 };
 
+function validateProdEnv() {
+  if (!env.isProd) return;
+  const errors = [];
+  if (!process.env.JWT_ACCESS_SECRET || process.env.JWT_ACCESS_SECRET.length < 32 || process.env.JWT_ACCESS_SECRET.startsWith('dev_')) {
+    errors.push('JWT_ACCESS_SECRET must be a strong secret of at least 32 characters in production.');
+  }
+  if (!process.env.JWT_REFRESH_SECRET || process.env.JWT_REFRESH_SECRET.length < 32 || process.env.JWT_REFRESH_SECRET.startsWith('dev_')) {
+    errors.push('JWT_REFRESH_SECRET must be a strong secret of at least 32 characters in production.');
+  }
+  if (!process.env.MONGO_URI || /127\.0\.0\.1|localhost/i.test(process.env.MONGO_URI)) {
+    errors.push('MONGO_URI must point to a managed production MongoDB cluster (e.g. MongoDB Atlas).');
+  }
+  if (errors.length > 0) {
+    throw new Error(`Invalid production environment:\n- ${errors.join('\n- ')}`);
+  }
+}
+
+env.validateProdEnv = validateProdEnv;
 module.exports = env;

@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const ctrl = require('../controllers/apiController');
 const { authenticate, optionalAuth, requireAdmin } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
@@ -7,12 +8,16 @@ const v = require('../validators');
 
 const router = express.Router();
 
-// Health check
+// Health check (checks live MongoDB connectivity for Render/Railway/uptime monitors)
 router.get('/health', (_req, res) => {
-  res.json({
-    success: true,
+  const dbReady = mongoose.connection.readyState === 1;
+  const dbStateMap = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
+  res.status(dbReady ? 200 : 503).json({
+    success: dbReady,
     service: 'CircuitSathi API',
     version: '1.1.0',
+    db: dbStateMap[mongoose.connection.readyState] || 'unknown',
+    uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });
 });

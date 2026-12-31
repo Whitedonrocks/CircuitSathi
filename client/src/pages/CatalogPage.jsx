@@ -5,6 +5,7 @@ import { listingsApi } from '../api';
 import ListingCard from '../components/catalog/ListingCard';
 import FilterPanel from '../components/catalog/FilterPanel';
 import EmptyState from '../components/common/EmptyState';
+import AnimatedTabs from '../components/common/AnimatedTabs';
 import { usePreferences } from '../context/PreferencesContext';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -165,6 +166,40 @@ export default function CatalogPage() {
           </button>
         </div>
       </div>
+
+      {/* Quick-filter tabs so users see individual Buy/Rent parts immediately */}
+      <AnimatedTabs
+        variant="underline"
+        ariaLabel="Quick catalog filters"
+        activeId={
+          filters.category
+            ? `cat:${filters.category}`
+            : filters.type === 'sale'
+              ? 'type:sale'
+              : filters.type === 'rent'
+                ? 'type:rent'
+                : 'all'
+        }
+        onChange={(id) => {
+          if (id === 'all') setFilters({ ...filters, category: '', type: '', page: 1 });
+          else if (id === 'type:sale') setFilters({ ...filters, category: '', type: 'sale', page: 1 });
+          else if (id === 'type:rent') setFilters({ ...filters, category: '', type: 'rent', page: 1 });
+          else if (id.startsWith('cat:')) {
+            setFilters({ ...filters, category: id.slice(4), type: '', page: 1 });
+          }
+        }}
+        tabs={[
+          { id: 'all', label: 'All Parts' },
+          { id: 'type:sale', label: 'Buy' },
+          { id: 'type:rent', label: 'Rent' },
+          { id: 'cat:Microcontroller Board', label: 'Boards' },
+          { id: 'cat:Sensor', label: 'Sensors' },
+          { id: 'cat:Display', label: 'Displays' },
+          { id: 'cat:Actuator', label: 'Actuators' },
+          { id: 'cat:Communication', label: 'Communication' },
+          { id: 'cat:Accessory', label: 'Accessories' },
+        ]}
+      />
 
       {/* Active filter chips */}
       {activeChips.length > 0 && (

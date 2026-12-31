@@ -21,6 +21,7 @@ import { usePreferences } from '../context/PreferencesContext';
 import CompatibilityReport from '../components/kitBuilder/CompatibilityReport';
 import KitToCartModal from '../components/kitBuilder/KitToCartModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import AnimatedTabs from '../components/common/AnimatedTabs';
 import { getComponentImage } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -570,24 +571,15 @@ export default function KitBuilderPage() {
               </label>
             </div>
 
-            <div className="flex flex-wrap gap-1 border-b border-base-300 pb-3">
-              {PART_CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setPartCategory(cat)}
-                  className={`px-2 py-1 text-[11px] transition-colors ${
-                    partCategory === cat
-                      ? 'bg-primary text-primary-content font-medium'
-                      : 'text-base-content/65 hover:text-base-content hover:bg-base-200'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+            <AnimatedTabs
+              variant="underline"
+              ariaLabel="Component categories"
+              activeId={partCategory}
+              onChange={setPartCategory}
+              tabs={PART_CATEGORIES.map((cat) => ({ id: cat, label: cat }))}
+            />
 
-            <div className="divide-y divide-base-300/60 max-h-[420px] overflow-y-auto pr-1">
+            <div key={partCategory} className="animate-page-enter divide-y divide-base-300/60 max-h-[420px] overflow-y-auto pr-1">
               {filteredParts.map((p) => {
                 const img = getComponentImage(p);
                 const qtyInKit = qtyByPartId.get(p._id) || 0;
