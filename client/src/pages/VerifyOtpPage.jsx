@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { authApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { usePageTitle } from '../hooks/usePageTitle';
+
+const RESEND_COOLDOWN_SEC = 60;
 
 export default function VerifyOtpPage() {
   usePageTitle('Verify Email OTP');
@@ -14,6 +16,41 @@ export default function VerifyOtpPage() {
   const [email, setEmail] = useState(searchParams.get('email') || '');
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [cooldownUntil, setCooldownUntil] = useState(() => {
+    const sentAt = location.state?.otpSentAt;
+    if (sentAt && Date.now() - sentAt < RESEND_COOLDOWN_SEC * 1000) {
+      return sentAt + RESEND_COOLDOWN_SEC * 1000;
+    }
+    return 0;
+  });
+  const [cooldown, setCooldown] = useState(() => {
+    const sentAt = location.state?.otpSentAt;
+    if (sentAt && Date.now() - sentAt < RESEND_COOLDOWN_SEC * 1000) {
+      return Math.max(0, Math.ceil((sentAt + RESEND_COOLDOWN_SEC * 1000 - Date.now()) / 1000));
+    }
+    return 0;
+  });
+
+  const startCooldown = (seconds) => {
+    const sec = Math.max(0, Math.ceil(Number(seconds) || 0));
+    setCooldownUntil(sec > 0 ? Date.now() + sec * 1000 : 0);
+    setCooldown(sec);
+  };
+
+  useEffect(() => {
+    if (!cooldownUntil) return undefined;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
+      setCooldown(remaining);
+      if (remaining <= 0) {
+        setCooldownUntil(0);
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 500);
+    return () => window.clearInterval(timer);
+  }, [cooldownUntil]);
 
   const handleVerify = async (e) => {
     e.preventDefault();
@@ -30,11 +67,26 @@ export default function VerifyOtpPage() {
   };
 
   const handleResend = async () => {
+    if (resending || cooldown > 0) return;
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      showToast('Please enter your email address first.', 'warning');
+      return;
+    }
+    setResending(true);
     try {
-      await authApi.resendOtp({ email, purpose: 'verify_email' });
+      await authApi.resendOtp({ email: trimmedEmail, purpose: 'verify_email' });
+      startCooldown(RESEND_COOLDOWN_SEC);
       showToast('A new OTP has been sent (check server console in dev).', 'info');
     } catch (err) {
-      showToast(getErrorMessage(err), 'error');
+      const msg = getErrorMessage(err);
+      showToast(msg, 'error');
+      if (err?.response?.status === 429) {
+        const match = msg.match(/(\d+)\s*s/i);
+        if (match) startCooldown(Number(match[1]));
+      }
+    } finally {
+      setResending(false);
     }
   };
 
@@ -69,8 +121,13 @@ export default function VerifyOtpPage() {
             {loading ? 'Verifying...' : 'Verify Account'}
           </button>
         </form>
-        <button type="button" onClick={handleResend} className="btn btn-ghost btn-xs mx-auto block">
-          Resend OTP (60s cooldown)
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={resending || cooldown > 0}
+          className="btn btn-ghost btn-xs mx-auto block tabular-nums disabled:opacity-60"
+        >
+          {resending ? 'Sending OTP...' : cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend OTP'}
         </button>
       </div>
     </div>

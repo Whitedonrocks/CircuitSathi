@@ -8,7 +8,7 @@
 [![Frontend](https://img.shields.io/badge/Vite_6-Tailwind_4_%2B_daisyUI_5-10B981?style=for-the-badge&logo=vite&logoColor=white)](#️-tech-stack)
 [![Compatibility Engine](https://img.shields.io/badge/5--Rule_Engine-Zero--DB_Pure_JS-D49E4F?style=for-the-badge)](#-2-automated-kit-compatibility-studio-kit-builder)
 [![Payments](https://img.shields.io/badge/Payments-eSewa_%7C_Khalti_%7C_COD-16A34A?style=for-the-badge)](#-payment-gateways--cash-on-delivery)
-[![Tests](https://img.shields.io/badge/Jest_%2B_Supertest-35%2F35_Passing-2563EB?style=for-the-badge&logo=jest&logoColor=white)](#-quick-start)
+[![Tests](https://img.shields.io/badge/Jest_%2B_Supertest-38%2F38_Passing-2563EB?style=for-the-badge&logo=jest&logoColor=white)](#-quick-start)
 
 **A BSc CSIT 6th Semester Software Engineering & E-Commerce MERN web application where students buy, sell, and rent verified electronic components, validate circuit compatibility before wiring, and pay via eSewa, Khalti, or Cash on Delivery.**
 
@@ -24,9 +24,9 @@ Instead of guessing whether a 5V sensor will damage a 3.3V ESP32 or hunting acro
 
 | 🛒 1. Marketplace & Buyer (`/catalog`, `/cart`) | ⚡ 2. Project Kit Studio (`/kit-builder`) | 🏪 3. Seller Studio (`/seller`) | 🛡️ 4. Admin Console (`/admin`) |
 | :--- | :--- | :--- | :--- |
-| **Search, Filter & Compare**: Browse **25 seeded approved/pending listings** across microcontrollers, sensors, displays, actuators, communication modules, and accessories with Grid/List view and content-based recommendations. | **Live 5-Rule Verification**: Pick a main board and assemble parts to check **logic voltage**, **interfaces**, **pin budgets** (shared I2C/SPI buses + CS lines), **I2C address collisions**, and **5V/3.3V current limits** live. | **Dual-Mode Selling & Renting**: List items for **sale**, **rent**, or **both** with NPR pricing, refundable deposits, and max rental duration using **mandatory 1–5 real photo uploads** (drag-and-drop cover preview). | **Listing Moderation & Safety**: Approve or reject pending seller submissions (with mandatory rejection reasons) while enforcing **REQ-52** safety screening against mains-voltage and damaged lithium listings. |
-| **Atomic Mixed-Cart Checkout**: Split mixed sale + rental carts into homogeneous orders per `(sellerId, orderType, rentalWindow)` under one `checkoutGroupId` with a 15-minute stock reservation hold. | **One-Click Presets & Fixes**: Test **4 built-in demo presets** (Weather Station, 5V/3.3V Voltage Catch, I2C Collision, 5V Overload) and fix voltage mismatches with a 1-click **Logic Level Shifter** add button. | **Edit & Component Requests**: Quantity updates and pause/resume toggles stay live; substantive edits reset status to `pending`. Request missing catalog items with datasheet URLs for Admin review. | **Disputes, Users & Ledger**: Freeze settlement on open disputes, issue refunds or deposit forfeitures, suspend accounts (instant JWT revocation), tune commission/SLA rules, and inspect immutable audit logs. |
-| **eSewa · Khalti · COD + Delivery Address**: Pay online via **eSewa ePay v2 Sandbox**, **Khalti ePayment v2 Sandbox**, or **Cash on Delivery** with a structured **Parcel Delivery Location** form (`recipientName`, `phone`, `addressLine`, `city`, `landmark`, `notes`). | **Kit-to-Cart Resolver**: Save project BOMs, copy formatted BOM text, and auto-resolve each component to the lowest-priced in-stock approved seller listing with per-item buy/rent selection. | **Order Fulfillment & Inspection**: Accept orders (48h SLA), record handover notes/photos, inspect returned rentals, calculate `1.5× dailyRate` late fees (capped at deposit), or raise damage/lost disputes. | **Live Reports & Offline Media**: Track sales/rental GMV, earned commission, overdue rentals, and popular components — backed by **29 local real hardware & brand images** that work 100% offline. |
+| **Search, Filter & Compare**: Browse **44 seeded listings (40 approved + 4 pending)** across 4 student sellers with **Brand New / Used · Like New / Used · Good / Used · Fair** labels, Grid/List view, and **12 featured Home gallery cards** (`All / Buy / Rent` filter pills, auto-retry, stale-while-revalidate caching, 3D cursor-tilt hero). | **Live 5-Rule Verification**: Pick a main board and assemble parts to check **logic voltage**, **interfaces**, **pin budgets** (shared I2C/SPI buses + CS lines), **I2C address collisions**, and **5V/3.3V current limits** live. | **Dual-Mode Selling & Renting**: List items for **sale**, **rent**, or **both** with NPR pricing, refundable deposits, and max rental duration using **mandatory 1–5 real photo uploads** (drag-and-drop cover preview). | **Listing Moderation & Safety**: Approve or reject pending seller submissions (with mandatory rejection reasons) while enforcing **REQ-52** safety screening against mains-voltage and damaged lithium listings. |
+| **Silent Guest Cart & Atomic Checkout**: Unauthenticated **Add to Cart** (mode, quantity, rental dates) & **Kit Builder** drafts save silently and auto-complete after sign-in/signup (resetting listing inputs back to default once added). Mixed carts split into homogeneous orders under one `checkoutGroupId` with a 15-minute stock hold. | **One-Click Presets & Fixes**: Test **4 built-in demo presets** (Weather Station, 5V/3.3V Voltage Catch, I2C Collision, 5V Overload) and fix voltage mismatches with a 1-click **Logic Level Shifter** add button. | **Edit & Component Requests**: Quantity updates and pause/resume toggles stay live; substantive edits reset status to `pending`. Request missing catalog items with datasheet URLs for Admin review. | **Disputes, Users & Ledger**: Freeze settlement on open disputes, issue refunds or deposit forfeitures, suspend accounts (instant JWT revocation), tune commission/SLA rules, and inspect immutable audit logs. |
+| **Delivery Tracking, Rentals & Buyout**: Pay via **eSewa**, **Khalti**, or **Cash on Delivery** with a **Parcel Delivery Location** form. Track **`out_for_delivery`**, **extend rental deadlines**, submit **in-person/courier returns** (with lender email alerts), or trigger **Rent-to-Own buyout** (deposit applied to sale price). | **Kit-to-Cart Resolver**: Save project BOMs, copy formatted BOM text, and auto-resolve each component to the lowest-priced in-stock approved seller listing with per-item **Buy Permanently / Rent** selection. | **Fulfillment & Return Inspection**: Accept orders (48h SLA), mark **`out_for_delivery`** with tracking notes, upload handover photos, inspect returned rentals (`1.5× dailyRate` late fee capped at deposit), or raise damage/lost disputes. | **Live Reports & Offline Media**: Track sales/rental GMV, earned commission, overdue rentals, and popular components — backed by **29 local real hardware & brand images** that work 100% offline. |
 
 ---
 
@@ -60,9 +60,9 @@ sequenceDiagram
         API->>DB: Require deliveryAddress, persist COD & mark paid_held
     end
 
-    Seller->>API: PATCH /orders/:id/accept (48h SLA) -> PATCH /handover (notes & photos)
-    API->>DB: Transition accepted -> handed_over (sale) or rented (rental)
-    Buyer->>API: Confirm Receipt (or 3d auto-confirm / rental inspection)
+    Seller->>API: PATCH /orders/:id/accept (48h SLA) -> PATCH /out-for-delivery -> PATCH /handover
+    API->>DB: Track courier/rider updates -> handed_over (sale) or rented (rental)
+    Buyer->>API: Confirm Receipt (or extend / buyout / return rental w/ lender email)
     API->>DB: Mark completed · 5% commission on fee subtotal (0% on deposits)
 ```
 
@@ -81,11 +81,12 @@ sequenceDiagram
 | **1. Reserved at Checkout** | `pending_payment` | **Buyer** | Stock is held atomically for **15 minutes** (`PlatformSettings.reservationTimeoutMinutes`). Unpaid holds expire lazily and via `node-cron`, restoring stock automatically. |
 | **2. Payment Confirmed** | `paid_held` | **Seller** | Online callback verified server-side (idempotent duplicate protection, **REQ-39**) **or** **Cash on Delivery** confirmed with a required **Parcel Delivery Location**. |
 | **3. Seller Accepted** | `accepted` | **Seller** | Seller accepts within **48 hours** (`sellerAcceptTimeoutHours`). Rejecting moves directly to `refunded` (**0% commission**, stock restored). |
-| **4. Handed Over (Sale)** | `handed_over` | **Buyer** | Seller uploads handover notes/photos. Starts **3-day** auto-confirm/dispute window (`disputeWindowDays`). |
-| **5. Active Rental** | `rented` | **Borrower** | Automated cron emails reminder **1 day before due date**. Overdue items beyond **7 days** can escalate to `unreturned_lost` dispute. |
-| **6. Return Submitted** | `returned` | **Lender** | Borrower logs return notes/photos. Lender runs inspection: **Pass** settles late fee (`1.5× dailyRate/day`, capped at 100% deposit) & refunds remainder; **Damage** freezes funds in a dispute. |
-| **7. Disputed (Frozen)** | `disputed` | **Admin** | Settlement freezes immediately (`frozen`). Admin resolves with `full_refund`, `partial_refund`, `release_to_seller`, or `forfeit_deposit` and emails both parties (**REQ-43**). |
-| **8. Terminal States** | `completed` / `refunded` / `cancelled` | **System Ledger** | **`completed`**: 5% commission on fee subtotal only (never deposits). **`refunded`**: 0% commission. **`cancelled`**: expired/abandoned hold with stock freed. |
+| **4. Out for Delivery** | `out_for_delivery` | **Seller** | Optional dispatch milestone (`PATCH /orders/:id/out-for-delivery`) recording rider/courier notes, tracking reference, and live `trackingHistory` shown to the buyer on `/orders/:id`. |
+| **5. Handed Over (Sale)** | `handed_over` | **Buyer** | Seller uploads handover notes/photos. Starts **3-day** auto-confirm/dispute window (`disputeWindowDays`). |
+| **6. Active Rental** | `rented` | **Borrower** | Automated cron emails reminder **1 day before due date**. From the 3-tab Borrower Hub on `/orders/:id`, borrowers can **submit return**, **extend deadline** (overlap-checked), or **buy & keep permanently** (dual-mode buyout applies deposit toward `salePrice`). Overdue items beyond **7 days** can escalate to `unreturned_lost` dispute. |
+| **7. Return Submitted** | `returned` | **Lender** | Borrower logs return method (`in_person` / `courier`), tracking details, notes & photos (email alert sent to lender). Lender inspects: **Pass** settles late fee (`1.5× dailyRate/day`, capped at 100% deposit) & refunds remainder; **Damage** freezes funds in a dispute. |
+| **8. Disputed (Frozen)** | `disputed` | **Admin** | Settlement freezes immediately (`frozen`). Admin resolves with `full_refund`, `partial_refund`, `release_to_seller`, or `forfeit_deposit` and emails both parties (**REQ-43**). |
+| **9. Terminal States** | `completed` / `refunded` / `cancelled` | **System Ledger** | **`completed`**: 5% commission on fee subtotal only (never deposits). **`refunded`**: 0% commission. **`cancelled`**: expired/abandoned hold with stock freed. |
 
 ---
 
@@ -96,9 +97,11 @@ sequenceDiagram
 - **Sliding Pill Buy ↔ Rent Switcher**: Listings supporting both modes feature an animated circular Buy/Rent pill switcher with live rental day/fee/deposit breakdowns.
 
 > [!TIP]
-> **Demo Student Accounts** *(use the **Quick Demo Fill** pills on `/login` — password for all 3 is **`Student@123`**)*:
+> **Demo Student Accounts** *(password for all 5 is **`Student@123`** — Quick Demo Fill pills on `/login` cover Aarav, Kiran, and Admin)*:
 > - **Aarav Sharma (`13` listings)**: `aarav@student.edu.np`
 > - **Sita Gurung (`12` listings)**: `sita@student.edu.np`
+> - **Prakash Adhikari (`10` listings)**: `prakash@student.edu.np`
+> - **Nisha Maharjan (`9` listings)**: `nisha@student.edu.np`
 > - **Kiran Thapa (`0` listings — fresh student seller demo)**: `kiran@student.edu.np`
 
 ---
@@ -155,9 +158,9 @@ Checkout uses a clean **PaymentGatewayService strategy pattern** (`server/src/se
 | **Backend API** | Node.js, Express 4 (`:5000/api/v1`) | REST API with `compression`, `helmet`, `cors`, `X-Request-Id`, rate limiting, and graceful shutdown |
 | **Compatibility Engine** | Pure JavaScript (`server/src/modules/compatibility/`) | Zero-DB electrical/pin/I2C/current verification module |
 | **Database & ODM** | MongoDB + Mongoose 8 | 14 collections with atomic `$inc` stock updates, optimistic `bookingVersion`, soft deletes, and Atlas ACID transaction support |
-| **Auth & Security** | JWT (15m access + 7d HttpOnly refresh), bcryptjs, Zod | `tokenVersion` revocation on logout/suspension, OTP email verification (60s cooldown, 5-attempt cap), login lockout (**REQ-58**), and NoSQL/XSS sanitization |
+| **Auth & Security** | JWT (15m access + 7d HttpOnly refresh), bcryptjs, Zod | `tokenVersion` revocation on logout/suspension, randomly generated 6-digit OTP email verification (live 60s resend countdown, 5-attempt cap), login lockout (**REQ-58**), and NoSQL/XSS sanitization |
 | **Payments & Jobs** | eSewa ePay v2, Khalti v2, COD, `node-cron`, Nodemailer | Strategy-pattern payments, scheduled hold expiry/SLA/reminder jobs, SMTP + dev console fallback |
-| **Testing & QA** | Jest 29 + Supertest 7 | **10 suites / 35 tests** covering compatibility rules, HMAC math, rental fees, recommendations, auth, safety screening, concurrent last-unit checkout, COD, and demo reset |
+| **Testing & QA** | Jest 29 + Supertest 7 | **10 suites / 38 tests** covering compatibility rules, HMAC math, rental fees, recommendations, auth, safety screening, concurrent last-unit checkout, COD, delivery tracking, extend/buyout, and demo reset |
 
 ---
 
@@ -181,7 +184,7 @@ npm install --prefix client
 # Configure backend environment (optional in local dev — sensible defaults included)
 cp server/.env.example server/.env
 
-# Seed settings, Admin, 26 components, 3 demo students, 25 listings & 2 saved kits
+# Seed settings, Admin, 26 components, 5 demo students, 44 listings & 2 saved kits
 npm run seed --prefix server
 npm run seed:demo --prefix server
 ```
@@ -205,9 +208,19 @@ This starts both the **Express API** (`http://localhost:5000/api/v1`) and the **
 | **🛡️ Admin Console** | `http://localhost:5173/admin` | Moderation, disputes, components, users, settings, reports & logs |
 | **💚 API Health Check** | `http://localhost:5000/api/v1/health` | Live MongoDB connectivity, version & uptime status |
 
-### 4. One-Click Viva / Demo Database Reset
+### 4. Email OTP Verification (New Accounts & Password Reset)
+There is **no hardcoded default OTP** for creating accounts or resetting passwords — every code is **randomly generated** (6 digits, valid 10 minutes, max 5 attempts, **live 60-second resend countdown** on `/verify-otp` and `/forgot-password`).
 
-Restore the database cleanly to its original seeded state (**26 components**, **25 demo listings**, **2 saved kits**, default settings, and `aarav` / `sita` / `kiran`) at any time after testing:
+- **In local dev without SMTP configured**, read the generated OTP from your **`[SERVER]`** terminal output:
+  ```text
+  [mailer:dev] To: student@example.com | Subject: Verify your CircuitSathi account
+  [mailer:dev] OTP for student@example.com: 482910
+  ```
+- *(Note: `123456` is strictly the **eSewa ePay v2 Sandbox** payment OTP, not the CircuitSathi signup OTP.)*
+
+### 5. One-Click Viva / Demo Database Reset
+
+Restore the database cleanly to its original seeded state (**26 components**, **44 demo listings — 40 approved + 4 pending**, **2 saved kits**, default settings, and **5 demo students**: `aarav`, `sita`, `prakash`, `nisha`, `kiran`) at any time after testing:
 
 - **Browser (`GET`)**: Open `http://localhost:5173/api/reset` *(or `http://localhost:5000/api/reset`)*
 - **PowerShell (`POST`)**:
@@ -217,10 +230,10 @@ Restore the database cleanly to its original seeded state (**26 components**, **
 
 > Mounted **only** in development/test (`NODE_ENV !== 'production'`, unless `ALLOW_DEMO_RESET=true` is explicitly set).
 
-### 5. Testing, Build & Backups
+### 6. Testing, Build & Backups
 
 ```bash
-# Run all 10 Jest + Supertest suites (35 tests, isolated circuitsathi_test DB)
+# Run all 10 Jest + Supertest suites (38 tests, isolated circuitsathi_test DB)
 npm test --prefix server
 npm run test:unit --prefix server
 npm run test:integration --prefix server
@@ -245,6 +258,8 @@ npm run backup --prefix server
 | **Admin** | CircuitSathi Admin | `admin@circuitsathi.edu.np` | `Admin@1234` | Full `/admin` governance access |
 | **Student** | Aarav Sharma | `aarav@student.edu.np` | `Student@123` | `13` listings + 1 saved kit |
 | **Student** | Sita Gurung | `sita@student.edu.np` | `Student@123` | `12` listings + 1 saved kit |
+| **Student** | Prakash Adhikari | `prakash@student.edu.np` | `Student@123` | `10` listings |
+| **Student** | Nisha Maharjan | `nisha@student.edu.np` | `Student@123` | `9` listings |
 | **Student** | Kiran Thapa | `kiran@student.edu.np` | `Student@123` | **`0` listings** (fresh seller/buyer demo) |
 
 ### 100% Offline Real Images (`client/public/images/`)
@@ -300,10 +315,10 @@ CircuitSathi/
     └── src/
         ├── api/                       # Axios client (auto-refresh) & endpoint wrappers
         ├── context/                   # AuthContext, CartContext, PreferencesContext, ToastContext
-        ├── components/                # Layout, Catalog, KitBuilder, Common (AnimatedTabs, ImageUploader, etc.)
+        ├── components/                # Layout, Catalog, KitBuilder, Common (AnimatedTabs, TiltCard, ScrollReveal, ImageUploader, etc.)
         ├── pages/                     # Home, Catalog, ListingDetail, KitBuilder, CartCheckout, Orders, Seller, Admin, Auth, Legal
         ├── hooks/                     # usePageTitle dynamic SEO hook
-        └── utils/                     # Currency, date, image & status badge helpers
+        └── utils/                     # Currency, date, image, status badge & pendingCart storage helpers
 ```
 
 </details>
@@ -334,8 +349,8 @@ CircuitSathi/
 | **Kits** | `POST` | `/api/v1/kits/:id/resolve-listings` · `/add-to-cart` | Auto-match lowest-priced approved sellers & bulk add to cart |
 | **Cart** | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/cart` · `/items` · `/items/:itemId` | Manage sale & rental cart entries |
 | **Orders** | `POST` | `/api/v1/orders/checkout` | Atomic homogeneous checkout (optional `deliveryAddress`) |
-| **Orders** | `GET` / `PATCH` | `/api/v1/orders` · `/:id` · `/cancel` · `/accept` · `/reject` · `/handover` · `/confirm-receipt` | Full sale/rental order lifecycle |
-| **Rentals** | `GET` / `PATCH` | `/api/v1/rentals` · `/:id` · `/:id/return` · `/:id/inspect` | Rental window tracking, returns & damage/late-fee inspection |
+| **Orders** | `GET` / `PATCH` | `/api/v1/orders` · `/:id` · `/cancel` · `/accept` · `/reject` · `/out-for-delivery` · `/handover` · `/confirm-receipt` | Full sale/rental order & delivery tracking lifecycle |
+| **Rentals** | `GET` / `PATCH` | `/api/v1/rentals` · `/:id` · `/:id/return` · `/:id/extend` · `/:id/buyout` · `/:id/inspect` | Rental tracking, returns, deadline extension, rent-to-own buyout & inspection |
 | **Payments** | `POST` / `GET` | `/api/v1/payments/initiate` · `/verify/esewa` · `/verify/khalti` · `/:transactionUuid` | eSewa HMAC, Khalti lookup & Cash on Delivery confirmation |
 | **Reviews** | `POST` / `GET` | `/api/v1/reviews` · `/listing/:id` · `/seller/:id` | One review per completed order item (**REQ-40**) |
 | **Disputes** | `POST` / `GET` | `/api/v1/disputes` · `/mine` · `/:id` | Open dispute (freezes escrow) & view status |
@@ -354,6 +369,6 @@ CircuitSathi/
 - [**REST API Specification**](./docs/API_SPEC.md) — Detailed payload & status code documentation.
 
 > [!IMPORTANT]
-> - **Verify Build & Tests**: Run `npm test --prefix server` (**10/10 suites, 35/35 tests**) and `npm run build --prefix client` before deploying or presenting.
+> - **Verify Build & Tests**: Run `npm test --prefix server` (**10/10 suites, 38/38 tests**) and `npm run build --prefix client` before deploying or presenting.
 > - **Port Conflicts (`EADDRINUSE`)**: Ensure ports `5000` (Express API) and `5173` (Vite Dev Server) are free before running `node mern`.
 > - **Production Hardening**: When `NODE_ENV=production`, `validateProdEnv()` enforces strong 32+ char JWT secrets and a managed MongoDB URI (e.g. Atlas M10+ for automated backups), and `/api/reset` is not mounted.

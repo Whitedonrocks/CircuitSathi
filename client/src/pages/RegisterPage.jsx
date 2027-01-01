@@ -19,7 +19,9 @@ export default function RegisterPage() {
     try {
       await authApi.register(form);
       showToast('Account created! Enter the 6-digit OTP sent to your email.', 'success');
-      navigate(`/verify-otp?email=${encodeURIComponent(form.email)}`, { state: location.state });
+      navigate(`/verify-otp?email=${encodeURIComponent(form.email)}`, {
+        state: { ...location.state, otpSentAt: Date.now() },
+      });
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
     } finally {
