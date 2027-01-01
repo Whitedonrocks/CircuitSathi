@@ -15,6 +15,11 @@ export default function ScrollReveal({ children, className = '', delay = 0 }) {
     const el = ref.current;
     if (!el) return undefined;
 
+    if (el.getBoundingClientRect().top <= window.innerHeight + 80) {
+      setVisible(true);
+      return undefined;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -22,7 +27,7 @@ export default function ScrollReveal({ children, className = '', delay = 0 }) {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.01, rootMargin: '0px 0px 80px 0px' }
     );
 
     observer.observe(el);

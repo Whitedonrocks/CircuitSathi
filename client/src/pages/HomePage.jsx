@@ -1,12 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, RefreshCw, AlertCircle, PackageOpen } from 'lucide-react';
 import { listingsApi } from '../api';
+import { getErrorMessage } from '../api/client';
 import ListingCard from '../components/catalog/ListingCard';
 import SafetyDisclaimer from '../components/common/SafetyDisclaimer';
 import TiltCard from '../components/common/TiltCard';
 import ScrollReveal from '../components/common/ScrollReveal';
 import { usePageTitle } from '../hooks/usePageTitle';
+
+const HOME_FEATURED_CACHE_KEY = 'circuitsathi_home_featured';
+const HOME_FEATURED_CACHE_TTL_MS = 10 * 60 * 1000;
+const RETRY_DELAYS_MS = [800, 2000];
+
+function readFeaturedCache() {
+  try {
+    const raw = sessionStorage.getItem(HOME_FEATURED_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.items) || !parsed.savedAt) return null;
+    if (Date.now() - parsed.savedAt > HOME_FEATURED_CACHE_TTL_MS) {
+      sessionStorage.removeItem(HOME_FEATURED_CACHE_KEY);
+      return null;
+    }
+    return parsed.items;
+  } catch {
+    return null;
+  }
+}
+
+function writeFeaturedCache(items) {
+  try {
+    sessionStorage.setItem(
+      HOME_FEATURED_CACHE_KEY,
+      JSON.stringify({ items, savedAt: Date.now() })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const HERO_COLLECTIONS = [
   {
@@ -82,8 +114,31 @@ export default function HomePage() {
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const [activePillar, setActivePillar] = useState(0);
-  const [featured, setFeatured] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCachedRef = useRef(null);
+  if (initialCachedRef.current === null) {
+    initialCachedRef.current = readFeaturedCache() || [];
+  }
+  const [featured, setFeatured] = useState(initialCachedRef.current);
+  const [loading, setLoading] = useState(initialCachedRef.current.length === 0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
+  const [galleryFilter, setGalleryFilter] = useState('all');
+
+  const fetchIdRef = useRef(0);
+  const retryTimerRef = useRef(null);
+  const mountedRef = useRef(true);
+  const hasItemsRef = useRef(featured.length > 0);
+  hasItemsRef.current = featured.length > 0;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (retryTimerRef.current) {
+        window.clearTimeout(retryTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (heroPaused) return undefined;
@@ -93,13 +148,64 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, [heroPaused]);
 
-  useEffect(() => {
+  const loadFeatured = useCallback((attempt = 0) => {
+    if (retryTimerRef.current) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+    const reqId = ++fetchIdRef.current;
+    if (attempt === 0) {
+      setError(null);
+      if (hasItemsRef.current) setRefreshing(true);
+      else setLoading(true);
+    }
+
     listingsApi
       .search({ sort: 'rating', limit: 8 })
-      .then((res) => setFeatured(res.data.data || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .then((res) => {
+        if (!mountedRef.current || reqId !== fetchIdRef.current) return;
+        const items = Array.isArray(res.data?.data) ? res.data.data : [];
+        setFeatured(items);
+        setError(null);
+        setLoading(false);
+        setRefreshing(false);
+        if (items.length > 0) writeFeaturedCache(items);
+      })
+      .catch((err) => {
+        if (!mountedRef.current || reqId !== fetchIdRef.current) return;
+        if (attempt < RETRY_DELAYS_MS.length) {
+          retryTimerRef.current = window.setTimeout(() => {
+            if (mountedRef.current && reqId === fetchIdRef.current) {
+              loadFeatured(attempt + 1);
+            }
+          }, RETRY_DELAYS_MS[attempt]);
+          return;
+        }
+        setError(getErrorMessage(err, 'Unable to reach the marketplace right now.'));
+        setLoading(false);
+        setRefreshing(false);
+      });
   }, []);
+
+  useEffect(() => {
+    loadFeatured(0);
+  }, [loadFeatured]);
+
+  useEffect(() => {
+    const handleOnline = () => {
+      if (error || featured.length === 0) {
+        loadFeatured(0);
+      }
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [error, featured.length, loadFeatured]);
+
+  const visibleFeatured = featured.filter((item) => {
+    if (galleryFilter === 'sale') return item.listingType === 'sale' || item.listingType === 'both';
+    if (galleryFilter === 'rent') return item.listingType === 'rent' || item.listingType === 'both';
+    return true;
+  });
 
   const currentHero = HERO_COLLECTIONS[heroIdx];
   const pillar = PILLARS[activePillar];
@@ -262,35 +368,150 @@ export default function HomePage() {
       </section>
 
       {/* === SECTION 2: PRODUCT GALLERY === */}
-      <ScrollReveal>
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-base-300/40 pb-6">
-            <div>
-              <h2 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight">
-                Where Hardware<br />Meets Purpose.
-              </h2>
-            </div>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-base-300/40 pb-6">
+          <div className="space-y-4">
+            <h2 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight">
+              Where Hardware<br />Meets Purpose.
+            </h2>
+            {featured.length > 0 && (
+              <div className="inline-flex items-center gap-1 rounded-full bg-base-200/80 p-1">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'sale', label: 'Buy' },
+                  { id: 'rent', label: 'Rent' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setGalleryFilter(opt.id)}
+                    className={`rounded-full px-3.5 py-1 text-xs font-medium transition-all cursor-pointer ${
+                      galleryFilter === opt.id
+                        ? 'bg-primary text-primary-content shadow-sm'
+                        : 'text-base-content/65 hover:text-base-content'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {error && featured.length > 0 && (
+              <button
+                type="button"
+                onClick={() => loadFeatured(0)}
+                disabled={refreshing}
+                className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 text-base-content/85 px-3 py-1.5 text-xs font-medium hover:bg-warning/25 transition-colors cursor-pointer"
+              >
+                <RefreshCw className={`size-3 ${refreshing ? 'animate-spin' : ''}`} />
+                <span>Showing cached listings · Retry</span>
+              </button>
+            )}
             <Link to="/catalog" className="btn-arch">
               <span>See All Products</span>
               <ArrowRight className="size-3.5" />
             </Link>
           </div>
+        </div>
 
-          {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="skeleton rounded-2xl aspect-square w-full" />
-              ))}
+        {loading && featured.length === 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="space-y-3">
+                <div className="skeleton rounded-2xl aspect-square w-full" />
+                <div className="space-y-2 px-1">
+                  <div className="skeleton h-4 w-3/4 rounded-full" />
+                  <div className="skeleton h-3 w-1/2 rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : error && featured.length === 0 ? (
+          <div className="rounded-3xl bg-base-200/70 p-8 sm:p-10 text-center space-y-4">
+            <AlertCircle className="size-8 text-warning mx-auto" />
+            <div className="space-y-1">
+              <h3 className="font-display text-lg font-medium">
+                Couldn&apos;t load featured hardware right now.
+              </h3>
+              <p className="text-xs text-base-content/65 max-w-md mx-auto">
+                {error}
+              </p>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featured.map((listing) => (
-                <ListingCard key={listing._id} listing={listing} view="grid" />
-              ))}
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => loadFeatured(0)}
+                disabled={refreshing}
+                className="btn-arch-solid cursor-pointer"
+              >
+                <RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                <span>Try Again</span>
+              </button>
+              <Link to="/catalog" className="btn-arch">
+                <span>Browse Catalog</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
             </div>
-          )}
-        </section>
-      </ScrollReveal>
+          </div>
+        ) : visibleFeatured.length === 0 ? (
+          <div className="rounded-3xl bg-base-200/70 p-8 sm:p-10 text-center space-y-4">
+            <PackageOpen className="size-8 text-base-content/50 mx-auto" />
+            <div className="space-y-1">
+              <h3 className="font-display text-lg font-medium">
+                {galleryFilter !== 'all'
+                  ? `No featured listings available to ${galleryFilter === 'sale' ? 'buy' : 'rent'}.`
+                  : 'No active listings available right now.'}
+              </h3>
+              <p className="text-xs text-base-content/65 max-w-md mx-auto">
+                {galleryFilter !== 'all'
+                  ? 'Switch back to All or explore the full catalog to see every available component.'
+                  : 'Check back in a moment, refresh, or list a spare component for fellow students.'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              {galleryFilter !== 'all' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setGalleryFilter('all')}
+                    className="btn-arch-solid cursor-pointer"
+                  >
+                    <span>Show All</span>
+                  </button>
+                  <Link to="/catalog" className="btn-arch">
+                    <span>Browse Full Catalog</span>
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => loadFeatured(0)}
+                    disabled={refreshing}
+                    className="btn-arch-solid cursor-pointer"
+                  >
+                    <RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                    <span>Refresh</span>
+                  </button>
+                  <Link to="/seller" className="btn-arch">
+                    <span>List a Component</span>
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {visibleFeatured.map((listing) => (
+              <ListingCard key={listing._id} listing={listing} view="grid" />
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* === SECTION 3: INTERACTIVE 4-PILLAR SPLIT SHOWCASE === */}
       <ScrollReveal>

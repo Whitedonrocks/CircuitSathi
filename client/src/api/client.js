@@ -21,6 +21,7 @@ export function registerAuthFailureHandler(fn) {
 
 export const api = axios.create({
   baseURL: API_BASE,
+  timeout: 15000,
   withCredentials: true,
   headers: {
     'X-Requested-With': 'XMLHttpRequest',
