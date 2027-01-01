@@ -55,6 +55,7 @@ const orderSchema = new mongoose.Schema(
         'pending_payment',
         'paid_held',
         'accepted',
+        'out_for_delivery',
         'handed_over',
         'rented',
         'returned',
@@ -65,6 +66,32 @@ const orderSchema = new mongoose.Schema(
       ],
       default: 'pending_payment',
       index: true,
+    },
+    deliveryTracking: {
+      dispatchedAt: { type: Date, default: null },
+      carrierName: { type: String, default: '' },
+      riderPhone: { type: String, default: '' },
+      estimatedDelivery: { type: String, default: '' },
+      trackingNote: { type: String, default: '' },
+    },
+    trackingHistory: {
+      type: [
+        new mongoose.Schema(
+          {
+            status: { type: String, required: true },
+            label: { type: String, required: true },
+            note: { type: String, default: '' },
+            actorRole: {
+              type: String,
+              enum: ['buyer', 'seller', 'admin', 'system'],
+              default: 'system',
+            },
+            at: { type: Date, default: Date.now },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
     },
     settlementStatus: {
       type: String,

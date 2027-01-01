@@ -216,6 +216,13 @@ const rejectOrderSchema = z.object({
   reason: z.string().trim().min(3).max(500),
 });
 
+const outForDeliverySchema = z.object({
+  carrierName: z.string().trim().max(120).optional().default(''),
+  riderPhone: z.string().trim().max(30).optional().default(''),
+  estimatedDelivery: z.string().trim().max(120).optional().default(''),
+  trackingNote: z.string().trim().max(500).optional().default(''),
+});
+
 const handoverSchema = z.object({
   notes: z.string().max(1000).optional().default(''),
   photos: z.array(photoSchema).max(5).optional().default([]),
@@ -332,6 +339,7 @@ module.exports = {
   addCartItemSchema,
   updateCartItemSchema,
   rejectOrderSchema,
+  outForDeliverySchema,
   handoverSchema,
   rentalReturnSchema,
   rentalInspectSchema,

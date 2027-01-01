@@ -68,6 +68,7 @@ router.get('/orders/:id', authenticate, ctrl.getOrder);
 router.patch('/orders/:id/cancel', authenticate, ctrl.cancelOrder);
 router.patch('/orders/:id/accept', authenticate, ctrl.acceptOrder);
 router.patch('/orders/:id/reject', authenticate, validate(v.rejectOrderSchema), ctrl.rejectOrder);
+router.patch('/orders/:id/out-for-delivery', authenticate, validate(v.outForDeliverySchema), ctrl.outForDeliveryOrder);
 router.patch('/orders/:id/handover', authenticate, validate(v.handoverSchema), ctrl.handoverOrder);
 router.patch('/orders/:id/confirm-receipt', authenticate, ctrl.confirmReceipt);
 

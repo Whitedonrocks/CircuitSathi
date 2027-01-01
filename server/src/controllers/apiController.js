@@ -169,6 +169,10 @@ module.exports = {
     const order = await orderService.rejectOrder(req.params.id, req.user._id, req.body.reason);
     res.json({ success: true, data: order });
   }),
+  outForDeliveryOrder: asyncHandler(async (req, res) => {
+    const order = await orderService.markOutForDelivery(req.params.id, req.user._id, req.body);
+    res.json({ success: true, data: order });
+  }),
   handoverOrder: asyncHandler(async (req, res) => {
     const order = await orderService.confirmHandover(req.params.id, req.user._id, req.body);
     res.json({ success: true, data: order });

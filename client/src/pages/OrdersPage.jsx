@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package } from 'lucide-react';
+import { Package, Truck } from 'lucide-react';
 import { ordersApi, rentalsApi } from '../api';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
@@ -68,7 +68,15 @@ export default function OrdersPage() {
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-display font-bold text-sm">{order.orderNumber}</span>
-                    <span className={`badge ${meta.cls} badge-sm rounded-full`}>{meta.label}</span>
+                    <span className={`badge ${meta.cls} badge-sm rounded-full gap-1`}>
+                      {order.status === 'out_for_delivery' && (
+                        <span className="relative flex size-1.5" aria-hidden="true">
+                          <span className="animate-led-ring absolute inline-flex h-full w-full rounded-full bg-primary-content" />
+                          <span className="relative inline-flex rounded-full size-1.5 bg-primary-content" />
+                        </span>
+                      )}
+                      {meta.label}
+                    </span>
                     <span className="rounded-full bg-base-200/80 px-2.5 py-0.5 font-mono text-[10px] uppercase">{order.orderType}</span>
                     {order.paymentMethod && (
                       <span className="rounded-full bg-primary/10 text-primary px-2.5 py-0.5 font-mono text-[10px] uppercase">
@@ -80,10 +88,19 @@ export default function OrdersPage() {
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-base-content/70">
-                    {tab === 'buying' ? `Seller: ${order.sellerId?.name}` : `Buyer: ${order.buyerId?.name}`} ·{' '}
-                    {order.items.length} item(s) · {formatDate(order.createdAt)}
-                    {order.deliveryAddress?.city ? ` · Deliver to ${order.deliveryAddress.city}` : ''}
+                  <div className="text-xs text-base-content/70 flex flex-wrap items-center gap-x-1.5">
+                    <span>
+                      {tab === 'buying' ? `Seller: ${order.sellerId?.name}` : `Buyer: ${order.buyerId?.name}`} ·{' '}
+                      {order.items.length} item(s) · {formatDate(order.createdAt)}
+                      {order.deliveryAddress?.city ? ` · Deliver to ${order.deliveryAddress.city}` : ''}
+                    </span>
+                    {order.status === 'out_for_delivery' && (
+                      <span className="inline-flex items-center gap-1 text-primary font-medium">
+                        · <Truck className="size-3" />
+                        {order.deliveryTracking?.carrierName ? `Via ${order.deliveryTracking.carrierName}` : 'On the way'}
+                        {order.deliveryTracking?.estimatedDelivery ? ` (ETA ${order.deliveryTracking.estimatedDelivery})` : ''}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div className="text-right">

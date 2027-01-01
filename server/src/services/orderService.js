@@ -287,6 +287,15 @@ async function checkout(buyerId, { deliveryAddress } = {}) {
               status: 'pending_payment',
               settlementStatus: 'none',
               reservationExpiresAt,
+              trackingHistory: [
+                {
+                  status: 'pending_payment',
+                  label: 'Order Placed',
+                  note: 'Stock reserved for 15 minutes',
+                  actorRole: 'buyer',
+                  at: new Date(),
+                },
+              ],
             },
           ],
           session ? { session } : {}
@@ -392,7 +401,18 @@ async function getOrderById(orderId, user) {
 async function cancelPendingOrder(orderId, buyerId) {
   const order = await Order.findOneAndUpdate(
     { _id: orderId, buyerId, status: 'pending_payment', deletedAt: null },
-    { $set: { status: 'cancelled', settlementStatus: 'none' } },
+    {
+      $set: { status: 'cancelled', settlementStatus: 'none' },
+      $push: {
+        trackingHistory: {
+          status: 'cancelled',
+          label: 'Reservation Cancelled',
+          note: 'Cancelled by buyer; stock restored',
+          actorRole: 'buyer',
+          at: new Date(),
+        },
+      },
+    },
     { new: true }
   );
   if (!order) {
@@ -406,7 +426,18 @@ async function cancelPendingOrder(orderId, buyerId) {
 async function acceptOrder(orderId, sellerId) {
   const order = await Order.findOneAndUpdate(
     { _id: orderId, sellerId, status: 'paid_held', deletedAt: null },
-    { $set: { status: 'accepted' } },
+    {
+      $set: { status: 'accepted' },
+      $push: {
+        trackingHistory: {
+          status: 'accepted',
+          label: 'Accepted by Seller',
+          note: 'Seller accepted the order and is preparing your parcel',
+          actorRole: 'seller',
+          at: new Date(),
+        },
+      },
+    },
     { new: true }
   );
   if (!order) {
@@ -431,6 +462,15 @@ async function rejectOrder(orderId, sellerId, reason) {
         status: 'refunded',
         settlementStatus: 'refunded',
         rejectionReason: reason,
+      },
+      $push: {
+        trackingHistory: {
+          status: 'refunded',
+          label: 'Rejected by Seller',
+          note: reason,
+          actorRole: 'seller',
+          at: new Date(),
+        },
       },
     },
     { new: true }
@@ -467,11 +507,72 @@ async function rejectOrder(orderId, sellerId, reason) {
   return order;
 }
 
+async function markOutForDelivery(
+  orderId,
+  sellerId,
+  { carrierName = '', riderPhone = '', estimatedDelivery = '', trackingNote = '' } = {}
+) {
+  const now = new Date();
+  const noteParts = [
+    carrierName ? `Via ${carrierName}` : '',
+    estimatedDelivery ? `ETA: ${estimatedDelivery}` : '',
+    trackingNote,
+  ].filter(Boolean);
+
+  const order = await Order.findOneAndUpdate(
+    { _id: orderId, sellerId, status: 'accepted', deletedAt: null },
+    {
+      $set: {
+        status: 'out_for_delivery',
+        deliveryTracking: {
+          dispatchedAt: now,
+          carrierName,
+          riderPhone,
+          estimatedDelivery,
+          trackingNote,
+        },
+      },
+      $push: {
+        trackingHistory: {
+          status: 'out_for_delivery',
+          label: 'Out for Delivery',
+          note: noteParts.join(' · ') || 'Seller dispatched the parcel for delivery.',
+          actorRole: 'seller',
+          at: now,
+        },
+      },
+    },
+    { new: true }
+  );
+
+  if (!order) {
+    throw new ApiError(409, 'Only accepted orders belonging to you can be marked out for delivery.');
+  }
+
+  const buyer = await User.findById(order.buyerId).select('email name');
+  if (buyer) {
+    const details = [
+      carrierName ? `Courier: ${carrierName}` : null,
+      riderPhone ? `Phone: ${riderPhone}` : null,
+      estimatedDelivery ? `ETA: ${estimatedDelivery}` : null,
+      trackingNote ? `Note: ${trackingNote}` : null,
+    ]
+      .filter(Boolean)
+      .join(' | ');
+    await sendMail({
+      to: buyer.email,
+      subject: `Order ${order.orderNumber} is Out for Delivery`,
+      text: `Hi ${buyer.name}, your order ${order.orderNumber} is now out for delivery.${details ? ` (${details})` : ''}`,
+    });
+  }
+  return order;
+}
+
 async function confirmHandover(orderId, sellerId, { notes = '', photos = [] }) {
   const order = await Order.findOne({ _id: orderId, sellerId, deletedAt: null });
   if (!order) throw new ApiError(404, 'Order not found.');
-  if (order.status !== 'accepted') {
-    throw new ApiError(409, 'Order must be accepted before recording handover.');
+  if (order.status !== 'accepted' && order.status !== 'out_for_delivery') {
+    throw new ApiError(409, 'Order must be accepted or out for delivery before recording handover.');
   }
 
   const settings = await PlatformSettings.getSettings();
@@ -489,6 +590,13 @@ async function confirmHandover(orderId, sellerId, { notes = '', photos = [] }) {
         ? new Date(now.getTime() + settings.disputeWindowDays * 24 * 60 * 60 * 1000)
         : null,
   };
+  order.trackingHistory.push({
+    status: nextStatus,
+    label: order.orderType === 'rental' ? 'Delivered — Rental Active' : 'Delivered / Handed Over',
+    note: notes || 'Parcel delivered to buyer.',
+    actorRole: 'seller',
+    at: now,
+  });
   await order.save();
 
   if (order.orderType === 'rental') {
@@ -501,13 +609,21 @@ async function confirmHandover(orderId, sellerId, { notes = '', photos = [] }) {
 }
 
 async function finalizeSaleCompletion(order) {
+  const now = new Date();
   const comm = calculateCommission(order.subtotal, order.commissionRateSnapshot);
   order.status = 'completed';
   order.settlementStatus = 'released';
   order.commissionAmount = comm.commissionAmount;
   order.sellerPayable = comm.sellerPayable;
-  order.completedAt = new Date();
-  order.handover.buyerConfirmedAt = order.handover.buyerConfirmedAt || new Date();
+  order.completedAt = now;
+  order.handover.buyerConfirmedAt = order.handover.buyerConfirmedAt || now;
+  order.trackingHistory.push({
+    status: 'completed',
+    label: 'Order Completed',
+    note: 'Receipt confirmed and settlement released.',
+    actorRole: 'buyer',
+    at: now,
+  });
   await order.save();
 
   await User.findByIdAndUpdate(order.sellerId, {
@@ -534,6 +650,7 @@ module.exports = {
   cancelPendingOrder,
   acceptOrder,
   rejectOrder,
+  markOutForDelivery,
   confirmHandover,
   finalizeSaleCompletion,
   confirmReceipt,

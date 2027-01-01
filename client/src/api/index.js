@@ -57,6 +57,7 @@ export const ordersApi = {
   cancel: (id) => api.patch(`/orders/${id}/cancel`),
   accept: (id) => api.patch(`/orders/${id}/accept`),
   reject: (id, reason) => api.patch(`/orders/${id}/reject`, { reason }),
+  markOutForDelivery: (id, payload) => api.patch(`/orders/${id}/out-for-delivery`, payload),
   handover: (id, payload) => api.patch(`/orders/${id}/handover`, payload),
   confirmReceipt: (id) => api.patch(`/orders/${id}/confirm-receipt`),
 };

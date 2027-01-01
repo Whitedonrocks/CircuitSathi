@@ -61,10 +61,10 @@ export default function FilterPanel({ filters, onChange, onReset }) {
           onChange={(e) => set('condition', e.target.value)}
         >
           <option value="">Any Condition</option>
-          <option value="new">New</option>
-          <option value="like_new">Like New</option>
-          <option value="good">Good</option>
-          <option value="fair">Fair</option>
+          <option value="new">Brand New</option>
+          <option value="like_new">Used — Like New</option>
+          <option value="good">Used — Good</option>
+          <option value="fair">Used — Fair</option>
         </select>
       </label>
 

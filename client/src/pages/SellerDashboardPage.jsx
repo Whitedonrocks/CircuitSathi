@@ -325,10 +325,10 @@ export default function SellerDashboardPage() {
                 value={form.condition}
                 onChange={(e) => setForm({ ...form, condition: e.target.value })}
               >
-                <option value="new">New</option>
-                <option value="like_new">Like New</option>
-                <option value="good">Good</option>
-                <option value="fair">Fair</option>
+                <option value="new">Brand New</option>
+                <option value="like_new">Used — Like New</option>
+                <option value="good">Used — Good</option>
+                <option value="fair">Used — Fair</option>
               </select>
             </label>
 

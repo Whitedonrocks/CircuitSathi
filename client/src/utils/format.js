@@ -17,6 +17,7 @@ export function statusBadgeMeta(status) {
     pending_payment: { label: 'Pending Payment', cls: 'badge-warning' },
     paid_held: { label: 'Paid (Held)', cls: 'badge-info' },
     accepted: { label: 'Accepted', cls: 'badge-secondary' },
+    out_for_delivery: { label: 'Out for Delivery', cls: 'badge-primary' },
     handed_over: { label: 'Handed Over', cls: 'badge-accent' },
     rented: { label: 'Rented (Active)', cls: 'badge-accent' },
     returned: { label: 'Returned (Inspect)', cls: 'badge-info' },
@@ -40,10 +41,10 @@ export function statusBadgeMeta(status) {
 
 export function conditionLabel(condition) {
   const map = {
-    new: 'New',
-    like_new: 'Like New',
-    good: 'Good',
-    fair: 'Fair',
+    new: 'Brand New',
+    like_new: 'Used · Like New',
+    good: 'Used · Good',
+    fair: 'Used · Fair',
   };
   return map[condition] || condition;
 }

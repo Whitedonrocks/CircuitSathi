@@ -38,6 +38,21 @@ async function markOrdersPaidHeld(payment, gatewayRef, rawPayload) {
         settlementStatus: 'held',
         acceptExpiresAt,
       },
+      $push: {
+        trackingHistory: {
+          status: 'paid_held',
+          label:
+            updatedPayment.gateway === 'cod'
+              ? 'Cash on Delivery Confirmed'
+              : 'Payment Verified',
+          note:
+            updatedPayment.gateway === 'cod'
+              ? 'Pay in cash when your parcel arrives.'
+              : `Verified via ${updatedPayment.gateway.toUpperCase()}.`,
+          actorRole: 'system',
+          at: new Date(),
+        },
+      },
     }
   );
 

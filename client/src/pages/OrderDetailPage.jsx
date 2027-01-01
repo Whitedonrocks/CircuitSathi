@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, AlertTriangle, CheckCircle2, Star, MapPin, Banknote } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, CheckCircle2, Star, MapPin, Banknote, Truck, Phone, Clock } from 'lucide-react';
 import { disputesApi, ordersApi, paymentsApi, rentalsApi, reviewsApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -39,6 +39,12 @@ export default function OrderDetailPage() {
   const [disputeForm, setDisputeForm] = useState({ reason: 'faulty', description: '', photos: [] });
   const [showDispute, setShowDispute] = useState(false);
   const [reviewForm, setReviewForm] = useState({ itemId: null, rating: 5, comment: '' });
+  const [dispatchForm, setDispatchForm] = useState({
+    carrierName: '',
+    riderPhone: '',
+    estimatedDelivery: '',
+    trackingNote: '',
+  });
   const [showCodForm, setShowCodForm] = useState(false);
   const [codAddress, setCodAddress] = useState({
     recipientName: '',
@@ -233,6 +239,137 @@ export default function OrderDetailPage() {
               <div className="text-xs text-base-content/65">
                 Note: {order.deliveryAddress.notes}
               </div>
+            )}
+          </div>
+        )}
+
+        {/* Live Delivery Progress Stepper */}
+        {(() => {
+          const isException = ['cancelled', 'refunded', 'disputed'].includes(order.status);
+          const steps =
+            order.orderType === 'rental'
+              ? [
+                  { key: 'pending_payment', label: 'Placed' },
+                  { key: 'paid_held', label: 'Confirmed' },
+                  { key: 'accepted', label: 'Accepted' },
+                  { key: 'out_for_delivery', label: 'Out for Delivery' },
+                  { key: 'rented', label: 'Active Rental' },
+                  { key: 'returned', label: 'Returned' },
+                  { key: 'completed', label: 'Completed' },
+                ]
+              : [
+                  { key: 'pending_payment', label: 'Placed' },
+                  { key: 'paid_held', label: 'Confirmed' },
+                  { key: 'accepted', label: 'Accepted' },
+                  { key: 'out_for_delivery', label: 'Out for Delivery' },
+                  { key: 'handed_over', label: 'Delivered' },
+                  { key: 'completed', label: 'Completed' },
+                ];
+          const activeIndex = steps.findIndex((s) => s.key === order.status);
+          return (
+            <div className="space-y-3 pt-2">
+              <div className="text-xs font-mono uppercase tracking-wider text-base-content/60">
+                Delivery Progress
+              </div>
+              {isException ? (
+                <div className="rounded-2xl bg-error/10 text-error px-4 py-3 text-xs font-medium flex items-center gap-2">
+                  <AlertTriangle className="size-4 shrink-0" />
+                  <span>This order is currently marked <strong>{meta.label}</strong>. See timeline below for details.</span>
+                </div>
+              ) : (
+                <div className="overflow-x-auto pb-1">
+                  <ol className="flex items-center gap-2 min-w-max">
+                    {steps.map((step, idx) => {
+                      const done = activeIndex > idx || order.status === 'completed';
+                      const current = activeIndex === idx && order.status !== 'completed';
+                      return (
+                        <li key={step.key} className="flex items-center gap-2">
+                          <span
+                            className={`rounded-full px-3 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                              current
+                                ? 'bg-primary text-primary-content shadow-sm'
+                                : done
+                                  ? 'bg-success/15 text-success'
+                                  : 'bg-base-200/70 text-base-content/50'
+                            }`}
+                          >
+                            {current && step.key === 'out_for_delivery' && (
+                              <span className="relative flex size-2" aria-hidden="true">
+                                <span className="animate-led-ring absolute inline-flex h-full w-full rounded-full bg-primary-content" />
+                                <span className="relative inline-flex rounded-full size-2 bg-primary-content" />
+                              </span>
+                            )}
+                            {done && <CheckCircle2 className="size-3.5" />}
+                            <span>{step.label}</span>
+                          </span>
+                          {idx < steps.length - 1 && (
+                            <span className={`w-4 h-0.5 rounded-full ${done ? 'bg-success/60' : 'bg-base-300'}`} aria-hidden="true" />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* Active Out-for-Delivery / Dispatch Tracking Card */}
+        {(order.status === 'out_for_delivery' || order.deliveryTracking?.dispatchedAt) && (
+          <div
+            className={`rounded-2xl p-4 space-y-2 text-sm ${
+              order.status === 'out_for_delivery'
+                ? 'bg-primary/10 ring-1 ring-primary/30'
+                : 'bg-base-200/60'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-semibold text-primary">
+                {order.status === 'out_for_delivery' && (
+                  <span className="relative flex size-2.5" aria-hidden="true">
+                    <span className="animate-led-ring absolute inline-flex h-full w-full rounded-full bg-primary" />
+                    <span className="relative inline-flex rounded-full size-2.5 bg-primary" />
+                  </span>
+                )}
+                <Truck className="size-4" />
+                <span>
+                  {order.status === 'out_for_delivery'
+                    ? 'Parcel is Out for Delivery!'
+                    : 'Dispatch Information'}
+                </span>
+              </div>
+              {order.deliveryTracking?.dispatchedAt && (
+                <span className="text-xs font-mono text-base-content/65">
+                  Dispatched {new Date(order.deliveryTracking.dispatchedAt).toLocaleString()}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-base-content/80">
+              {order.deliveryTracking?.carrierName && (
+                <span>
+                  <strong>Courier:</strong> {order.deliveryTracking.carrierName}
+                </span>
+              )}
+              {order.deliveryTracking?.riderPhone && (
+                <a
+                  href={`tel:${order.deliveryTracking.riderPhone}`}
+                  className="inline-flex items-center gap-1 link link-primary"
+                >
+                  <Phone className="size-3" /> {order.deliveryTracking.riderPhone}
+                </a>
+              )}
+              {order.deliveryTracking?.estimatedDelivery && (
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="size-3" />
+                  <strong>ETA:</strong> {order.deliveryTracking.estimatedDelivery}
+                </span>
+              )}
+            </div>
+            {order.deliveryTracking?.trackingNote && (
+              <p className="text-xs text-base-content/75">
+                <strong>Note:</strong> {order.deliveryTracking.trackingNote}
+              </p>
             )}
           </div>
         )}
@@ -462,21 +599,115 @@ export default function OrderDetailPage() {
       )}
 
       {order.status === 'accepted' && isSeller && (
+        <div className="space-y-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await runAction(
+                () => ordersApi.markOutForDelivery(order._id, dispatchForm),
+                'Order marked Out for Delivery! Buyer notified.'
+              );
+              setDispatchForm({ carrierName: '', riderPhone: '', estimatedDelivery: '', trackingNote: '' });
+            }}
+            className="surface-soft p-6 space-y-4"
+          >
+            <div className="flex items-center gap-2">
+              <Truck className="size-5 text-primary" />
+              <h2 className="font-display font-semibold text-base">Mark Out for Delivery</h2>
+            </div>
+            <p className="text-xs text-base-content/70">
+              Notify the buyer that their parcel is on the way and share courier or pickup details.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold">Courier / Delivery Person</span>
+                <input
+                  type="text"
+                  className="input input-sm input-bordered bg-base-100 rounded-xl w-full"
+                  placeholder="e.g. Pathao Parcel / Self Delivery"
+                  value={dispatchForm.carrierName}
+                  onChange={(e) => setDispatchForm({ ...dispatchForm, carrierName: e.target.value })}
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold">Rider / Contact Phone</span>
+                <input
+                  type="tel"
+                  className="input input-sm input-bordered bg-base-100 rounded-xl w-full"
+                  placeholder="98XXXXXXXX"
+                  value={dispatchForm.riderPhone}
+                  onChange={(e) => setDispatchForm({ ...dispatchForm, riderPhone: e.target.value })}
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold">Estimated Arrival (ETA)</span>
+                <input
+                  type="text"
+                  className="input input-sm input-bordered bg-base-100 rounded-xl w-full"
+                  placeholder="e.g. Today 4:00 PM"
+                  value={dispatchForm.estimatedDelivery}
+                  onChange={(e) => setDispatchForm({ ...dispatchForm, estimatedDelivery: e.target.value })}
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold">Dispatch Note</span>
+                <input
+                  type="text"
+                  className="input input-sm input-bordered bg-base-100 rounded-xl w-full"
+                  placeholder="e.g. Anti-static packed, call on arrival"
+                  value={dispatchForm.trackingNote}
+                  onChange={(e) => setDispatchForm({ ...dispatchForm, trackingNote: e.target.value })}
+                />
+              </label>
+            </div>
+            <button type="submit" className="btn-arch-solid !py-2.5 !px-6">
+              <Truck className="size-4" /> Mark Out for Delivery
+            </button>
+          </form>
+
+          <details className="surface-soft p-5">
+            <summary className="text-xs font-semibold text-base-content/75 cursor-pointer">
+              Or Record Direct In-Person Handover (skip delivery dispatch)
+            </summary>
+            <div className="pt-4 space-y-3">
+              <textarea
+                className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
+                placeholder="Describe tested condition at handover..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+              <ImageUploader photos={photos} onChange={setPhotos} label="Handover Photos" />
+              <button
+                type="button"
+                className="btn-arch !py-2"
+                onClick={() => runAction(() => ordersApi.handover(order._id, { notes, photos }), 'Handover recorded!')}
+              >
+                Confirm Direct Handover
+              </button>
+            </div>
+          </details>
+        </div>
+      )}
+
+      {order.status === 'out_for_delivery' && isSeller && (
         <div className="surface-soft p-6 space-y-4">
-          <h2 className="font-display font-semibold text-base">Record Handover (with Condition Notes &amp; Photos)</h2>
+          <h2 className="font-display font-semibold text-base">Confirm Parcel Delivered / Handover</h2>
+          <p className="text-xs text-base-content/70">
+            Once the buyer receives the parcel{order.paymentMethod === 'cod' ? ' and pays Cash on Delivery' : ''}, record delivery notes and optional photos.
+          </p>
           <textarea
             className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
-            placeholder="Describe tested condition at handover..."
+            placeholder="Describe tested condition / delivery note..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
-          <ImageUploader photos={photos} onChange={setPhotos} label="Handover Photos" />
+          <ImageUploader photos={photos} onChange={setPhotos} label="Delivery / Handover Photos" />
           <button
             type="button"
-            className="btn-arch-solid !py-2"
-            onClick={() => runAction(() => ordersApi.handover(order._id, { notes, photos }), 'Handover recorded!')}
+            className="btn-arch-solid !py-2.5 !px-6"
+            onClick={() => runAction(() => ordersApi.handover(order._id, { notes, photos }), 'Delivery confirmed!')}
           >
-            Confirm Handover
+            Confirm Parcel Delivered
           </button>
         </div>
       )}
@@ -580,6 +811,37 @@ export default function OrderDetailPage() {
         </div>
       ))}
 
+      {/* Timestamped Tracking Timeline */}
+      {order.trackingHistory?.length > 0 && (
+        <div className="surface-soft p-6 space-y-4">
+          <h2 className="font-display font-semibold text-base flex items-center gap-2">
+            <Clock className="size-4 text-primary" /> Order &amp; Delivery Timeline
+          </h2>
+          <ol className="space-y-3 border-l-2 border-base-300/70 pl-4 ml-1">
+            {[...order.trackingHistory].reverse().map((ev, idx) => (
+              <li key={`${ev.status}-${idx}`} className="relative space-y-0.5">
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[21px] top-1.5 size-2.5 rounded-full ${
+                    idx === 0 ? 'bg-primary' : 'bg-base-content/30'
+                  }`}
+                />
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <strong className="text-base-content">{ev.label}</strong>
+                  <span className="rounded-full bg-base-100 px-2 py-0.5 font-mono text-[10px] uppercase text-base-content/60">
+                    {ev.actorRole}
+                  </span>
+                  <span className="font-mono text-[11px] text-base-content/55">
+                    {new Date(ev.at).toLocaleString()}
+                  </span>
+                </div>
+                {ev.note && <p className="text-xs text-base-content/70">{ev.note}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {/* Dispute section */}
       {dispute ? (
         <div className="rounded-2xl bg-error/15 px-5 py-4 text-xs flex items-start gap-3">
@@ -596,7 +858,7 @@ export default function OrderDetailPage() {
         </div>
       ) : (
         (isBuyer || isSeller) &&
-        ['paid_held', 'accepted', 'handed_over', 'rented', 'returned'].includes(order.status) && (
+        ['paid_held', 'accepted', 'out_for_delivery', 'handed_over', 'rented', 'returned'].includes(order.status) && (
           <div>
             <button
               type="button"

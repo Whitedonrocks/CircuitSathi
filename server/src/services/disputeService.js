@@ -39,7 +39,7 @@ async function createDispute(userId, { orderId, reason, description, evidencePho
       );
     }
   } else {
-    const allowedStates = ['paid_held', 'accepted', 'handed_over', 'rented', 'returned'];
+    const allowedStates = ['paid_held', 'accepted', 'out_for_delivery', 'handed_over', 'rented', 'returned'];
     if (!allowedStates.includes(order.status)) {
       throw new ApiError(409, `Cannot open dispute when order is "${order.status}".`);
     }
@@ -68,6 +68,13 @@ async function createDispute(userId, { orderId, reason, description, evidencePho
   // REQ-42: Immediately freeze settlement
   order.status = 'disputed';
   order.settlementStatus = 'frozen';
+  order.trackingHistory.push({
+    status: 'disputed',
+    label: 'Dispute Opened',
+    note: reason,
+    actorRole: isBuyer ? 'buyer' : 'seller',
+    at: new Date(),
+  });
   await order.save();
 
   await Rental.updateMany(

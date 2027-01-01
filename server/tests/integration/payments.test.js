@@ -186,4 +186,85 @@ describe('Payments, Escrow Lifecycle & Idempotency (REQ-27, REQ-35 to REQ-39, RE
     expect(rec.status).toBe(200);
     expect(rec.body.data.status).toBe('completed');
   });
+
+  test('Seller can mark accepted order out_for_delivery with tracking info and buyer sees full timeline', async () => {
+    await request(app)
+      .post('/api/v1/cart/items')
+      .set('Authorization', `Bearer ${buyerToken}`)
+      .send({ listingId: String(listing._id), mode: 'sale', quantity: 1 });
+    const chk = await request(app)
+      .post('/api/v1/orders/checkout')
+      .set('Authorization', `Bearer ${buyerToken}`);
+    const { checkoutGroupId, orders } = chk.body.data;
+    const orderId = orders[0]._id;
+
+    await request(app)
+      .post('/api/v1/payments/initiate')
+      .set('Authorization', `Bearer ${buyerToken}`)
+      .send({
+        checkoutGroupId,
+        gateway: 'cod',
+        deliveryAddress: {
+          recipientName: 'Buyer One',
+          phone: '9841001122',
+          addressLine: 'Thapathali Engineering Campus Gate',
+          city: 'Kathmandu',
+        },
+      });
+
+    await request(app)
+      .patch(`/api/v1/orders/${orderId}/accept`)
+      .set('Authorization', `Bearer ${sellerToken}`);
+
+    // Buyer cannot mark their own order out for delivery
+    const buyerAttempt = await request(app)
+      .patch(`/api/v1/orders/${orderId}/out-for-delivery`)
+      .set('Authorization', `Bearer ${buyerToken}`)
+      .send({ carrierName: 'Fake' });
+    expect(buyerAttempt.status).toBe(409);
+
+    // Seller marks out for delivery
+    const dispatchRes = await request(app)
+      .patch(`/api/v1/orders/${orderId}/out-for-delivery`)
+      .set('Authorization', `Bearer ${sellerToken}`)
+      .send({
+        carrierName: 'Pathao Parcel',
+        riderPhone: '9801122334',
+        estimatedDelivery: 'Today 4:00 PM',
+        trackingNote: 'Packed safely in anti-static bag',
+      });
+    expect(dispatchRes.status).toBe(200);
+    expect(dispatchRes.body.data.status).toBe('out_for_delivery');
+    expect(dispatchRes.body.data.deliveryTracking.carrierName).toBe('Pathao Parcel');
+
+    // Buyer fetches order and sees out_for_delivery + tracking details
+    const detail = await request(app)
+      .get(`/api/v1/orders/${orderId}`)
+      .set('Authorization', `Bearer ${buyerToken}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.data.order.status).toBe('out_for_delivery');
+    expect(detail.body.data.order.deliveryTracking.riderPhone).toBe('9801122334');
+
+    // Seller confirms delivery -> buyer confirms receipt
+    const ho = await request(app)
+      .patch(`/api/v1/orders/${orderId}/handover`)
+      .set('Authorization', `Bearer ${sellerToken}`)
+      .send({ notes: 'Handed over at gate' });
+    expect(ho.status).toBe(200);
+
+    const done = await request(app)
+      .patch(`/api/v1/orders/${orderId}/confirm-receipt`)
+      .set('Authorization', `Bearer ${buyerToken}`);
+    expect(done.status).toBe(200);
+
+    const statuses = done.body.data.trackingHistory.map((e) => e.status);
+    expect(statuses).toEqual([
+      'pending_payment',
+      'paid_held',
+      'accepted',
+      'out_for_delivery',
+      'handed_over',
+      'completed',
+    ]);
+  });
 });

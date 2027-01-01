@@ -61,6 +61,13 @@ async function submitReturn(rentalId, borrowerId, { notes = '', photos = [] }) {
     });
     if (!remainingActive) {
       order.status = 'returned';
+      order.trackingHistory.push({
+        status: 'returned',
+        label: 'Return Submitted',
+        note: notes || 'Borrower submitted item return for inspection.',
+        actorRole: 'buyer',
+        at: now,
+      });
       await order.save();
     }
   }

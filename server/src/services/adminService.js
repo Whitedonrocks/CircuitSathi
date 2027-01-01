@@ -342,7 +342,7 @@ async function getReportsSummary() {
     Rental.countDocuments({ status: 'active', dueDate: { $lt: new Date() }, deletedAt: null }),
     User.countDocuments({ deletedAt: null }),
     Order.aggregate([
-      { $match: { status: { $in: ['paid_held', 'accepted', 'handed_over', 'rented', 'returned', 'completed'] }, deletedAt: null } },
+      { $match: { status: { $in: ['paid_held', 'accepted', 'out_for_delivery', 'handed_over', 'rented', 'returned', 'completed'] }, deletedAt: null } },
       { $unwind: '$items' },
       { $group: { _id: '$items.componentId', unitsSoldOrRented: { $sum: '$items.quantity' }, titleSample: { $first: '$items.titleSnapshot' } } },
       { $sort: { unitsSoldOrRented: -1 } },
