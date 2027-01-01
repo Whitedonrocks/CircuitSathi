@@ -369,10 +369,10 @@ export default function HomePage() {
 
       {/* === SECTION 2: PRODUCT GALLERY === */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-base-300/40 pb-6">
-          <div className="space-y-4">
-            <h2 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight">
-              Where Hardware<br />Meets Purpose.
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-base-300/40 pb-5">
+          <div className="space-y-3">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-[2.15rem] font-medium leading-tight tracking-tight">
+              Hardware Ready for Your Build.
             </h2>
             {featured.length > 0 && (
               <div className="inline-flex items-center gap-1 rounded-full bg-base-200/80 p-1">
