@@ -76,6 +76,8 @@ router.patch('/orders/:id/confirm-receipt', authenticate, ctrl.confirmReceipt);
 router.get('/rentals', authenticate, ctrl.listRentals);
 router.get('/rentals/:id', authenticate, ctrl.getRental);
 router.patch('/rentals/:id/return', authenticate, validate(v.rentalReturnSchema), ctrl.returnRental);
+router.patch('/rentals/:id/extend', authenticate, validate(v.extendRentalSchema), ctrl.extendRental);
+router.patch('/rentals/:id/buyout', authenticate, validate(v.buyoutRentalSchema), ctrl.buyoutRental);
 router.patch('/rentals/:id/inspect', authenticate, validate(v.rentalInspectSchema), ctrl.inspectRental);
 
 // Payments

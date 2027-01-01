@@ -1,6 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, AlertTriangle, CheckCircle2, Star, MapPin, Banknote, Truck, Phone, Clock } from 'lucide-react';
+import {
+  ArrowLeft,
+  AlertTriangle,
+  CheckCircle2,
+  Star,
+  MapPin,
+  Banknote,
+  Truck,
+  Phone,
+  Clock,
+  CalendarPlus,
+  ShoppingBag,
+  RotateCcw,
+} from 'lucide-react';
 import { disputesApi, ordersApi, paymentsApi, rentalsApi, reviewsApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -45,6 +58,14 @@ export default function OrderDetailPage() {
     estimatedDelivery: '',
     trackingNote: '',
   });
+  const [rentalActionTab, setRentalActionTab] = useState({});
+  const [returnDetails, setReturnDetails] = useState({
+    returnMethod: 'in_person',
+    returnCarrier: '',
+    returnTrackingNote: '',
+  });
+  const [extendForm, setExtendForm] = useState({ newDueDate: '', paymentMethod: 'cod' });
+  const [buyoutPaymentMethod, setBuyoutPaymentMethod] = useState('cod');
   const [showCodForm, setShowCodForm] = useState(false);
   const [codAddress, setCodAddress] = useState({
     recipientName: '',
@@ -730,86 +751,417 @@ export default function OrderDetailPage() {
         </div>
       )}
 
-      {/* Rentals Return / Inspection */}
-      {rentals.map((r) => (
-        <div key={r._id} className="surface-soft p-6 space-y-4">
-          <div className="flex flex-wrap justify-between gap-2">
-            <h3 className="font-display font-semibold text-sm">
-              Rental Record ({formatDate(r.startDate)} → {formatDate(r.dueDate)})
-            </h3>
-            <span className={`badge ${statusBadgeMeta(r.status).cls} badge-sm rounded-full`}>{statusBadgeMeta(r.status).label}</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deposit Held</span><strong className="font-mono">{formatNpr(r.depositAmount)}</strong></div>
-            <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Late Fee</span><strong className="font-mono">{formatNpr(r.lateFeeAmount)}</strong></div>
-            <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deduction</span><strong className="font-mono">{formatNpr(r.deductionAmount)}</strong></div>
-            <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deposit Refunded</span><strong className="font-mono">{formatNpr(r.depositRefundedAmount)}</strong></div>
-          </div>
+      {/* Rentals Return / Extension / Buyout / Inspection Hub */}
+      {rentals.map((r) => {
+        const listingInfo = typeof r.listingId === 'object' && r.listingId ? r.listingId : null;
+        const canBuyout =
+          Boolean(listingInfo) &&
+          (listingInfo.listingType === 'both' || listingInfo.listingType === 'sale') &&
+          Number(listingInfo.salePrice) > 0;
+        const activeRentalTab = rentalActionTab[r._id] || 'return';
 
-          {r.status === 'active' && isBuyer && (
-            <div className="space-y-3 pt-2 border-t border-base-300/40">
-              <textarea
-                className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
-                placeholder="Return condition notes..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-              <ImageUploader photos={photos} onChange={setPhotos} label="Return Condition Photos" />
-              <button
-                type="button"
-                className="btn-arch-solid !py-2"
-                onClick={() => runAction(() => rentalsApi.submitReturn(r._id, { notes, photos }), 'Return submitted for inspection.')}
-              >
-                Submit Return
-              </button>
-            </div>
-          )}
+        const dueUtc = new Date(r.dueDate);
+        const todayUtc = new Date();
+        todayUtc.setUTCHours(0, 0, 0, 0);
+        const dueDayUtc = new Date(dueUtc);
+        dueDayUtc.setUTCHours(0, 0, 0, 0);
+        const daysRemaining = Math.round((dueDayUtc - todayUtc) / 86400000);
 
-          {r.status === 'return_submitted' && isSeller && (
-            <div className="space-y-3 pt-2 border-t border-base-300/40">
-              <textarea
-                className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
-                placeholder="Inspection notes (describe damage if failing)..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-              <ImageUploader photos={photos} onChange={setPhotos} label="Inspection Photos" />
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="btn btn-success btn-sm rounded-full tactile"
-                  onClick={() =>
-                    runAction(
-                      () => rentalsApi.inspect(r._id, { passed: true, notes, photos }),
-                      'Inspection passed & deposit settled!'
-                    )
-                  }
-                >
-                  Pass Inspection &amp; Settle Deposit
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-error btn-outline btn-sm rounded-full tactile"
-                  onClick={() =>
-                    runAction(
-                      () =>
-                        rentalsApi.inspect(r._id, {
-                          passed: false,
-                          notes,
-                          photos,
-                          damageDescription: notes || 'Item returned damaged.',
-                        }),
-                      'Damage dispute opened & settlement frozen.'
-                    )
-                  }
-                >
-                  Claim Damage (Open Dispute)
-                </button>
+        const nextDayIso = new Date(dueDayUtc.getTime() + 86400000).toISOString().slice(0, 10);
+        const addDaysIso = (days) =>
+          new Date(dueDayUtc.getTime() + days * 86400000).toISOString().slice(0, 10);
+
+        const selectedExtendDate = extendForm.newDueDate;
+        let extendDays = 0;
+        let extendFee = 0;
+        if (selectedExtendDate) {
+          const extDay = new Date(`${selectedExtendDate}T00:00:00.000Z`);
+          if (!Number.isNaN(extDay.getTime()) && extDay > dueDayUtc) {
+            extendDays = Math.round((extDay - dueDayUtc) / 86400000);
+            extendFee = extendDays * Number(r.dailyRate || 0) * Number(r.quantity || 1);
+          }
+        }
+
+        const salePriceTotal = canBuyout ? Number(listingInfo.salePrice) * Number(r.quantity || 1) : 0;
+        const depositApplied = Math.min(Number(r.depositAmount || 0), salePriceTotal);
+        const balanceDue = Math.max(0, salePriceTotal - Number(r.depositAmount || 0));
+        const depositRefund = Math.max(0, Number(r.depositAmount || 0) - salePriceTotal);
+
+        return (
+          <div key={r._id} className="surface-soft p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <h3 className="font-display font-semibold text-sm">
+                  Rental Record{listingInfo?.title ? ` — ${listingInfo.title}` : ''} ({formatDate(r.startDate)} → {formatDate(r.dueDate)})
+                </h3>
+                {r.status === 'active' && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                      daysRemaining < 0
+                        ? 'bg-error/15 text-error'
+                        : daysRemaining === 0
+                          ? 'bg-warning/20 text-warning-content'
+                          : daysRemaining <= 2
+                            ? 'bg-warning/15 text-warning'
+                            : 'bg-success/15 text-success'
+                    }`}
+                  >
+                    <Clock className="size-3" />
+                    {daysRemaining < 0
+                      ? `Overdue by ${Math.abs(daysRemaining)} day(s) — 1.5× daily late fee applies`
+                      : daysRemaining === 0
+                        ? 'Due today!'
+                        : `Due in ${daysRemaining} day(s)`}
+                  </span>
+                )}
               </div>
+              <span className={`badge ${statusBadgeMeta(r.status).cls} badge-sm rounded-full`}>
+                {statusBadgeMeta(r.status).label}
+              </span>
             </div>
-          )}
-        </div>
-      ))}
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deposit Held</span><strong className="font-mono">{formatNpr(r.depositAmount)}</strong></div>
+              <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Late Fee</span><strong className="font-mono">{formatNpr(r.lateFeeAmount)}</strong></div>
+              <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deduction</span><strong className="font-mono">{formatNpr(r.deductionAmount)}</strong></div>
+              <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deposit Refunded</span><strong className="font-mono">{formatNpr(r.depositRefundedAmount)}</strong></div>
+            </div>
+
+            {/* Buyout completed banner */}
+            {r.status === 'bought_out' && r.buyout?.convertedAt && (
+              <div className="rounded-2xl bg-success/15 p-4 text-xs space-y-1">
+                <div className="font-semibold text-success flex items-center gap-1.5">
+                  <ShoppingBag className="size-3.5" /> Purchased Permanently (Rent-to-Own)
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono">
+                  <span>Sale Price: <strong>{formatNpr(r.buyout.salePriceTotal)}</strong></span>
+                  <span>Deposit Applied: <strong>{formatNpr(r.buyout.depositApplied)}</strong></span>
+                  <span>Balance Due: <strong>{formatNpr(r.buyout.balanceDue)}</strong></span>
+                  {r.buyout.depositRefund > 0 && (
+                    <span>Deposit Refund: <strong>{formatNpr(r.buyout.depositRefund)}</strong></span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Extension History */}
+            {r.extensions?.length > 0 && (
+              <div className="rounded-2xl bg-base-100/75 p-3 text-xs space-y-1">
+                <div className="font-semibold text-base-content/75">Extensions ({r.extensions.length})</div>
+                {r.extensions.map((ext, i) => (
+                  <div key={i} className="font-mono text-[11px] text-base-content/70">
+                    +{ext.extraDays}d ({formatDate(ext.previousDueDate)} → {formatDate(ext.newDueDate)}) · {formatNpr(ext.additionalFee)} ({ext.paymentMethod?.toUpperCase()})
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Borrower 3-Action Hub while Active */}
+            {r.status === 'active' && isBuyer && (
+              <div className="space-y-4 pt-2 border-t border-base-300/40">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRentalActionTab((prev) => ({ ...prev, [r._id]: 'return' }))}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 transition-all tactile cursor-pointer ${
+                      activeRentalTab === 'return'
+                        ? 'bg-primary text-primary-content shadow-sm'
+                        : 'bg-base-100 text-base-content/75 hover:bg-base-200'
+                    }`}
+                  >
+                    <RotateCcw className="size-3.5" /> Return Product
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRentalActionTab((prev) => ({ ...prev, [r._id]: 'extend' }))}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 transition-all tactile cursor-pointer ${
+                      activeRentalTab === 'extend'
+                        ? 'bg-primary text-primary-content shadow-sm'
+                        : 'bg-base-100 text-base-content/75 hover:bg-base-200'
+                    }`}
+                  >
+                    <CalendarPlus className="size-3.5" /> Extend Rental
+                  </button>
+                  {canBuyout && (
+                    <button
+                      type="button"
+                      onClick={() => setRentalActionTab((prev) => ({ ...prev, [r._id]: 'buyout' }))}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 transition-all tactile cursor-pointer ${
+                        activeRentalTab === 'buyout'
+                          ? 'bg-primary text-primary-content shadow-sm'
+                          : 'bg-base-100 text-base-content/75 hover:bg-base-200'
+                      }`}
+                    >
+                      <ShoppingBag className="size-3.5" /> Buy Permanently
+                    </button>
+                  )}
+                </div>
+
+                {activeRentalTab === 'return' && (
+                  <div className="rounded-2xl bg-base-100 p-4 shadow-sm space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setReturnDetails((prev) => ({ ...prev, returnMethod: 'in_person' }))}
+                        className={`rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                          returnDetails.returnMethod === 'in_person'
+                            ? 'bg-primary/15 text-primary ring-1 ring-primary/40'
+                            : 'bg-base-200/70 text-base-content/70'
+                        }`}
+                      >
+                        In-Person Handover
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReturnDetails((prev) => ({ ...prev, returnMethod: 'courier' }))}
+                        className={`rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                          returnDetails.returnMethod === 'courier'
+                            ? 'bg-primary/15 text-primary ring-1 ring-primary/40'
+                            : 'bg-base-200/70 text-base-content/70'
+                        }`}
+                      >
+                        Courier Parcel Return
+                      </button>
+                    </div>
+
+                    {returnDetails.returnMethod === 'courier' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          className="input input-sm input-bordered rounded-xl w-full"
+                          placeholder="Courier / Rider name (e.g. Pathao)"
+                          value={returnDetails.returnCarrier}
+                          onChange={(e) => setReturnDetails((prev) => ({ ...prev, returnCarrier: e.target.value }))}
+                        />
+                        <input
+                          type="text"
+                          className="input input-sm input-bordered rounded-xl w-full"
+                          placeholder="Tracking ID / phone note"
+                          value={returnDetails.returnTrackingNote}
+                          onChange={(e) => setReturnDetails((prev) => ({ ...prev, returnTrackingNote: e.target.value }))}
+                        />
+                      </div>
+                    )}
+
+                    <textarea
+                      className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
+                      placeholder="Return condition notes..."
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                    />
+                    <ImageUploader photos={photos} onChange={setPhotos} label="Return Condition Photos" />
+                    <button
+                      type="button"
+                      className="btn-arch-solid !py-2.5 !px-6"
+                      onClick={() =>
+                        runAction(
+                          () =>
+                            rentalsApi.submitReturn(r._id, {
+                              notes,
+                              photos,
+                              returnMethod: returnDetails.returnMethod,
+                              returnCarrier: returnDetails.returnCarrier,
+                              returnTrackingNote: returnDetails.returnTrackingNote,
+                            }),
+                          'Return submitted to seller for inspection!'
+                        )
+                      }
+                    >
+                      Submit Return to Seller
+                    </button>
+                  </div>
+                )}
+
+                {activeRentalTab === 'extend' && (
+                  <div className="rounded-2xl bg-base-100 p-4 shadow-sm space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-medium text-base-content/70">Quick extend:</span>
+                      {[3, 7, 14].map((d) => (
+                        <button
+                          key={d}
+                          type="button"
+                          onClick={() => setExtendForm((prev) => ({ ...prev, newDueDate: addDaysIso(d) }))}
+                          className="rounded-full bg-base-200 hover:bg-primary hover:text-primary-content px-3 py-1 text-xs font-medium transition-colors cursor-pointer"
+                        >
+                          +{d} days
+                        </button>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <label className="block space-y-1">
+                        <span className="text-xs font-semibold">New Return Date *</span>
+                        <input
+                          type="date"
+                          min={nextDayIso}
+                          className="input input-sm input-bordered rounded-xl w-full"
+                          value={extendForm.newDueDate}
+                          onChange={(e) => setExtendForm((prev) => ({ ...prev, newDueDate: e.target.value }))}
+                        />
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="text-xs font-semibold">Payment Method</span>
+                        <select
+                          className="select select-sm select-bordered rounded-xl w-full"
+                          value={extendForm.paymentMethod}
+                          onChange={(e) => setExtendForm((prev) => ({ ...prev, paymentMethod: e.target.value }))}
+                        >
+                          <option value="cod">Cash on Delivery / Handover</option>
+                          <option value="esewa">eSewa</option>
+                          <option value="khalti">Khalti</option>
+                        </select>
+                      </label>
+                    </div>
+                    {extendDays > 0 && (
+                      <div className="rounded-xl bg-base-200/70 p-3 text-xs flex justify-between font-mono tabular-nums">
+                        <span>Extra {extendDays} day(s) × {formatNpr(r.dailyRate)}/d × {r.quantity}</span>
+                        <strong className="text-primary">{formatNpr(extendFee)}</strong>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      disabled={extendDays <= 0}
+                      className="btn-arch-solid !py-2.5 !px-6 disabled:opacity-50"
+                      onClick={() =>
+                        runAction(
+                          () => rentalsApi.extend(r._id, extendForm),
+                          `Rental extended by ${extendDays} day(s)!`
+                        )
+                      }
+                    >
+                      Confirm Extension
+                    </button>
+                  </div>
+                )}
+
+                {activeRentalTab === 'buyout' && canBuyout && (
+                  <div className="rounded-2xl bg-base-100 p-4 shadow-sm space-y-3">
+                    <p className="text-xs text-base-content/75">
+                      Love this component? Convert your active rental into a <strong>permanent purchase</strong> — your held security deposit is automatically credited toward the sale price.
+                    </p>
+                    <div className="rounded-xl bg-base-200/70 p-3.5 text-xs space-y-1.5 font-mono tabular-nums">
+                      <div className="flex justify-between">
+                        <span>Permanent Sale Price ({r.quantity}×)</span>
+                        <span>{formatNpr(salePriceTotal)}</span>
+                      </div>
+                      <div className="flex justify-between text-success">
+                        <span>Security Deposit Credited</span>
+                        <span>− {formatNpr(depositApplied)}</span>
+                      </div>
+                      <div className="flex justify-between font-bold text-sm border-t border-base-300/60 pt-1.5">
+                        <span>{depositRefund > 0 ? 'Deposit Refund to You' : 'Remaining Balance Due'}</span>
+                        <span className="text-primary">{formatNpr(depositRefund > 0 ? depositRefund : balanceDue)}</span>
+                      </div>
+                    </div>
+                    <label className="block space-y-1 max-w-xs">
+                      <span className="text-xs font-semibold">Balance Payment Method</span>
+                      <select
+                        className="select select-sm select-bordered rounded-xl w-full"
+                        value={buyoutPaymentMethod}
+                        onChange={(e) => setBuyoutPaymentMethod(e.target.value)}
+                      >
+                        <option value="cod">Cash on Handover / COD</option>
+                        <option value="esewa">eSewa</option>
+                        <option value="khalti">Khalti</option>
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      className="btn-arch-solid !py-2.5 !px-6"
+                      onClick={() =>
+                        runAction(
+                          () => rentalsApi.buyout(r._id, { paymentMethod: buyoutPaymentMethod }),
+                          'Purchased permanently! It is now yours.'
+                        )
+                      }
+                    >
+                      <ShoppingBag className="size-4" /> Buy &amp; Keep Permanently
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Lender Return Review & Receipt Confirmation */}
+            {r.status === 'return_submitted' && isSeller && (
+              <div className="space-y-3 pt-2 border-t border-base-300/40">
+                <div className="rounded-2xl bg-primary/10 ring-1 ring-primary/25 p-4 space-y-2 text-xs">
+                  <div className="font-semibold text-primary flex items-center gap-1.5">
+                    <Truck className="size-4" /> Borrower Return Details
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1">
+                    <span>
+                      <strong>Method:</strong>{' '}
+                      {r.returnInspection?.returnMethod === 'courier' ? 'Courier Parcel Return' : 'In-Person Handover'}
+                    </span>
+                    {r.returnInspection?.returnCarrier && (
+                      <span><strong>Courier:</strong> {r.returnInspection.returnCarrier}</span>
+                    )}
+                    {r.returnInspection?.returnTrackingNote && (
+                      <span><strong>Tracking:</strong> {r.returnInspection.returnTrackingNote}</span>
+                    )}
+                  </div>
+                  {r.returnInspection?.borrowerNotes && (
+                    <p><strong>Borrower Notes:</strong> {r.returnInspection.borrowerNotes}</p>
+                  )}
+                  {r.returnInspection?.borrowerPhotos?.length > 0 && (
+                    <div className="flex gap-2 flex-wrap pt-1">
+                      {r.returnInspection.borrowerPhotos.map((p, i) => (
+                        <a key={p.url || i} href={p.url} target="_blank" rel="noreferrer">
+                          <img
+                            src={p.url}
+                            alt={`Return photo ${i + 1}`}
+                            className="size-16 rounded-xl object-cover shadow-sm hover:scale-105 transition-transform"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <textarea
+                  className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
+                  placeholder="Inspection notes (describe damage if failing)..."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+                <ImageUploader photos={photos} onChange={setPhotos} label="Inspection Photos" />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm rounded-full tactile"
+                    onClick={() =>
+                      runAction(
+                        () => rentalsApi.inspect(r._id, { passed: true, notes, photos }),
+                        'Product received back! Deposit settled.'
+                      )
+                    }
+                  >
+                    Confirm Product Received Back &amp; Pass Inspection
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-error btn-outline btn-sm rounded-full tactile"
+                    onClick={() =>
+                      runAction(
+                        () =>
+                          rentalsApi.inspect(r._id, {
+                            passed: false,
+                            notes,
+                            photos,
+                            damageDescription: notes || 'Item returned damaged.',
+                          }),
+                        'Damage dispute opened & settlement frozen.'
+                      )
+                    }
+                  >
+                    Report Damage (Open Dispute)
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
 
       {/* Timestamped Tracking Timeline */}
       {order.trackingHistory?.length > 0 && (

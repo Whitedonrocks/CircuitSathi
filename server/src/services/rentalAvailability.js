@@ -37,16 +37,26 @@ function computePeakOverlap(rentals, windowStart, windowEnd) {
   return peak;
 }
 
-async function getOverlappingBookedQty(listingId, startDate, endDate, session = null) {
+async function getOverlappingBookedQty(
+  listingId,
+  startDate,
+  endDate,
+  session = null,
+  excludeRentalId = null
+) {
   const s = startOfUtcDay(startDate);
   const e = startOfUtcDay(endDate);
-  const query = Rental.find({
+  const filter = {
     listingId,
     deletedAt: null,
     status: { $in: BLOCKING_RENTAL_STATUSES },
     startDate: { $lt: e },
     dueDate: { $gt: s },
-  }).select('startDate dueDate quantity');
+  };
+  if (excludeRentalId) {
+    filter._id = { $ne: excludeRentalId };
+  }
+  const query = Rental.find(filter).select('startDate dueDate quantity');
   if (session) query.session(session);
   const rentals = await query.lean();
   return computePeakOverlap(rentals, s, e);
@@ -56,14 +66,23 @@ async function getOverlappingBookedQty(listingId, startDate, endDate, session = 
  * Dual-mode ('both') sale check: computes the peak overlapping booked rental quantity
  * from today onwards across all blocking rentals.
  */
-async function getPeakFutureBookedQty(listingId, fromDate = new Date(), session = null) {
+async function getPeakFutureBookedQty(
+  listingId,
+  fromDate = new Date(),
+  session = null,
+  excludeRentalId = null
+) {
   const from = startOfUtcDay(fromDate);
-  const query = Rental.find({
+  const filter = {
     listingId,
     deletedAt: null,
     status: { $in: BLOCKING_RENTAL_STATUSES },
     dueDate: { $gt: from },
-  }).select('startDate dueDate quantity');
+  };
+  if (excludeRentalId) {
+    filter._id = { $ne: excludeRentalId };
+  }
+  const query = Rental.find(filter).select('startDate dueDate quantity');
   if (session) query.session(session);
   const rentals = await query.lean();
   if (rentals.length === 0) return 0;

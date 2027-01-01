@@ -66,6 +66,8 @@ export const rentalsApi = {
   list: (params) => api.get('/rentals', { params }),
   get: (id) => api.get(`/rentals/${id}`),
   submitReturn: (id, payload) => api.patch(`/rentals/${id}/return`, payload),
+  extend: (id, payload) => api.patch(`/rentals/${id}/extend`, payload),
+  buyout: (id, payload) => api.patch(`/rentals/${id}/buyout`, payload),
   inspect: (id, payload) => api.patch(`/rentals/${id}/inspect`, payload),
 };
 

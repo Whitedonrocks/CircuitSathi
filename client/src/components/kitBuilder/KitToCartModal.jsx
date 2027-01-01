@@ -64,18 +64,38 @@ export default function KitToCartModal({ resolvedData, onClose, onConfirm, submi
                         {row.componentName} <span className="text-base-content/60 font-normal">×{row.quantity}</span>
                       </span>
                     </div>
-                    <select
-                      className="select select-xs select-bordered"
-                      value={row.mode}
-                      onChange={(e) => updateRow(idx, { mode: e.target.value })}
-                    >
-                      {(current.listingType === 'sale' || current.listingType === 'both') && (
-                        <option value="sale">Buy ({formatNpr(current.salePrice)})</option>
-                      )}
-                      {(current.listingType === 'rent' || current.listingType === 'both') && (
-                        <option value="rent">Rent ({formatNpr(current.dailyRate)}/day)</option>
-                      )}
-                    </select>
+                    {current.listingType === 'both' ? (
+                      <div className="inline-flex items-center rounded-full bg-base-200 p-1 gap-1">
+                        <button
+                          type="button"
+                          onClick={() => updateRow(idx, { mode: 'sale' })}
+                          className={`rounded-full px-3 py-1 text-xs font-medium transition-all tactile cursor-pointer ${
+                            row.mode === 'sale'
+                              ? 'bg-primary text-primary-content shadow-sm'
+                              : 'text-base-content/70 hover:text-base-content'
+                          }`}
+                        >
+                          Buy Permanently ({formatNpr(current.salePrice)})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateRow(idx, { mode: 'rent' })}
+                          className={`rounded-full px-3 py-1 text-xs font-medium transition-all tactile cursor-pointer ${
+                            row.mode === 'rent'
+                              ? 'bg-primary text-primary-content shadow-sm'
+                              : 'text-base-content/70 hover:text-base-content'
+                          }`}
+                        >
+                          Rent ({formatNpr(current.dailyRate)}/d)
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="rounded-full bg-base-200 px-3 py-1 text-xs font-medium">
+                        {current.listingType === 'sale'
+                          ? `Buy Permanently (${formatNpr(current.salePrice)})`
+                          : `Rent (${formatNpr(current.dailyRate)}/day)`}
+                      </span>
+                    )}
                   </div>
 
                   <select

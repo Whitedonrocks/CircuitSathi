@@ -195,6 +195,14 @@ module.exports = {
     const rental = await rentalService.submitReturn(req.params.id, req.user._id, req.body);
     res.json({ success: true, data: rental });
   }),
+  extendRental: asyncHandler(async (req, res) => {
+    const result = await rentalService.extendRental(req.params.id, req.user._id, req.body);
+    res.json({ success: true, data: result });
+  }),
+  buyoutRental: asyncHandler(async (req, res) => {
+    const result = await rentalService.buyoutRental(req.params.id, req.user._id, req.body);
+    res.json({ success: true, data: result });
+  }),
   inspectRental: asyncHandler(async (req, res) => {
     const result = await rentalService.inspectReturn(req.params.id, req.user._id, req.body);
     res.json({ success: true, data: result });

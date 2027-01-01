@@ -217,7 +217,7 @@ export default function ListingDetailPage() {
                   }`}
                 >
                   <ShoppingBag className="size-3.5 shrink-0" />
-                  <span>Buy</span>
+                  <span>Buy Permanently</span>
                   <span className="font-mono tabular-nums opacity-85 hidden sm:inline">
                     {formatNpr(listing.salePrice)}
                   </span>
@@ -267,6 +267,12 @@ export default function ListingDetailPage() {
                       + {formatNpr(listing.deposit)} refundable deposit (max {listing.maxRentalDays} days)
                     </span>
                   </div>
+                  {listing.listingType === 'both' && (
+                    <p className="rounded-xl bg-primary/10 px-3 py-2 text-xs text-base-content/80">
+                      Reaching your return deadline? You can <strong>extend the rental</strong> or{' '}
+                      <strong>buy &amp; keep this item permanently</strong> right from your Order page (deposit applies toward the purchase price).
+                    </p>
+                  )}
                   <div className="grid grid-cols-2 gap-3">
                     <label className="text-xs space-y-1">
                       <span className="flex items-center gap-1 font-medium"><Calendar className="size-3.5" /> Start Date</span>

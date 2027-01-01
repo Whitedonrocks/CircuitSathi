@@ -389,7 +389,9 @@ async function getOrderById(orderId, user) {
 
   const { Payment, Dispute, Review } = require('../models');
   const [rentals, payment, dispute, reviews] = await Promise.all([
-    Rental.find({ orderId: order._id, deletedAt: null }).lean(),
+    Rental.find({ orderId: order._id, deletedAt: null })
+      .populate('listingId', 'title listingType salePrice dailyRate deposit maxRentalDays availableQuantity')
+      .lean(),
     Payment.findOne({ checkoutGroupId: order.checkoutGroupId, deletedAt: null }).lean(),
     Dispute.findOne({ orderId: order._id, deletedAt: null }).lean(),
     Review.find({ orderId: order._id }).lean(),

@@ -157,4 +157,142 @@ describe('Rentals, Overlap Blocking & Dual-Mode Stock Validation (REQ-29 to REQ-
     expect(completedOrder.commissionAmount).toBe(5); // 5% of 100 rentalFee, NEVER deposit!
     expect(completedOrder.sellerPayable).toBe(95);
   });
+
+  test('Borrower can extend rental (overlap blocked), submit courier return details, and lender sees them', async () => {
+    await request(app)
+      .post('/api/v1/cart/items')
+      .set('Authorization', `Bearer ${borrower1Token}`)
+      .send({
+        listingId: String(bothListing._id),
+        mode: 'rent',
+        quantity: 1,
+        rentalStartDate: dayFromNow(1),
+        rentalEndDate: dayFromNow(3), // 2 days -> rentalFee 100, deposit 300
+      });
+    const chk = await request(app)
+      .post('/api/v1/orders/checkout')
+      .set('Authorization', `Bearer ${borrower1Token}`);
+    const orderId = chk.body.data.orders[0]._id;
+
+    await Order.findByIdAndUpdate(orderId, { status: 'paid_held', settlementStatus: 'held' });
+    await request(app).patch(`/api/v1/orders/${orderId}/accept`).set('Authorization', `Bearer ${lenderToken}`);
+    await request(app)
+      .patch(`/api/v1/orders/${orderId}/handover`)
+      .set('Authorization', `Bearer ${lenderToken}`)
+      .send({ notes: 'Clean board' });
+
+    const rental = await Rental.findOne({ orderId });
+
+    // Extend by +4 days -> dayFromNow(7)
+    const extRes = await request(app)
+      .patch(`/api/v1/rentals/${rental._id}/extend`)
+      .set('Authorization', `Bearer ${borrower1Token}`)
+      .send({ newDueDate: dayFromNow(7), paymentMethod: 'esewa' });
+    expect(extRes.status).toBe(200);
+    expect(extRes.body.data.extraDays).toBe(4);
+    expect(extRes.body.data.additionalFee).toBe(200);
+    expect(extRes.body.data.rental.extensions.length).toBe(1);
+    expect((await Order.findById(orderId)).subtotal).toBe(300);
+
+    // Another student books days +8 to +10, blocking extension past +8
+    await request(app)
+      .post('/api/v1/cart/items')
+      .set('Authorization', `Bearer ${borrower2Token}`)
+      .send({
+        listingId: String(bothListing._id),
+        mode: 'rent',
+        quantity: 1,
+        rentalStartDate: dayFromNow(8),
+        rentalEndDate: dayFromNow(10),
+      });
+    await request(app)
+      .post('/api/v1/orders/checkout')
+      .set('Authorization', `Bearer ${borrower2Token}`);
+
+    const blockedExt = await request(app)
+      .patch(`/api/v1/rentals/${rental._id}/extend`)
+      .set('Authorization', `Bearer ${borrower1Token}`)
+      .send({ newDueDate: dayFromNow(10), paymentMethod: 'cod' });
+    expect(blockedExt.status).toBe(409);
+
+    // Return via courier with tracking details
+    const retRes = await request(app)
+      .patch(`/api/v1/rentals/${rental._id}/return`)
+      .set('Authorization', `Bearer ${borrower1Token}`)
+      .send({
+        notes: 'Wrapped in bubble wrap',
+        returnMethod: 'courier',
+        returnCarrier: 'Pathao Parcel',
+        returnTrackingNote: 'TRK-RET-99',
+      });
+    expect(retRes.status).toBe(200);
+
+    // Lender sees borrower return method & tracking via order detail
+    const detail = await request(app)
+      .get(`/api/v1/orders/${orderId}`)
+      .set('Authorization', `Bearer ${lenderToken}`);
+    expect(detail.status).toBe(200);
+    const ri = detail.body.data.rentals[0].returnInspection;
+    expect(ri.returnMethod).toBe('courier');
+    expect(ri.returnCarrier).toBe('Pathao Parcel');
+    expect(ri.returnTrackingNote).toBe('TRK-RET-99');
+
+    // Lender confirms receipt & passes inspection
+    const inspRes = await request(app)
+      .patch(`/api/v1/rentals/${rental._id}/inspect`)
+      .set('Authorization', `Bearer ${lenderToken}`)
+      .send({ passed: true, notes: 'Received safely' });
+    expect(inspRes.status).toBe(200);
+    expect(inspRes.body.data.rental.status).toBe('completed');
+  });
+
+  test('Borrower can buy out active dual-mode rental (Rent-to-Own) applying deposit toward sale price', async () => {
+    await request(app)
+      .post('/api/v1/cart/items')
+      .set('Authorization', `Bearer ${borrower1Token}`)
+      .send({
+        listingId: String(bothListing._id),
+        mode: 'rent',
+        quantity: 1,
+        rentalStartDate: dayFromNow(1),
+        rentalEndDate: dayFromNow(3), // deposit 300, salePrice 900
+      });
+    const chk = await request(app)
+      .post('/api/v1/orders/checkout')
+      .set('Authorization', `Bearer ${borrower1Token}`);
+    const orderId = chk.body.data.orders[0]._id;
+
+    await Order.findByIdAndUpdate(orderId, { status: 'paid_held', settlementStatus: 'held' });
+    await request(app).patch(`/api/v1/orders/${orderId}/accept`).set('Authorization', `Bearer ${lenderToken}`);
+    await request(app)
+      .patch(`/api/v1/orders/${orderId}/handover`)
+      .set('Authorization', `Bearer ${lenderToken}`)
+      .send({ notes: 'Handed over' });
+
+    const rental = await Rental.findOne({ orderId });
+
+    const buyRes = await request(app)
+      .patch(`/api/v1/rentals/${rental._id}/buyout`)
+      .set('Authorization', `Bearer ${borrower1Token}`)
+      .send({ paymentMethod: 'esewa' });
+    expect(buyRes.status).toBe(200);
+    expect(buyRes.body.data.rental.status).toBe('bought_out');
+    expect(buyRes.body.data.buyout).toMatchObject({
+      salePriceTotal: 900,
+      depositApplied: 300,
+      balanceDue: 600,
+      depositRefund: 0,
+    });
+
+    const updatedListing = await Listing.findById(bothListing._id);
+    expect(updatedListing.availableQuantity).toBe(0);
+
+    const updatedOrder = await Order.findById(orderId);
+    expect(updatedOrder.status).toBe('completed');
+    expect(
+      updatedOrder.trackingHistory.some((e) =>
+        /Purchased Permanently/i.test(e.label)
+      )
+    ).toBe(true);
+  });
 });

@@ -231,6 +231,18 @@ const handoverSchema = z.object({
 const rentalReturnSchema = z.object({
   notes: z.string().max(1000).optional().default(''),
   photos: z.array(photoSchema).max(5).optional().default([]),
+  returnMethod: z.enum(['in_person', 'courier', '']).optional().default('in_person'),
+  returnCarrier: z.string().trim().max(120).optional().default(''),
+  returnTrackingNote: z.string().trim().max(300).optional().default(''),
+});
+
+const extendRentalSchema = z.object({
+  newDueDate: z.string().min(8),
+  paymentMethod: z.enum(['esewa', 'khalti', 'cod']).default('cod'),
+});
+
+const buyoutRentalSchema = z.object({
+  paymentMethod: z.enum(['esewa', 'khalti', 'cod']).default('cod'),
 });
 
 const rentalInspectSchema = z.object({
@@ -342,6 +354,8 @@ module.exports = {
   outForDeliverySchema,
   handoverSchema,
   rentalReturnSchema,
+  extendRentalSchema,
+  buyoutRentalSchema,
   rentalInspectSchema,
   deliveryAddressSchema,
   checkoutSchema,

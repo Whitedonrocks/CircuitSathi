@@ -32,6 +32,7 @@ export function statusBadgeMeta(status) {
     reserved: { label: 'Reserved', cls: 'badge-warning' },
     active: { label: 'Active Rental', cls: 'badge-info' },
     return_submitted: { label: 'Return Submitted', cls: 'badge-secondary' },
+    bought_out: { label: 'Bought Out (Kept)', cls: 'badge-success' },
     open: { label: 'Open', cls: 'badge-error' },
     under_review: { label: 'Under Review', cls: 'badge-warning' },
     resolved: { label: 'Resolved', cls: 'badge-success' },
