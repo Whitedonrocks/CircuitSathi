@@ -9,7 +9,7 @@ import TiltCard from '../components/common/TiltCard';
 import ScrollReveal from '../components/common/ScrollReveal';
 import { usePageTitle } from '../hooks/usePageTitle';
 
-const HOME_FEATURED_CACHE_KEY = 'circuitsathi_home_featured';
+const HOME_FEATURED_CACHE_KEY = 'circuitsathi_home_featured_v2';
 const HOME_FEATURED_CACHE_TTL_MS = 10 * 60 * 1000;
 const RETRY_DELAYS_MS = [800, 2000];
 
@@ -161,7 +161,7 @@ export default function HomePage() {
     }
 
     listingsApi
-      .search({ sort: 'rating', limit: 8 })
+      .search({ sort: 'rating', limit: 12 })
       .then((res) => {
         if (!mountedRef.current || reqId !== fetchIdRef.current) return;
         const items = Array.isArray(res.data?.data) ? res.data.data : [];

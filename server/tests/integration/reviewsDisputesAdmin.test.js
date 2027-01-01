@@ -224,9 +224,9 @@ describe('Reviews, Disputes & Admin Integration (REQ-40 to REQ-49)', () => {
     expect(getReset.body.success).toBe(true);
     expect(getReset.body.data.counts).toMatchObject({
       components: 26,
-      listings: 25,
-      approvedListings: 23,
-      pendingListings: 2,
+      listings: 44,
+      approvedListings: 40,
+      pendingListings: 4,
       kits: 2,
     });
 
@@ -247,9 +247,9 @@ describe('Reviews, Disputes & Admin Integration (REQ-40 to REQ-49)', () => {
     expect(postReset.status).toBe(200);
     expect(postReset.body.data.counts).toMatchObject({
       components: 26,
-      listings: 25,
-      approvedListings: 23,
-      pendingListings: 2,
+      listings: 44,
+      approvedListings: 40,
+      pendingListings: 4,
       kits: 2,
     });
   });
