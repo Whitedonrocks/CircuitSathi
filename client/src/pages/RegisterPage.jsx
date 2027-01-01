@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ShoppingCart } from 'lucide-react';
 import { authApi } from '../api';
 import { getErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
-import { getPendingCartItem } from '../utils/pendingCart';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function RegisterPage() {
@@ -14,7 +12,6 @@ export default function RegisterPage() {
   const { showToast } = useToast();
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
   const [loading, setLoading] = useState(false);
-  const pendingItem = getPendingCartItem();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,28 +34,6 @@ export default function RegisterPage() {
           <h1 className="font-display text-2xl font-bold">Create Student Account</h1>
           <p className="text-xs text-base-content/70 mt-1">One verified account can buy, rent &amp; sell components</p>
         </div>
-
-        {pendingItem && (
-          <div className="rounded-2xl bg-primary/10 px-4 py-3 text-xs flex items-start gap-2.5">
-            <ShoppingCart className="size-4 text-primary shrink-0 mt-0.5" />
-            <div className="flex-1 min-w-0 space-y-0.5">
-              <div className="font-semibold text-base-content">Your cart selection is saved</div>
-              <div className="text-base-content/85 truncate">
-                {pendingItem.title}{' '}
-                <span className="font-mono">
-                  (×{pendingItem.quantity} ·{' '}
-                  {pendingItem.mode === 'rent'
-                    ? `Rent ${pendingItem.rentalStartDate} → ${pendingItem.rentalEndDate}`
-                    : 'Buy Permanently'}
-                  )
-                </span>
-              </div>
-              <div className="text-base-content/65">
-                It will be added automatically after you verify and sign in.
-              </div>
-            </div>
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <label className="block space-y-1">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { User, UserPlus, ShieldCheck, ShoppingCart, X } from 'lucide-react';
+import { User, UserPlus, ShieldCheck } from 'lucide-react';
 import { cartApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -19,12 +19,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [pendingItem, setPendingItem] = useState(() => getPendingCartItem());
-
-  const handleDismissPending = () => {
-    clearPendingCartItem();
-    setPendingItem(null);
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -43,7 +37,6 @@ export default function LoginPage() {
           });
           await refreshCart(true);
           clearPendingCartItem();
-          setPendingItem(null);
           showToast(
             `Welcome back, ${user.name}! Added "${pending.title}" (×${pending.quantity}) to your cart.`,
             'success'
@@ -60,7 +53,6 @@ export default function LoginPage() {
           );
           if (cartErr?.response?.status === 403) {
             clearPendingCartItem();
-            setPendingItem(null);
           }
           navigate(location.state?.from || pending.returnTo || '/', { replace: true });
           return;
@@ -88,34 +80,6 @@ export default function LoginPage() {
           <h1 className="font-display text-2xl font-bold">Sign in to CircuitSathi</h1>
           <p className="text-xs text-base-content/70 mt-1">Buy, sell, rent &amp; build compatible kits</p>
         </div>
-
-        {pendingItem && (
-          <div className="rounded-2xl bg-primary/10 px-4 py-3 text-xs flex items-start gap-2.5">
-            <ShoppingCart className="size-4 text-primary shrink-0 mt-0.5" />
-            <div className="flex-1 min-w-0 space-y-0.5">
-              <div className="font-semibold text-base-content">Saved for your cart:</div>
-              <div className="text-base-content/85 truncate">
-                {pendingItem.title}{' '}
-                <span className="font-mono">
-                  (×{pendingItem.quantity} ·{' '}
-                  {pendingItem.mode === 'rent'
-                    ? `Rent ${pendingItem.rentalStartDate} → ${pendingItem.rentalEndDate}`
-                    : 'Buy Permanently'}
-                  )
-                </span>
-              </div>
-              <div className="text-base-content/65">Will be added automatically once you sign in.</div>
-            </div>
-            <button
-              type="button"
-              onClick={handleDismissPending}
-              aria-label="Dismiss saved cart item"
-              className="btn btn-ghost btn-xs btn-circle shrink-0"
-            >
-              <X className="size-3.5" />
-            </button>
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <label className="block space-y-1">

@@ -137,7 +137,6 @@ export default function ListingDetailPage() {
         rentalEndDate: mode === 'rent' ? rentalEndDate : null,
         returnTo: `/listings/${listing._id}`,
       });
-      showToast('Sign in or register — your selection is saved and will be added to your cart automatically.', 'info');
       navigate('/login', { state: { from: `/listings/${listing._id}` } });
       return;
     }

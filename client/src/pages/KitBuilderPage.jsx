@@ -115,7 +115,6 @@ export default function KitBuilderPage() {
           }
           if (validParts.length > 0) setSelectedParts(validParts);
           clearPendingKitDraft();
-          showToast('Restored your saved kit draft.', 'info');
         } else {
           const preferred = bList.find((b) => b.slug === prefs.defaultBoardSlug);
           if (preferred) setBoardId(preferred._id);
@@ -201,7 +200,6 @@ export default function KitBuilderPage() {
   const saveKit = async () => {
     if (!user) {
       setPendingKitDraft({ kitTitle, boardId, selectedParts });
-      showToast('Sign in to save or add your kit — your selected parts are preserved.', 'info');
       navigate('/login', { state: { from: '/kit-builder' } });
       return null;
     }
@@ -227,7 +225,6 @@ export default function KitBuilderPage() {
   const handleResolveToCart = async () => {
     if (!user) {
       setPendingKitDraft({ kitTitle, boardId, selectedParts });
-      showToast('Sign in to save or add your kit — your selected parts are preserved.', 'info');
       navigate('/login', { state: { from: '/kit-builder' } });
       return;
     }
