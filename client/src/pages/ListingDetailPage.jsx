@@ -50,32 +50,30 @@ export default function ListingDetailPage() {
 
         const autoAdded = location.state?.autoAdded;
         const pending = getPendingCartItem();
-        const saved =
-          (autoAdded?.listingId === l._id ? autoAdded : null) ||
-          (pending?.listingId === l._id ? pending : null);
+        const isAutoAdded = autoAdded?.listingId === l._id;
 
-        if (saved) {
+        if (!isAutoAdded && pending?.listingId === l._id) {
           const restoredMode =
             l.listingType === 'both'
-              ? saved.mode === 'rent'
+              ? pending.mode === 'rent'
                 ? 'rent'
                 : 'sale'
               : l.listingType === 'rent'
                 ? 'rent'
                 : 'sale';
           setMode(restoredMode);
-          setQuantity(Math.min(Math.max(1, Number(saved.quantity) || 1), Math.max(1, l.availableQuantity || 1)));
-          setRentalStartDate(saved.rentalStartDate || '');
-          setRentalEndDate(saved.rentalEndDate || '');
-          if (autoAdded?.listingId === l._id) {
-            setJustAdded(true);
-            window.setTimeout(() => setJustAdded(false), 2500);
-          }
+          setQuantity(Math.min(Math.max(1, Number(pending.quantity) || 1), Math.max(1, l.availableQuantity || 1)));
+          setRentalStartDate(pending.rentalStartDate || '');
+          setRentalEndDate(pending.rentalEndDate || '');
         } else {
           setMode(l.listingType === 'rent' ? 'rent' : 'sale');
           setQuantity(1);
           setRentalStartDate('');
           setRentalEndDate('');
+          if (isAutoAdded) {
+            setJustAdded(true);
+            window.setTimeout(() => setJustAdded(false), 2500);
+          }
         }
 
         setRecs(rRes.data.data || []);
@@ -153,6 +151,10 @@ export default function ListingDetailPage() {
         clearPendingCartItem();
       }
       await refreshCart();
+      setMode(listing.listingType === 'rent' ? 'rent' : 'sale');
+      setQuantity(1);
+      setRentalStartDate('');
+      setRentalEndDate('');
       showToast('Added to cart!', 'success');
       setJustAdded(true);
       window.setTimeout(() => setJustAdded(false), 1600);
