@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import { listingsApi } from '../api';
 import ListingCard from '../components/catalog/ListingCard';
 import SafetyDisclaimer from '../components/common/SafetyDisclaimer';
+import TiltCard from '../components/common/TiltCard';
+import ScrollReveal from '../components/common/ScrollReveal';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const HERO_COLLECTIONS = [
@@ -195,147 +197,161 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Sculpted Hero Photograph */}
+          {/* Right Sculpted 3D Cursor-Tilt Hero Photograph */}
           <div className="lg:col-span-5 relative group">
-            <div className="rounded-[2rem] bg-base-200 shadow-lg overflow-hidden aspect-[4/3] sm:aspect-auto sm:h-[400px]">
+            <TiltCard className="rounded-[2rem] bg-base-200 shadow-lg overflow-hidden aspect-[4/3] sm:aspect-auto sm:h-[400px]">
               <img
                 key={currentHero.image}
                 src={currentHero.image}
                 alt={currentHero.label}
                 className="w-full h-full object-cover animate-page-enter transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
-            </div>
-            <div className="absolute bottom-4 left-4 rounded-full surface-glass px-4 py-1.5 font-mono text-[11px] tracking-wide text-base-content/90">
-              25+ Verified Parts · NPR
-            </div>
+              <div className="absolute bottom-4 left-4 rounded-full surface-glass px-4 py-1.5 font-mono text-[11px] tracking-wide text-base-content/90 inline-flex items-center gap-2">
+                <span className="relative flex size-2" aria-hidden="true">
+                  <span className="animate-led-ring absolute inline-flex h-full w-full rounded-full bg-success" />
+                  <span className="relative inline-flex rounded-full size-2 bg-success" />
+                </span>
+                <span>25+ Verified Parts · NPR</span>
+              </div>
+            </TiltCard>
           </div>
         </div>
 
         {/* 3 Floating Bento Highlight Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 pt-2">
-          <div className="md:col-span-5 rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col justify-between gap-3">
-            <span className="rounded-full bg-base-100 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/65 w-fit shadow-sm">
-              Compatibility Engine
-            </span>
-            <p className="text-xs text-base-content/75 leading-relaxed">
-              Flags 5V/3.3V mismatches, shared I2C/SPI CS pins, address collisions, and rail limits automatically.
-            </p>
-            <Link to="/kit-builder" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline w-fit">
-              Run a check <ArrowRight className="size-3" />
-            </Link>
-          </div>
-
-          <div className="hidden md:flex md:col-span-2 items-center justify-center rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-4">
-            <div className="size-24 rounded-full overflow-hidden shadow-md ring-4 ring-base-100">
-              <img
-                src="/images/components/esp32-devkit-v1.jpg"
-                alt="ESP32 DevKit V1"
-                className="w-full h-full object-cover"
-              />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-2">
+          <ScrollReveal delay={0} className="md:col-span-5 flex">
+            <div className="w-full rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col justify-between gap-4">
+              <span className="rounded-full bg-base-100 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/65 w-fit shadow-sm">
+                Compatibility Engine
+              </span>
+              <p className="text-xs text-base-content/75 leading-relaxed">
+                Flags 5V/3.3V mismatches, shared I2C/SPI CS pins, address collisions, and rail limits automatically.
+              </p>
+              <Link to="/kit-builder" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline w-fit tactile">
+                Run a check <ArrowRight className="size-3" />
+              </Link>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="md:col-span-5 rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col justify-between gap-3">
-            <span className="rounded-full bg-base-100 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/65 w-fit shadow-sm">
-              Verified Marketplace
-            </span>
-            <p className="text-xs text-base-content/75 leading-relaxed">
-              Buy or rent components from verified students with eSewa ePay v2 sandbox verification and simulated escrow protection.
-            </p>
-            <Link to="/catalog" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline w-fit">
-              Explore Parts <ArrowRight className="size-3" />
-            </Link>
-          </div>
+          <ScrollReveal delay={80} className="hidden md:flex md:col-span-2">
+            <div className="w-full flex items-center justify-center rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-4">
+              <div className="size-24 rounded-full overflow-hidden shadow-md ring-4 ring-base-100">
+                <img
+                  src="/images/components/esp32-devkit-v1.jpg"
+                  alt="ESP32 DevKit V1"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </ScrollReveal>
+
+          <ScrollReveal delay={160} className="md:col-span-5 flex">
+            <div className="w-full rounded-3xl bg-base-200/70 hover:bg-base-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col justify-between gap-4">
+              <span className="rounded-full bg-base-100 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-base-content/65 w-fit shadow-sm">
+                Verified Marketplace
+              </span>
+              <p className="text-xs text-base-content/75 leading-relaxed">
+                Buy or rent components from verified students with eSewa, Khalti, or Cash on Delivery and simulated escrow protection.
+              </p>
+              <Link to="/catalog" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline w-fit tactile">
+                Explore Parts <ArrowRight className="size-3" />
+              </Link>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* === SECTION 2: PRODUCT GALLERY === */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-base-300/40 pb-5">
-          <div>
-            <h2 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight">
-              Where Hardware<br />Meets Purpose.
-            </h2>
+      <ScrollReveal>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-base-300/40 pb-6">
+            <div>
+              <h2 className="font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight">
+                Where Hardware<br />Meets Purpose.
+              </h2>
+            </div>
+            <Link to="/catalog" className="btn-arch">
+              <span>See All Products</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
           </div>
-          <Link to="/catalog" className="btn-arch">
-            <span>See All Products</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
 
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="skeleton rounded-2xl aspect-square w-full" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featured.map((listing) => (
-              <ListingCard key={listing._id} listing={listing} view="grid" />
-            ))}
-          </div>
-        )}
-      </section>
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="skeleton rounded-2xl aspect-square w-full" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {featured.map((listing) => (
+                <ListingCard key={listing._id} listing={listing} view="grid" />
+              ))}
+            </div>
+          )}
+        </section>
+      </ScrollReveal>
 
       {/* === SECTION 3: INTERACTIVE 4-PILLAR SPLIT SHOWCASE === */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
-        <div className="rounded-[2rem] bg-base-200/60 overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-10 gap-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-              <ul className="space-y-3">
-                {PILLARS.map((p, idx) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      onClick={() => setActivePillar(idx)}
-                      className={`text-left font-display text-xl transition-all duration-200 cursor-pointer ${
-                        idx === activePillar
-                          ? 'text-base-content font-medium translate-x-1'
-                          : 'text-base-content/30 hover:text-base-content/65'
-                      }`}
-                    >
-                      {idx === activePillar ? `· ${p.title}` : p.title}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+      <ScrollReveal>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
+          <div className="rounded-[2rem] bg-base-200/60 overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-8 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <ul className="space-y-4">
+                  {PILLARS.map((p, idx) => (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        onClick={() => setActivePillar(idx)}
+                        className={`text-left font-display text-xl transition-all duration-200 cursor-pointer tactile ${
+                          idx === activePillar
+                            ? 'text-base-content font-medium translate-x-1'
+                            : 'text-base-content/30 hover:text-base-content/65'
+                        }`}
+                      >
+                        {idx === activePillar ? `· ${p.title}` : p.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
 
-              <p className="text-xs text-base-content/70 leading-relaxed text-pretty sm:pt-1">
-                {pillar.copy}
-              </p>
+                <p className="text-xs text-base-content/70 leading-relaxed text-pretty sm:pt-1">
+                  {pillar.copy}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
+                <Link to={pillar.to} className="btn-arch-solid !py-3 !px-6">
+                  <span>{pillar.cta}</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+                <div className="flex items-center gap-3">
+                  <div className="size-14 rounded-full overflow-hidden shadow-md ring-2 ring-base-100 bg-base-100 shrink-0">
+                    <img src={pillar.thumbImg} alt="" className="w-full h-full object-cover" />
+                  </div>
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-base-content/60">
+                    {pillar.title}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
-              <Link to={pillar.to} className="btn-arch-solid !py-3 !px-6">
-                <span>{pillar.cta}</span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-              <div className="flex items-center gap-3">
-                <div className="size-14 rounded-full overflow-hidden shadow-md ring-2 ring-base-100 bg-base-100 shrink-0">
-                  <img src={pillar.thumbImg} alt="" className="w-full h-full object-cover" />
-                </div>
-                <p className="text-[11px] font-mono uppercase tracking-wider text-base-content/60">
-                  {pillar.title}
-                </p>
+            <div className="lg:col-span-6 p-4 lg:p-6 flex items-stretch">
+              <div className="rounded-3xl bg-base-200 min-h-[280px] lg:min-h-[380px] w-full overflow-hidden shadow-md">
+                <img
+                  key={pillar.mainImg}
+                  src={pillar.mainImg}
+                  alt={pillar.title}
+                  className="w-full h-full object-cover animate-page-enter"
+                />
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6 p-4 lg:p-6 flex items-stretch">
-            <div className="rounded-3xl bg-base-200 min-h-[280px] lg:min-h-[380px] w-full overflow-hidden shadow-md">
-              <img
-                key={pillar.mainImg}
-                src={pillar.mainImg}
-                alt={pillar.title}
-                className="w-full h-full object-cover animate-page-enter"
-              />
-            </div>
-          </div>
-        </div>
-
-        <SafetyDisclaimer compact />
-      </section>
+          <SafetyDisclaimer compact />
+        </section>
+      </ScrollReveal>
     </div>
   );
 }

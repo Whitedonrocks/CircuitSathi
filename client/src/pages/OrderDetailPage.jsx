@@ -165,15 +165,15 @@ export default function OrderDetailPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-      <Link to="/orders" className="btn btn-ghost btn-sm gap-1 -ml-2">
-        <ArrowLeft className="w-4 h-4" /> Back to Orders
+      <Link to="/orders" className="btn btn-ghost btn-sm rounded-full gap-1 -ml-2 tactile">
+        <ArrowLeft className="size-4" /> Back to Orders
       </Link>
 
-      <div className="card bg-base-100 border border-base-300 p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-3xl bg-base-100 shadow-md p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold">{order.orderNumber}</h1>
+              <h1 className="font-display text-2xl font-semibold tracking-tight">{order.orderNumber}</h1>
               <span className={`badge ${meta.cls}`}>{meta.label}</span>
               <span className="badge badge-outline uppercase text-xs">{order.orderType}</span>
               {order.paymentMethod && (
@@ -295,12 +295,12 @@ export default function OrderDetailPage() {
 
       {/* Review form */}
       {reviewForm.itemId && (
-        <form onSubmit={handleSubmitReview} className="card bg-base-100 border border-base-300 p-5 space-y-3">
-          <h3 className="font-bold text-sm">Submit Item Review (REQ-40)</h3>
+        <form onSubmit={handleSubmitReview} className="surface-soft p-6 space-y-4">
+          <h3 className="font-display font-semibold text-base">Submit Item Review (REQ-40)</h3>
           <div className="flex items-center gap-3">
             <label className="text-sm">Rating:</label>
             <select
-              className="select select-sm select-bordered"
+              className="select select-sm select-bordered bg-base-100 rounded-xl"
               value={reviewForm.rating}
               onChange={(e) => setReviewForm({ ...reviewForm, rating: Number(e.target.value) })}
             >
@@ -310,14 +310,14 @@ export default function OrderDetailPage() {
             </select>
           </div>
           <textarea
-            className="textarea textarea-bordered w-full text-sm"
+            className="textarea textarea-bordered w-full text-sm bg-base-100 rounded-2xl"
             placeholder="Share condition and experience..."
             value={reviewForm.comment}
             onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
           />
           <div className="flex gap-2">
-            <button type="submit" className="btn btn-primary btn-sm">Submit Review</button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setReviewForm({ itemId: null, rating: 5, comment: '' })}>Cancel</button>
+            <button type="submit" className="btn-arch-solid !py-2">Submit Review</button>
+            <button type="button" className="btn btn-ghost btn-sm rounded-full" onClick={() => setReviewForm({ itemId: null, rating: 5, comment: '' })}>Cancel</button>
           </div>
         </form>
       )}
@@ -430,28 +430,28 @@ export default function OrderDetailPage() {
       )}
 
       {order.status === 'paid_held' && isSeller && (
-        <div className="card bg-base-100 border border-base-300 p-5 space-y-3">
-          <h2 className="font-bold text-base">Seller Action Required (48h SLA)</h2>
+        <div className="surface-soft p-6 space-y-4">
+          <h2 className="font-display font-semibold text-base">Seller Action Required (48h SLA)</h2>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn-arch-solid !py-2"
               onClick={() => runAction(() => ordersApi.accept(order._id), 'Order accepted! Coordinate handover.')}
             >
               Accept Order
             </button>
           </div>
-          <div className="flex flex-wrap gap-2 pt-2 border-t border-base-200">
+          <div className="flex flex-wrap gap-2 pt-3 border-t border-base-300/40">
             <input
               type="text"
-              className="input input-sm input-bordered flex-1 min-w-[200px]"
+              className="input input-sm input-bordered bg-base-100 rounded-xl flex-1 min-w-[200px]"
               placeholder="Reason if rejecting (triggers full simulated refund)..."
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
             />
             <button
               type="button"
-              className="btn btn-error btn-outline btn-sm"
+              className="btn btn-error btn-outline btn-sm rounded-full tactile"
               disabled={rejectReason.trim().length < 3}
               onClick={() => runAction(() => ordersApi.reject(order._id, rejectReason), 'Order rejected & refunded.')}
             >
@@ -462,10 +462,10 @@ export default function OrderDetailPage() {
       )}
 
       {order.status === 'accepted' && isSeller && (
-        <div className="card bg-base-100 border border-base-300 p-5 space-y-3">
-          <h2 className="font-bold text-base">Record Handover (with Condition Notes &amp; Photos)</h2>
+        <div className="surface-soft p-6 space-y-4">
+          <h2 className="font-display font-semibold text-base">Record Handover (with Condition Notes &amp; Photos)</h2>
           <textarea
-            className="textarea textarea-bordered w-full text-sm"
+            className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
             placeholder="Describe tested condition at handover..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -473,7 +473,7 @@ export default function OrderDetailPage() {
           <ImageUploader photos={photos} onChange={setPhotos} label="Handover Photos" />
           <button
             type="button"
-            className="btn btn-primary btn-sm"
+            className="btn-arch-solid !py-2"
             onClick={() => runAction(() => ordersApi.handover(order._id, { notes, photos }), 'Handover recorded!')}
           >
             Confirm Handover
@@ -482,16 +482,16 @@ export default function OrderDetailPage() {
       )}
 
       {order.status === 'handed_over' && isBuyer && (
-        <div className="card bg-base-100 border border-base-300 p-5 space-y-3">
-          <h2 className="font-bold text-base flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-success" /> Confirm Receipt
+        <div className="surface-soft p-6 space-y-4">
+          <h2 className="font-display font-semibold text-base flex items-center gap-2">
+            <CheckCircle2 className="size-5 text-success" /> Confirm Receipt
           </h2>
           <p className="text-xs text-base-content/70">
             Auto-confirms on {formatDate(order.handover?.autoConfirmAt)} if no dispute is raised (REQ-62).
           </p>
           <button
             type="button"
-            className="btn btn-success btn-sm"
+            className="btn btn-success btn-sm rounded-full tactile"
             onClick={() => runAction(() => ordersApi.confirmReceipt(order._id), 'Receipt confirmed & order completed!')}
           >
             Confirm Item Received OK
@@ -501,24 +501,24 @@ export default function OrderDetailPage() {
 
       {/* Rentals Return / Inspection */}
       {rentals.map((r) => (
-        <div key={r._id} className="card bg-base-100 border border-base-300 p-5 space-y-3">
+        <div key={r._id} className="surface-soft p-6 space-y-4">
           <div className="flex flex-wrap justify-between gap-2">
-            <h3 className="font-bold text-sm">
+            <h3 className="font-display font-semibold text-sm">
               Rental Record ({formatDate(r.startDate)} → {formatDate(r.dueDate)})
             </h3>
-            <span className={`badge ${statusBadgeMeta(r.status).cls} badge-sm`}>{statusBadgeMeta(r.status).label}</span>
+            <span className={`badge ${statusBadgeMeta(r.status).cls} badge-sm rounded-full`}>{statusBadgeMeta(r.status).label}</span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div><span className="text-base-content/60 block">Deposit Held</span><strong>{formatNpr(r.depositAmount)}</strong></div>
-            <div><span className="text-base-content/60 block">Late Fee</span><strong>{formatNpr(r.lateFeeAmount)}</strong></div>
-            <div><span className="text-base-content/60 block">Deduction</span><strong>{formatNpr(r.deductionAmount)}</strong></div>
-            <div><span className="text-base-content/60 block">Deposit Refunded</span><strong>{formatNpr(r.depositRefundedAmount)}</strong></div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deposit Held</span><strong className="font-mono">{formatNpr(r.depositAmount)}</strong></div>
+            <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Late Fee</span><strong className="font-mono">{formatNpr(r.lateFeeAmount)}</strong></div>
+            <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deduction</span><strong className="font-mono">{formatNpr(r.deductionAmount)}</strong></div>
+            <div className="rounded-2xl bg-base-100 shadow-sm p-3"><span className="text-base-content/60 block">Deposit Refunded</span><strong className="font-mono">{formatNpr(r.depositRefundedAmount)}</strong></div>
           </div>
 
           {r.status === 'active' && isBuyer && (
-            <div className="space-y-2 pt-2 border-t border-base-200">
+            <div className="space-y-3 pt-2 border-t border-base-300/40">
               <textarea
-                className="textarea textarea-bordered w-full text-sm"
+                className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
                 placeholder="Return condition notes..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -526,7 +526,7 @@ export default function OrderDetailPage() {
               <ImageUploader photos={photos} onChange={setPhotos} label="Return Condition Photos" />
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn-arch-solid !py-2"
                 onClick={() => runAction(() => rentalsApi.submitReturn(r._id, { notes, photos }), 'Return submitted for inspection.')}
               >
                 Submit Return
@@ -535,9 +535,9 @@ export default function OrderDetailPage() {
           )}
 
           {r.status === 'return_submitted' && isSeller && (
-            <div className="space-y-2 pt-2 border-t border-base-200">
+            <div className="space-y-3 pt-2 border-t border-base-300/40">
               <textarea
-                className="textarea textarea-bordered w-full text-sm"
+                className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
                 placeholder="Inspection notes (describe damage if failing)..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -546,7 +546,7 @@ export default function OrderDetailPage() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="btn btn-success btn-sm"
+                  className="btn btn-success btn-sm rounded-full tactile"
                   onClick={() =>
                     runAction(
                       () => rentalsApi.inspect(r._id, { passed: true, notes, photos }),
@@ -558,7 +558,7 @@ export default function OrderDetailPage() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-error btn-outline btn-sm"
+                  className="btn btn-error btn-outline btn-sm rounded-full tactile"
                   onClick={() =>
                     runAction(
                       () =>
@@ -582,8 +582,8 @@ export default function OrderDetailPage() {
 
       {/* Dispute section */}
       {dispute ? (
-        <div className="alert alert-error text-xs items-start">
-          <AlertTriangle className="w-5 h-5 shrink-0" />
+        <div className="rounded-2xl bg-error/15 px-5 py-4 text-xs flex items-start gap-3">
+          <AlertTriangle className="size-5 shrink-0 text-error" />
           <div>
             <p className="font-bold">Dispute ({dispute.status}) — {dispute.reason}</p>
             <p>{dispute.description}</p>
@@ -600,15 +600,15 @@ export default function OrderDetailPage() {
           <div>
             <button
               type="button"
-              className="btn btn-outline btn-error btn-sm gap-1"
+              className="btn btn-outline btn-error btn-sm rounded-full gap-1 tactile"
               onClick={() => setShowDispute((v) => !v)}
             >
-              <AlertTriangle className="w-4 h-4" /> Raise Dispute
+              <AlertTriangle className="size-4" /> Raise Dispute
             </button>
             {showDispute && (
-              <form onSubmit={handleSubmitDispute} className="card bg-base-100 border border-error/40 p-5 mt-3 space-y-3">
+              <form onSubmit={handleSubmitDispute} className="surface-soft p-6 mt-4 space-y-4 ring-1 ring-error/30">
                 <select
-                  className="select select-sm select-bordered w-full max-w-xs"
+                  className="select select-sm select-bordered bg-base-100 rounded-xl w-full max-w-xs"
                   value={disputeForm.reason}
                   onChange={(e) => setDisputeForm({ ...disputeForm, reason: e.target.value })}
                 >
@@ -622,7 +622,7 @@ export default function OrderDetailPage() {
                 <textarea
                   required
                   minLength={10}
-                  className="textarea textarea-bordered w-full text-sm"
+                  className="textarea textarea-bordered bg-base-100 rounded-2xl w-full text-sm"
                   placeholder="Describe the issue clearly for Admin review..."
                   value={disputeForm.description}
                   onChange={(e) => setDisputeForm({ ...disputeForm, description: e.target.value })}
@@ -632,7 +632,7 @@ export default function OrderDetailPage() {
                   onChange={(p) => setDisputeForm({ ...disputeForm, photos: p })}
                   label="Evidence Photos"
                 />
-                <button type="submit" className="btn btn-error btn-sm">Submit Dispute &amp; Freeze Escrow</button>
+                <button type="submit" className="btn btn-error btn-sm rounded-full tactile">Submit Dispute &amp; Freeze Escrow</button>
               </form>
             )}
           </div>

@@ -1,4 +1,5 @@
-import { Lightbulb, Zap, Cpu, Cable, Activity, Copy, Plus, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { Lightbulb, Zap, Cpu, Cable, Activity, Copy, Check, Plus, Sparkles } from 'lucide-react';
 import CompatibilityBadge from '../common/CompatibilityBadge';
 import SafetyDisclaimer from '../common/SafetyDisclaimer';
 
@@ -68,7 +69,15 @@ export default function CompatibilityReport({
   hasLevelShifter = false,
   onQuickAddLevelShifter,
 }) {
+  const [copied, setCopied] = useState(false);
+
   if (!report) return null;
+
+  const handleCopyClick = () => {
+    onCopyBom?.();
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
 
   const pins = report.metrics?.pins;
   const current = report.metrics?.current;
@@ -141,12 +150,21 @@ export default function CompatibilityReport({
             {onCopyBom && (
               <button
                 type="button"
-                onClick={onCopyBom}
+                onClick={handleCopyClick}
                 className="btn-arch !py-1.5 !px-3"
                 title="Copy Bill of Materials"
               >
-                <Copy className="size-3.5" />
-                <span className="hidden sm:inline">Copy BOM</span>
+                {copied ? (
+                  <>
+                    <Check className="size-3.5 text-success animate-pop" />
+                    <span className="hidden sm:inline">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="size-3.5" />
+                    <span className="hidden sm:inline">Copy BOM</span>
+                  </>
+                )}
               </button>
             )}
           </div>

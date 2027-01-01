@@ -153,7 +153,7 @@ export default function SellerDashboardPage() {
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Seller Dashboard</h1>
+          <h1 className="font-display text-3xl font-medium tracking-tight">Seller Dashboard</h1>
           <p className="text-sm text-base-content/70">Manage your sale/rental listings and request missing components.</p>
         </div>
         <AnimatedTabs

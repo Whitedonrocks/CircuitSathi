@@ -105,14 +105,14 @@ export default function CatalogPage() {
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Marketplace Catalog</h1>
+          <h1 className="font-display text-3xl font-medium tracking-tight">Marketplace Catalog</h1>
           <p className="text-sm text-base-content/70 tabular-nums">
             {pagination.total} approved, in-stock listing(s)
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <label className="input input-sm input-bordered flex items-center gap-2 flex-1 sm:w-64">
+          <label className="input input-sm input-bordered rounded-full bg-base-200/60 border-base-300/60 flex items-center gap-2 flex-1 sm:w-64">
             <Search className="size-4 text-base-content/50 shrink-0" aria-hidden="true" />
             <input
               type="search"
@@ -125,7 +125,7 @@ export default function CatalogPage() {
           </label>
 
           <select
-            className="select select-sm select-bordered"
+            className="select select-sm select-bordered rounded-full bg-base-200/60 border-base-300/60"
             value={filters.sort}
             onChange={(e) => setFilters({ ...filters, sort: e.target.value, page: 1 })}
             aria-label="Sort listings"
@@ -136,33 +136,33 @@ export default function CatalogPage() {
             <option value="rating">Highest Rated</option>
           </select>
 
-          <div className="join border border-base-300 rounded-field overflow-hidden">
+          <div className="inline-flex items-center rounded-full bg-base-200/80 p-1 gap-1">
             <button
               type="button"
-              className={`btn btn-sm join-item btn-square ${view === 'grid' ? 'btn-primary' : 'btn-ghost'}`}
+              className={`btn btn-xs btn-circle tactile ${view === 'grid' ? 'btn-primary shadow-sm' : 'btn-ghost'}`}
               onClick={() => updatePref('catalogView', 'grid')}
               aria-label="Grid view"
               title="Grid view"
             >
-              <LayoutGrid className="size-4" />
+              <LayoutGrid className="size-3.5" />
             </button>
             <button
               type="button"
-              className={`btn btn-sm join-item btn-square ${view === 'list' ? 'btn-primary' : 'btn-ghost'}`}
+              className={`btn btn-xs btn-circle tactile ${view === 'list' ? 'btn-primary shadow-sm' : 'btn-ghost'}`}
               onClick={() => updatePref('catalogView', 'list')}
               aria-label="List view"
               title="List view"
             >
-              <List className="size-4" />
+              <List className="size-3.5" />
             </button>
           </div>
 
           <button
             type="button"
-            className="btn btn-sm btn-outline lg:hidden gap-1"
+            className="btn-arch lg:hidden !py-1.5"
             onClick={() => setShowMobileFilters((v) => !v)}
           >
-            <SlidersHorizontal className="size-4" /> Filters
+            <SlidersHorizontal className="size-3.5" /> Filters
           </button>
         </div>
       </div>
@@ -209,7 +209,7 @@ export default function CatalogPage() {
               key={chip.key}
               type="button"
               onClick={() => setFilters({ ...filters, [chip.key]: '', page: 1 })}
-              className="badge badge-primary badge-outline gap-1.5 py-2.5 px-2.5 text-xs hover:badge-error"
+              className="rounded-full bg-primary/10 text-primary hover:bg-error/15 hover:text-error inline-flex items-center gap-1.5 py-1 px-3 text-xs transition-colors tactile cursor-pointer"
               aria-label={`Remove filter ${chip.label}`}
             >
               <span>{chip.label}: <strong>{chip.value}</strong></span>
@@ -229,9 +229,9 @@ export default function CatalogPage() {
 
         <section className="lg:col-span-3 space-y-6">
           {loading ? (
-            <div className={view === 'list' ? 'space-y-3' : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'}>
+            <div className={view === 'list' ? 'space-y-4' : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6'}>
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div key={n} className={`skeleton rounded-box w-full ${view === 'list' ? 'h-32' : 'h-72'}`} />
+                <div key={n} className={`skeleton rounded-2xl w-full ${view === 'list' ? 'h-32' : 'h-72'}`} />
               ))}
             </div>
           ) : items.length === 0 ? (
@@ -240,36 +240,36 @@ export default function CatalogPage() {
               title="No matching listings found"
               description="Try loosening your voltage, interface, or price filters."
               action={
-                <button type="button" onClick={handleReset} className="btn btn-sm btn-outline">
+                <button type="button" onClick={handleReset} className="btn-arch">
                   Reset Filters
                 </button>
               }
             />
           ) : (
             <>
-              <div className={view === 'list' ? 'space-y-3' : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'}>
+              <div className={view === 'list' ? 'space-y-4' : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6'}>
                 {items.map((listing) => (
                   <ListingCard key={listing._id} listing={listing} view={view} />
                 ))}
               </div>
 
               {pagination.totalPages > 1 && (
-                <div className="flex justify-center pt-2">
-                  <div className="join">
+                <div className="flex justify-center pt-4">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-base-200/70 p-1">
                     <button
                       type="button"
-                      className="join-item btn btn-sm"
+                      className="btn btn-sm btn-ghost rounded-full tactile"
                       disabled={pagination.page <= 1}
                       onClick={() => setFilters({ ...filters, page: pagination.page - 1 })}
                     >
                       Prev
                     </button>
-                    <button type="button" className="join-item btn btn-sm btn-disabled tabular-nums">
+                    <span className="px-3 text-xs font-mono tabular-nums text-base-content/75">
                       Page {pagination.page} / {pagination.totalPages}
-                    </button>
+                    </span>
                     <button
                       type="button"
-                      className="join-item btn btn-sm"
+                      className="btn btn-sm btn-ghost rounded-full tactile"
                       disabled={pagination.page >= pagination.totalPages}
                       onClick={() => setFilters({ ...filters, page: pagination.page + 1 })}
                     >

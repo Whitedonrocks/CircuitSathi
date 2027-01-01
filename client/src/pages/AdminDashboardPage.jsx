@@ -120,12 +120,12 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-primary" /> Admin Console
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-3xl font-medium tracking-tight flex items-center gap-2">
+          <ShieldCheck className="size-7 text-primary" /> Admin Console
         </h1>
-        <button type="button" className="btn btn-sm btn-outline gap-1.5" onClick={loadAll}>
-          <RefreshCw className="w-4 h-4" /> Refresh
+        <button type="button" className="btn-arch tactile" onClick={loadAll}>
+          <RefreshCw className="size-4" /> Refresh
         </button>
       </div>
 
@@ -152,39 +152,39 @@ export default function AdminDashboardPage() {
         <div key={tab} className="animate-page-enter">
           {tab === 'overview' && reports && (
             <div className="space-y-6">
-              <div className="stats stats-vertical md:stats-horizontal border border-base-300 w-full bg-base-100">
-                <div className="stat">
-                  <div className="stat-title">Total GMV</div>
-                  <div className="stat-value text-primary text-2xl">{formatNpr(reports.totalGmv)}</div>
-                  <div className="stat-desc">{reports.sales.count} sales · {reports.rentals.count} rentals</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="rounded-3xl bg-base-100 shadow-sm hover:shadow-md transition-shadow p-6 space-y-1">
+                  <div className="text-xs font-mono uppercase tracking-wider text-base-content/55">Total GMV</div>
+                  <div className="font-display text-2xl font-semibold text-primary tabular-nums">{formatNpr(reports.totalGmv)}</div>
+                  <div className="text-xs text-base-content/60">{reports.sales.count} sales · {reports.rentals.count} rentals</div>
                 </div>
-                <div className="stat">
-                  <div className="stat-title">Commission Earned</div>
-                  <div className="stat-value text-success text-2xl">{formatNpr(reports.totalCommissionEarned)}</div>
-                  <div className="stat-desc">Never on deposits or refunds</div>
+                <div className="rounded-3xl bg-base-100 shadow-sm hover:shadow-md transition-shadow p-6 space-y-1">
+                  <div className="text-xs font-mono uppercase tracking-wider text-base-content/55">Commission Earned</div>
+                  <div className="font-display text-2xl font-semibold text-success tabular-nums">{formatNpr(reports.totalCommissionEarned)}</div>
+                  <div className="text-xs text-base-content/60">Never on deposits or refunds</div>
                 </div>
-                <div className="stat">
-                  <div className="stat-title">Pending Queue</div>
-                  <div className="stat-value text-warning text-2xl">{reports.pendingListings}</div>
-                  <div className="stat-desc">{reports.openDisputes} open dispute(s)</div>
+                <div className="rounded-3xl bg-base-100 shadow-sm hover:shadow-md transition-shadow p-6 space-y-1">
+                  <div className="text-xs font-mono uppercase tracking-wider text-base-content/55">Pending Queue</div>
+                  <div className="font-display text-2xl font-semibold text-warning tabular-nums">{reports.pendingListings}</div>
+                  <div className="text-xs text-base-content/60">{reports.openDisputes} open dispute(s)</div>
                 </div>
-                <div className="stat">
-                  <div className="stat-title">Users / Overdue</div>
-                  <div className="stat-value text-2xl">{reports.totalUsers} / <span className="text-error">{reports.overdueRentals}</span></div>
-                  <div className="stat-desc">Active overdue rentals</div>
+                <div className="rounded-3xl bg-base-100 shadow-sm hover:shadow-md transition-shadow p-6 space-y-1">
+                  <div className="text-xs font-mono uppercase tracking-wider text-base-content/55">Users / Overdue</div>
+                  <div className="font-display text-2xl font-semibold tabular-nums">{reports.totalUsers} / <span className="text-error">{reports.overdueRentals}</span></div>
+                  <div className="text-xs text-base-content/60">Active overdue rentals</div>
                 </div>
               </div>
 
-              <div className="card bg-base-100 border border-base-300 p-4">
-                <h2 className="font-bold text-sm mb-2">Most Popular Components</h2>
+              <div className="surface-soft p-6 space-y-4">
+                <h2 className="font-display font-semibold text-base">Most Popular Components</h2>
                 {(reports.popularComponents || []).length === 0 ? (
                   <p className="text-xs text-base-content/60">No completed/paid order items yet.</p>
                 ) : (
-                  <ul className="space-y-1 text-sm">
+                  <ul className="space-y-2 text-sm">
                     {reports.popularComponents.map((pc) => (
-                      <li key={pc._id} className="flex justify-between border-b border-base-200 py-1">
+                      <li key={pc._id} className="flex justify-between items-center rounded-2xl bg-base-100 shadow-sm px-4 py-3">
                         <span>{pc.titleSample}</span>
-                        <strong>{pc.unitsSoldOrRented} unit(s)</strong>
+                        <strong className="font-mono tabular-nums">{pc.unitsSoldOrRented} unit(s)</strong>
                       </li>
                     ))}
                   </ul>
@@ -194,29 +194,29 @@ export default function AdminDashboardPage() {
           )}
 
           {tab === 'moderation' && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {pendingListings.length === 0 ? (
-                <div className="alert">Moderation queue is clear!</div>
+                <div className="surface-soft p-6 text-sm text-base-content/75">Moderation queue is clear!</div>
               ) : (
                 pendingListings.map((l) => (
-                  <div key={l._id} className="card bg-base-100 border border-base-300 p-4 space-y-3">
+                  <div key={l._id} className="rounded-2xl bg-base-100 shadow-sm hover:shadow-md transition-shadow p-6 space-y-4">
                     <div className="flex flex-wrap justify-between gap-2">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-4">
                         {getListingImage(l) && (
                           <img
                             src={getListingImage(l)}
                             alt=""
-                            className="size-14 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                            className="size-14 rounded-xl object-cover shadow-sm bg-base-200 shrink-0"
                           />
                         )}
                         <div>
-                          <h3 className="font-bold text-sm">{l.title}</h3>
+                          <h3 className="font-display font-semibold text-sm">{l.title}</h3>
                           <p className="text-xs text-base-content/70">
                             Seller: {l.sellerId?.name} ({l.sellerId?.email}) · Component: {l.componentId?.name} · {l.condition} · {l.listingType}
                           </p>
                         </div>
                       </div>
-                      <div className="text-xs font-semibold">
+                      <div className="text-xs font-mono font-semibold tabular-nums">
                         {l.salePrice != null && formatNpr(l.salePrice)}{' '}
                         {l.dailyRate != null && `(${formatNpr(l.dailyRate)}/d)`}
                       </div>
@@ -225,21 +225,21 @@ export default function AdminDashboardPage() {
                     <div className="flex flex-wrap gap-2 items-center">
                       <button
                         type="button"
-                        className="btn btn-success btn-xs gap-1"
+                        className="btn btn-success btn-xs rounded-full gap-1 tactile"
                         onClick={() => act(() => adminApi.moderateListing(l._id, { decision: 'approve' }), 'Listing approved!')}
                       >
-                        <Check className="w-3.5 h-3.5" /> Approve
+                        <Check className="size-3.5" /> Approve
                       </button>
                       <input
                         type="text"
-                        className="input input-xs input-bordered flex-1 min-w-[200px]"
+                        className="input input-xs input-bordered rounded-full bg-base-200/50 flex-1 min-w-[200px]"
                         placeholder="Rejection reason (required if rejecting)..."
                         value={rejectReasons[l._id] || ''}
                         onChange={(e) => setRejectReasons({ ...rejectReasons, [l._id]: e.target.value })}
                       />
                       <button
                         type="button"
-                        className="btn btn-error btn-outline btn-xs gap-1"
+                        className="btn btn-error btn-outline btn-xs rounded-full gap-1 tactile"
                         onClick={() =>
                           act(
                             () =>
@@ -251,7 +251,7 @@ export default function AdminDashboardPage() {
                           )
                         }
                       >
-                        <X className="w-3.5 h-3.5" /> Reject
+                        <X className="size-3.5" /> Reject
                       </button>
                     </div>
                   </div>
@@ -261,9 +261,9 @@ export default function AdminDashboardPage() {
           )}
 
           {tab === 'disputes' && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {disputes.length === 0 ? (
-                <div className="alert">No disputes recorded.</div>
+                <div className="surface-soft p-6 text-sm text-base-content/75">No disputes recorded.</div>
               ) : (
                 disputes.map((d) => {
                   const draft = resolutionDrafts[d._id] || {
@@ -273,26 +273,26 @@ export default function AdminDashboardPage() {
                     adminNote: '',
                   };
                   return (
-                    <div key={d._id} className="card bg-base-100 border border-base-300 p-4 space-y-2">
+                    <div key={d._id} className="rounded-2xl bg-base-100 shadow-sm hover:shadow-md transition-shadow p-6 space-y-3">
                       <div className="flex flex-wrap justify-between gap-2">
-                        <div>
-                          <span className="font-bold text-sm">{d.orderId?.orderNumber}</span>{' '}
-                          <span className={`badge ${statusBadgeMeta(d.status).cls} badge-xs`}>{d.status}</span>{' '}
-                          <span className="badge badge-outline badge-xs">{d.reason}</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display font-bold text-sm">{d.orderId?.orderNumber}</span>
+                          <span className={`badge ${statusBadgeMeta(d.status).cls} badge-xs rounded-full`}>{d.status}</span>
+                          <span className="rounded-full bg-base-200/80 px-2.5 py-0.5 text-[10px] font-mono">{d.reason}</span>
                         </div>
-                        <span className="text-xs">{formatDate(d.createdAt)}</span>
+                        <span className="text-xs font-mono text-base-content/60">{formatDate(d.createdAt)}</span>
                       </div>
                       <p className="text-xs">
                         <strong>{d.raisedBy?.name}</strong> vs <strong>{d.againstUserId?.name}</strong> — {d.description}
                       </p>
                       {d.status === 'resolved' ? (
-                        <div className="text-xs bg-base-200 rounded p-2">
+                        <div className="text-xs bg-base-200/70 rounded-xl p-3">
                           Resolved: <strong>{d.resolution?.outcome}</strong> · {d.resolution?.adminNote}
                         </div>
                       ) : (
-                        <div className="grid sm:grid-cols-4 gap-2 pt-2 border-t border-base-200">
+                        <div className="grid sm:grid-cols-4 gap-2 pt-2 border-t border-base-300/40">
                           <select
-                            className="select select-xs select-bordered"
+                            className="select select-xs select-bordered rounded-xl"
                             value={draft.outcome}
                             onChange={(e) => setResolutionDrafts({ ...resolutionDrafts, [d._id]: { ...draft, outcome: e.target.value } })}
                           >
@@ -303,7 +303,7 @@ export default function AdminDashboardPage() {
                           </select>
                           <input
                             type="number"
-                            className="input input-xs input-bordered"
+                            className="input input-xs input-bordered rounded-xl"
                             placeholder="Refund/Deduction NPR"
                             value={draft.outcome === 'forfeit_deposit' ? draft.depositDeduction : draft.refundAmount}
                             onChange={(e) =>
@@ -318,14 +318,14 @@ export default function AdminDashboardPage() {
                           />
                           <input
                             type="text"
-                            className="input input-xs input-bordered"
+                            className="input input-xs input-bordered rounded-xl"
                             placeholder="Admin resolution note..."
                             value={draft.adminNote}
                             onChange={(e) => setResolutionDrafts({ ...resolutionDrafts, [d._id]: { ...draft, adminNote: e.target.value } })}
                           />
                           <button
                             type="button"
-                            className="btn btn-primary btn-xs"
+                            className="btn btn-primary btn-xs rounded-full tactile"
                             onClick={() =>
                               act(
                                 () =>
@@ -349,24 +349,24 @@ export default function AdminDashboardPage() {
           )}
 
           {tab === 'components' && (
-            <div className="space-y-4">
-              <form onSubmit={handleCreateComponent} className="card bg-base-100 border border-base-300 p-4 grid sm:grid-cols-3 lg:grid-cols-4 gap-2 items-end">
+            <div className="space-y-6">
+              <form onSubmit={handleCreateComponent} className="surface-soft p-6 grid sm:grid-cols-3 lg:grid-cols-4 gap-3 items-end">
                 <input
                   required
-                  className="input input-xs input-bordered"
+                  className="input input-xs input-bordered bg-base-100 rounded-xl"
                   placeholder="Component Name"
                   value={newComp.name}
                   onChange={(e) => setNewComp({ ...newComp, name: e.target.value })}
                 />
                 <input
                   required
-                  className="input input-xs input-bordered"
+                  className="input input-xs input-bordered bg-base-100 rounded-xl"
                   placeholder="Category"
                   value={newComp.category}
                   onChange={(e) => setNewComp({ ...newComp, category: e.target.value })}
                 />
                 <select
-                  className="select select-xs select-bordered"
+                  className="select select-xs select-bordered bg-base-100 rounded-xl"
                   value={newComp.componentRole}
                   onChange={(e) => setNewComp({ ...newComp, componentRole: e.target.value })}
                 >
@@ -374,30 +374,30 @@ export default function AdminDashboardPage() {
                   <option value="board">Board</option>
                 </select>
                 <input
-                  className="input input-xs input-bordered"
+                  className="input input-xs input-bordered bg-base-100 rounded-xl"
                   placeholder="Logic V (e.g. 3.3)"
                   value={newComp.logicVoltage}
                   onChange={(e) => setNewComp({ ...newComp, logicVoltage: e.target.value })}
                 />
                 <input
-                  className="input input-xs input-bordered"
+                  className="input input-xs input-bordered bg-base-100 rounded-xl"
                   placeholder="Interfaces (e.g. i2c,digital)"
                   value={newComp.interfaces}
                   onChange={(e) => setNewComp({ ...newComp, interfaces: e.target.value })}
                 />
                 <input
-                  className="input input-xs input-bordered"
+                  className="input input-xs input-bordered bg-base-100 rounded-xl"
                   placeholder="Current (mA)"
                   value={newComp.currentDrawMa}
                   onChange={(e) => setNewComp({ ...newComp, currentDrawMa: e.target.value })}
                 />
-                <button type="submit" className="btn btn-primary btn-xs sm:col-span-2">Add Component</button>
+                <button type="submit" className="btn-arch-solid justify-center !py-1.5 sm:col-span-2">Add Component</button>
               </form>
 
-              <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
+              <div className="overflow-x-auto bg-base-100 rounded-2xl shadow-sm p-2">
                 <table className="table table-xs">
                   <thead>
-                    <tr>
+                    <tr className="border-base-300/50">
                       <th>Name</th>
                       <th>Role</th>
                       <th>Category</th>
@@ -408,14 +408,14 @@ export default function AdminDashboardPage() {
                   </thead>
                   <tbody>
                     {components.map((c) => (
-                      <tr key={c._id}>
+                      <tr key={c._id} className="hover:bg-base-200/50 transition-colors border-base-300/40">
                         <td className="font-medium">
                           <div className="flex items-center gap-2">
                             {getComponentImage(c) && (
                               <img
                                 src={getComponentImage(c)}
                                 alt=""
-                                className="size-8 rounded object-cover border border-base-300 bg-base-200 shrink-0"
+                                className="size-9 rounded-xl object-cover shadow-sm bg-base-200 shrink-0"
                                 loading="lazy"
                               />
                             )}
@@ -424,11 +424,11 @@ export default function AdminDashboardPage() {
                         </td>
                         <td className="capitalize">{c.componentRole}</td>
                         <td>{c.category}</td>
-                        <td>{c.specs?.logicVoltage ?? '—'}</td>
-                        <td className="uppercase">{(c.specs?.interfaces || []).join(', ')}</td>
+                        <td className="font-mono">{c.specs?.logicVoltage ?? '—'}</td>
+                        <td className="uppercase font-mono">{(c.specs?.interfaces || []).join(', ')}</td>
                         <td>
-                          {c.isMainsVoltage && <span className="badge badge-error badge-xs mr-1">Mains Blocked</span>}
-                          {!c.isActive && <span className="badge badge-ghost badge-xs">Inactive</span>}
+                          {c.isMainsVoltage && <span className="badge badge-error badge-xs rounded-full mr-1">Mains Blocked</span>}
+                          {!c.isActive && <span className="badge badge-ghost badge-xs rounded-full">Inactive</span>}
                         </td>
                       </tr>
                     ))}
@@ -439,15 +439,15 @@ export default function AdminDashboardPage() {
           )}
 
           {tab === 'requests' && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {requests.length === 0 ? (
-                <div className="alert">No component requests.</div>
+                <div className="surface-soft p-6 text-sm text-base-content/75">No component requests.</div>
               ) : (
                 requests.map((r) => (
-                  <div key={r._id} className="card bg-base-100 border border-base-300 p-4 flex flex-wrap items-center justify-between gap-2">
+                  <div key={r._id} className="rounded-2xl bg-base-100 shadow-sm hover:shadow-md transition-shadow p-6 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <div className="font-bold text-sm">
-                        {r.name} <span className={`badge ${statusBadgeMeta(r.status).cls} badge-xs ml-1`}>{r.status}</span>
+                      <div className="font-display font-bold text-sm">
+                        {r.name} <span className={`badge ${statusBadgeMeta(r.status).cls} badge-xs rounded-full ml-1`}>{r.status}</span>
                       </div>
                       <div className="text-xs text-base-content/70">
                         {r.category} · Requested by {r.requestedBy?.name} · {r.notes}
@@ -457,14 +457,14 @@ export default function AdminDashboardPage() {
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          className="btn btn-success btn-xs"
+                          className="btn btn-success btn-xs rounded-full tactile"
                           onClick={() => act(() => adminApi.moderateComponentRequest(r._id, { decision: 'approve', adminNote: 'Approved' }), 'Approved!')}
                         >
                           Approve
                         </button>
                         <button
                           type="button"
-                          className="btn btn-error btn-outline btn-xs"
+                          className="btn btn-error btn-outline btn-xs rounded-full tactile"
                           onClick={() => act(() => adminApi.moderateComponentRequest(r._id, { decision: 'reject', adminNote: 'Out of scope' }), 'Rejected.')}
                         >
                           Reject
@@ -478,10 +478,10 @@ export default function AdminDashboardPage() {
           )}
 
           {tab === 'users' && (
-            <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
+            <div className="overflow-x-auto bg-base-100 rounded-2xl shadow-sm p-2">
               <table className="table table-xs">
                 <thead>
-                  <tr>
+                  <tr className="border-base-300/50">
                     <th>Name</th>
                     <th>Email</th>
                     <th>Role</th>
@@ -491,24 +491,24 @@ export default function AdminDashboardPage() {
                 </thead>
                 <tbody>
                   {users.map((u) => (
-                    <tr key={u._id}>
+                    <tr key={u._id} className="hover:bg-base-200/50 transition-colors border-base-300/40">
                       <td className="font-medium">{u.name}</td>
                       <td>{u.email}</td>
-                      <td className="uppercase">{u.role}</td>
+                      <td className="uppercase font-mono">{u.role}</td>
                       <td>
                         {u.isSuspended ? (
-                          <span className="badge badge-error badge-xs">Suspended</span>
+                          <span className="badge badge-error badge-xs rounded-full">Suspended</span>
                         ) : u.isVerified ? (
-                          <span className="badge badge-success badge-xs">Verified</span>
+                          <span className="badge badge-success badge-xs rounded-full">Verified</span>
                         ) : (
-                          <span className="badge badge-warning badge-xs">Unverified</span>
+                          <span className="badge badge-warning badge-xs rounded-full">Unverified</span>
                         )}
                       </td>
                       <td>
                         {u.role !== 'admin' && (
                           <button
                             type="button"
-                            className={`btn btn-xs gap-1 ${u.isSuspended ? 'btn-success' : 'btn-error btn-outline'}`}
+                            className={`btn btn-xs rounded-full gap-1 tactile ${u.isSuspended ? 'btn-success' : 'btn-error btn-outline'}`}
                             onClick={() =>
                               act(
                                 () =>
@@ -520,7 +520,7 @@ export default function AdminDashboardPage() {
                               )
                             }
                           >
-                            <Ban className="w-3 h-3" /> {u.isSuspended ? 'Unsuspend' : 'Suspend'}
+                            <Ban className="size-3" /> {u.isSuspended ? 'Unsuspend' : 'Suspend'}
                           </button>
                         )}
                       </td>
@@ -549,7 +549,7 @@ export default function AdminDashboardPage() {
                   'Platform settings updated!'
                 );
               }}
-              className="card bg-base-100 border border-base-300 p-6 max-w-2xl grid sm:grid-cols-2 gap-4"
+              className="surface-soft p-6 sm:p-8 max-w-2xl grid sm:grid-cols-2 gap-4"
             >
               {[
                 ['commissionRatePercent', 'Commission Rate (0–20%)'],
@@ -565,23 +565,23 @@ export default function AdminDashboardPage() {
                   <input
                     type="number"
                     step="0.1"
-                    className="input input-sm input-bordered w-full"
+                    className="input input-sm input-bordered bg-base-100 rounded-xl w-full"
                     value={settings[key] ?? ''}
                     onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
                   />
                 </label>
               ))}
-              <div className="sm:col-span-2">
-                <button type="submit" className="btn btn-primary btn-sm">Save Platform Settings</button>
+              <div className="sm:col-span-2 pt-2">
+                <button type="submit" className="btn-arch-solid !py-2.5 !px-6">Save Platform Settings</button>
               </div>
             </form>
           )}
 
           {tab === 'logs' && (
-            <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
+            <div className="overflow-x-auto bg-base-100 rounded-2xl shadow-sm p-2">
               <table className="table table-xs">
                 <thead>
-                  <tr>
+                  <tr className="border-base-300/50">
                     <th>Time</th>
                     <th>Admin</th>
                     <th>Action</th>
@@ -591,8 +591,8 @@ export default function AdminDashboardPage() {
                 </thead>
                 <tbody>
                   {logs.map((lg) => (
-                    <tr key={lg._id}>
-                      <td className="whitespace-nowrap">{new Date(lg.createdAt).toLocaleString()}</td>
+                    <tr key={lg._id} className="hover:bg-base-200/50 transition-colors border-base-300/40">
+                      <td className="whitespace-nowrap font-mono">{new Date(lg.createdAt).toLocaleString()}</td>
                       <td>{lg.adminId?.name || 'Admin'}</td>
                       <td className="font-mono">{lg.action}</td>
                       <td>{lg.targetType}</td>
