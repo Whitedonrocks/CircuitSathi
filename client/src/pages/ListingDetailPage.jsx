@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ShoppingCart, ShoppingBag, ExternalLink, Calendar, UserCheck, ArrowLeft, Check } from 'lucide-react';
 import { cartApi, listingsApi, reviewsApi } from '../api';
 import { getErrorMessage } from '../api/client';
@@ -11,11 +11,13 @@ import ComponentVisual from '../components/common/ComponentVisual';
 import ListingCard from '../components/catalog/ListingCard';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { conditionLabel, formatDate, formatNpr, getComponentImage } from '../utils/format';
+import { clearPendingCartItem, getPendingCartItem, setPendingCartItem } from '../utils/pendingCart';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function ListingDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const { refreshCart } = useCart();
   const { showToast } = useToast();
@@ -45,13 +47,43 @@ export default function ListingDetailPage() {
       .then(([lRes, rRes, revRes]) => {
         const l = lRes.data.data;
         setListing(l);
-        setMode(l.listingType === 'rent' ? 'rent' : 'sale');
+
+        const autoAdded = location.state?.autoAdded;
+        const pending = getPendingCartItem();
+        const saved =
+          (autoAdded?.listingId === l._id ? autoAdded : null) ||
+          (pending?.listingId === l._id ? pending : null);
+
+        if (saved) {
+          const restoredMode =
+            l.listingType === 'both'
+              ? saved.mode === 'rent'
+                ? 'rent'
+                : 'sale'
+              : l.listingType === 'rent'
+                ? 'rent'
+                : 'sale';
+          setMode(restoredMode);
+          setQuantity(Math.min(Math.max(1, Number(saved.quantity) || 1), Math.max(1, l.availableQuantity || 1)));
+          setRentalStartDate(saved.rentalStartDate || '');
+          setRentalEndDate(saved.rentalEndDate || '');
+          if (autoAdded?.listingId === l._id) {
+            setJustAdded(true);
+            window.setTimeout(() => setJustAdded(false), 2500);
+          }
+        } else {
+          setMode(l.listingType === 'rent' ? 'rent' : 'sale');
+          setQuantity(1);
+          setRentalStartDate('');
+          setRentalEndDate('');
+        }
+
         setRecs(rRes.data.data || []);
         setReviews(revRes.data.data || []);
       })
       .catch(() => setListing(null))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, location.state]);
 
   if (loading) return <LoadingSpinner label="Loading listing..." />;
   if (!listing) {
@@ -87,12 +119,26 @@ export default function ListingDetailPage() {
   }
 
   const handleAddToCart = async () => {
-    if (!user) {
-      navigate('/login', { state: { from: `/listings/${listing._id}` } });
-      return;
-    }
     if (mode === 'rent' && rentalDays <= 0) {
       showToast('Please select valid rental start and end dates.', 'warning');
+      return;
+    }
+    if (mode === 'rent' && listing.maxRentalDays && rentalDays > listing.maxRentalDays) {
+      showToast(`Maximum rental duration for this listing is ${listing.maxRentalDays} days.`, 'warning');
+      return;
+    }
+    if (!user) {
+      setPendingCartItem({
+        listingId: listing._id,
+        title: listing.title,
+        mode,
+        quantity,
+        rentalStartDate: mode === 'rent' ? rentalStartDate : null,
+        rentalEndDate: mode === 'rent' ? rentalEndDate : null,
+        returnTo: `/listings/${listing._id}`,
+      });
+      showToast('Sign in or register — your selection is saved and will be added to your cart automatically.', 'info');
+      navigate('/login', { state: { from: `/listings/${listing._id}` } });
       return;
     }
     setAdding(true);
@@ -104,6 +150,9 @@ export default function ListingDetailPage() {
         rentalStartDate: mode === 'rent' ? rentalStartDate : null,
         rentalEndDate: mode === 'rent' ? rentalEndDate : null,
       });
+      if (getPendingCartItem()?.listingId === listing._id) {
+        clearPendingCartItem();
+      }
       await refreshCart();
       showToast('Added to cart!', 'success');
       setJustAdded(true);

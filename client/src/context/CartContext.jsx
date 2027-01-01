@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { cartApi } from '../api';
 import { useAuth } from './AuthContext';
 
@@ -10,20 +10,29 @@ export function CartProvider({ children }) {
   const { user } = useAuth();
   const [cart, setCart] = useState(EMPTY_CART);
   const [loading, setLoading] = useState(false);
+  const reqIdRef = useRef(0);
 
-  const refreshCart = useCallback(async () => {
-    if (!user) {
+  const refreshCart = useCallback(async (force = false) => {
+    if (!user && !force) {
+      reqIdRef.current += 1;
       setCart(EMPTY_CART);
       return;
     }
+    const reqId = ++reqIdRef.current;
     setLoading(true);
     try {
       const res = await cartApi.get();
-      setCart(res.data.data || EMPTY_CART);
+      if (reqId === reqIdRef.current) {
+        setCart(res.data.data || EMPTY_CART);
+      }
     } catch {
-      setCart(EMPTY_CART);
+      if (reqId === reqIdRef.current) {
+        setCart(EMPTY_CART);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === reqIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [user]);
 

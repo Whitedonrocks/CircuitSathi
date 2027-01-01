@@ -23,6 +23,7 @@ import KitToCartModal from '../components/kitBuilder/KitToCartModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import AnimatedTabs from '../components/common/AnimatedTabs';
 import { getComponentImage } from '../utils/format';
+import { clearPendingKitDraft, getPendingKitDraft, setPendingKitDraft } from '../utils/pendingCart';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const PART_CATEGORIES = ['All', 'Sensor', 'Display', 'Actuator', 'Communication', 'Accessory'];
@@ -94,11 +95,32 @@ export default function KitBuilderPage() {
     Promise.all([componentsApi.list({ role: 'board' }), componentsApi.list({ role: 'part' })])
       .then(([bRes, pRes]) => {
         const bList = bRes.data.data || [];
+        const pList = pRes.data.data || [];
         setBoards(bList);
-        setParts(pRes.data.data || []);
-        const preferred = bList.find((b) => b.slug === prefs.defaultBoardSlug);
-        if (preferred) setBoardId(preferred._id);
-        else if (bList[0]) setBoardId(bList[0]._id);
+        setParts(pList);
+
+        const draft = getPendingKitDraft();
+        if (draft) {
+          const validBoard = bList.find((b) => b._id === draft.boardId);
+          const partIds = new Set(pList.map((p) => p._id));
+          const validParts = (draft.selectedParts || []).filter(
+            (item) => item && partIds.has(item.componentId) && Number(item.quantity) > 0
+          );
+          if (draft.kitTitle) setKitTitle(draft.kitTitle);
+          if (validBoard) setBoardId(validBoard._id);
+          else {
+            const preferred = bList.find((b) => b.slug === prefs.defaultBoardSlug);
+            if (preferred) setBoardId(preferred._id);
+            else if (bList[0]) setBoardId(bList[0]._id);
+          }
+          if (validParts.length > 0) setSelectedParts(validParts);
+          clearPendingKitDraft();
+          showToast('Restored your saved kit draft.', 'info');
+        } else {
+          const preferred = bList.find((b) => b.slug === prefs.defaultBoardSlug);
+          if (preferred) setBoardId(preferred._id);
+          else if (bList[0]) setBoardId(bList[0]._id);
+        }
       })
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -178,6 +200,8 @@ export default function KitBuilderPage() {
 
   const saveKit = async () => {
     if (!user) {
+      setPendingKitDraft({ kitTitle, boardId, selectedParts });
+      showToast('Sign in to save or add your kit — your selected parts are preserved.', 'info');
       navigate('/login', { state: { from: '/kit-builder' } });
       return null;
     }
@@ -202,6 +226,8 @@ export default function KitBuilderPage() {
 
   const handleResolveToCart = async () => {
     if (!user) {
+      setPendingKitDraft({ kitTitle, boardId, selectedParts });
+      showToast('Sign in to save or add your kit — your selected parts are preserved.', 'info');
       navigate('/login', { state: { from: '/kit-builder' } });
       return;
     }
